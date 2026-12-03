@@ -1,0 +1,16 @@
+{
+  "name": "تطبيق دفتري",
+  "short_name": "دفتري",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F1614",
+  "theme_color": "#0B876B",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

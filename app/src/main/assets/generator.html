@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد أكواد دفتر الزبائن</title>
+<style>
+  body { background:#0F1614; color:#fff; font-family:Tahoma, Arial, sans-serif; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; padding:16px; box-sizing:border-box; }
+  .card { background:#18221F; border:1px solid #263530; border-radius:20px; padding:24px; width:100%; max-width:380px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+  h2 { color:#14B896; margin:0 0 8px 0; }
+  p { color:#96ACA4; font-size:13px; margin:0 0 20px 0; }
+  input { width:100%; padding:14px; font-size:20px; text-align:center; border-radius:14px; border:1px solid #263530; background:#0F1614; color:#fff; box-sizing:border-box; letter-spacing:3px; outline:none; }
+  button { width:100%; margin-top:14px; padding:14px; font-size:16px; font-weight:bold; border:none; border-radius:14px; background:#0B876B; color:#fff; cursor:pointer; }
+  button:active { background:#14B896; }
+  .result { margin-top:20px; padding:16px; background:#111A17; border:1px dashed #14B896; border-radius:14px; display:none; }
+  .code { font-size:32px; font-weight:bold; color:#2DD4A8; letter-spacing:5px; margin:8px 0; }
+  .copy-btn { background:#202D29; color:#A7F3D0; margin-top:8px; padding:10px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>🔐 مولّد أكواد التفعيل</h2>
+  <p>خاص بصاحب تطبيق دفتر الزبائن (يعمل بدون إنترنت)</p>
+  <input type="number" id="devId" placeholder="رقم جهاز المشتري (6 أرقام)">
+  <button onclick="gen()">توليد كود التفعيل</button>
+  <div class="result" id="resBox">
+    <div style="color:#96ACA4;font-size:13px;">كود التفعيل الخاص بهذا الجهاز:</div>
+    <div class="code" id="actCode">------</div>
+    <button class="copy-btn" onclick="copyCode()">📋 نسخ الكود</button>
+  </div>
+</div>
+<script>
+function gen() {
+  var val = document.getElementById('devId').value.trim();
+  var num = parseInt(val, 10);
+  if (isNaN(num) || val.length < 4) {
+    alert('يرجى إدخال رقم جهاز المشتري بشكل صحيح');
+    return;
+  }
+  var code = ((num * 7919) + 202697) % 900000 + 100000;
+  document.getElementById('actCode').innerText = code;
+  document.getElementById('resBox').style.display = 'block';
+}
+function copyCode() {
+  var txt = document.getElementById('actCode').innerText;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(function(){ alert('تم نسخ الكود: ' + txt); });
+  } else {
+    prompt('انسخ الكود:', txt);
+  }
+}
+</script>
+</body>
+</html>

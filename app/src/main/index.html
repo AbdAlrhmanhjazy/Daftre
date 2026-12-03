@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تطبيق دفتري - إدارة الديون والحسابات</title>
+
+  <!-- إعدادات التثبيت كتطبيق رسمي على الآيفون (iOS) والأندرويد -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دفتري" />
+  <meta name="theme-color" content="#0B876B" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    :root {
+      --bg-main: #0F1614;
+      --bg-card: #18221F;
+      --bg-input: #202D29;
+      --text-main: #F1F5F9;
+      --text-muted: #96ACA4;
+      --primary: #0B876B;
+      --primary-light: #14B896;
+      --debt-color: #E11D48;
+      --pay-color: #10B981;
+      --supplier-color: #2563EB;
+      --border-color: #263530;
+    }
+
+    body.light-mode {
+      --bg-main: #F3F6F5;
+      --bg-card: #FFFFFF;
+      --bg-input: #EEF2F1;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; transition: background 0.2s, color 0.2s; }
+    .hidden { display: none !important; }
+
+    /* شاشة التفعيل بالكود وشاشة الإعداد الأولي */
+    .fullscreen-overlay { position: fixed; inset: 0; background: #0F1614; color: #fff; z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
+    .auth-card { background: #18221F; border: 1px solid #263530; border-radius: 22px; padding: 24px; width: 100%; max-width: 390px; text-align: center; box-shadow: 0 12px 35px rgba(0,0,0,0.5); }
+    .logo-pill { display: inline-block; background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; padding: 8px 22px; border-radius: 14px; font-size: 22px; font-weight: bold; margin-bottom: 12px; }
+    .dev-id-box { background: #111A17; border: 1px dashed #14B896; border-radius: 14px; padding: 14px; margin: 16px 0; }
+    .dev-id-num { font-size: 30px; font-weight: bold; color: #2DD4A8; letter-spacing: 5px; margin: 6px 0; }
+    .copy-mini-btn { background: #202D29; color: #A7F3D0; border: none; padding: 8px 16px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+
+    /* الشريط العلوي */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 20; }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 15px; }
+    .shop-info { text-align: left; }
+    .date-label { font-size: 11px; color: var(--text-muted); display: block; }
+    .shop-info h1 { font-size: 18px; color: var(--primary-light); }
+
+    #app-content { padding: 14px; max-width: 600px; margin: auto; }
+
+    /* البطاقة الخضراء الرئيسية */
+    .hero-card { background: linear-gradient(135deg, #096B54, #14B896); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .hero-label { font-size: 12px; opacity: 0.92; }
+    .hero-amount { font-size: 30px; font-weight: 800; margin: 4px 0; }
+    .hero-sub { font-size: 12px; opacity: 0.88; }
+    .hero-badges-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    .pill-badge { background: rgba(0,0,0,0.25); padding: 5px 10px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+    .hero-stats-row { display: flex; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 11px; flex-wrap: wrap; }
+    .mini-stat { background: rgba(255,255,255,0.14); padding: 5px 9px; border-radius: 12px; }
+    .mini-stat.warn { background: #DC2626; cursor: pointer; font-weight: bold; }
+
+    /* تنبيه التجار */
+    .alert-banner { background: #1D4ED8; color: #fff; padding: 11px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; text-align: center; cursor: pointer; font-weight: bold; }
+
+    /* الأقسام والبطاقات */
+    .section-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .section-header h3 { font-size: 15px; }
+    .section-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+    .text-btn { background: none; border: none; color: var(--primary-light); font-weight: bold; cursor: pointer; font-size: 13px; }
+
+    /* المحافظ والتسجيل السريع */
+    .wallets-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .wallet-chip { background: var(--bg-input); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 12px; min-width: 145px; cursor: pointer; }
+    .wallet-chip strong { display: block; font-size: 13px; color: var(--primary-light); }
+    .wallet-chip span { font-size: 12px; color: var(--text-muted); }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .quick-item { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 4px; text-align: center; cursor: pointer; }
+    .avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-weight: bold; font-size: 15px; }
+    .quick-item span { font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* القوائم */
+    .list-stack { display: flex; flex-direction: column; gap: 8px; }
+    .person-row { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .person-row-right { display: flex; align-items: center; gap: 10px; }
+    .person-meta h4 { font-size: 15px; margin-bottom: 3px; }
+    .person-meta span { font-size: 11px; color: var(--text-muted); }
+    .person-bal { text-align: left; font-weight: bold; font-size: 16px; }
+    .bal-debt { color: var(--debt-color); }
+    .bal-supp { color: #3B82F6; }
+    .bal-zero { color: var(--pay-color); }
+
+    /* التبويبات والفلاتر */
+    .segmented-control { display: flex; background: var(--bg-card); padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border-color); }
+    .seg-btn { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-muted); border-radius: 9px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .search-box { display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; gap: 8px; }
+    .search-box input { background: none; border: none; color: var(--text-main); width: 100%; outline: none; font-size: 14px; margin: 0; padding: 4px; }
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+    .chip { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* شاشة التفاصيل */
+    .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .detail-card { border-radius: 16px; padding: 18px; color: #fff; margin-bottom: 12px; text-align: center; }
+    .customer-theme { background: linear-gradient(135deg, #BE123C, #E11D48); }
+    .supplier-theme { background: linear-gradient(135deg, #1D4ED8, #2563EB); }
+    .detail-amount { font-size: 34px; font-weight: 800; margin: 6px 0; }
+    .detail-pills { display: flex; justify-content: center; gap: 6px; font-size: 11px; flex-wrap: wrap; }
+    .detail-pills span { background: rgba(0,0,0,0.22); padding: 4px 8px; border-radius: 10px; }
+
+    .tx-buttons-row, .share-actions-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tx-buttons-row button, .share-actions-row button { flex: 1; padding: 12px 6px; border-radius: 12px; border: none; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .btn-debt { background: var(--debt-color); color: #fff; }
+    .btn-pay { background: var(--pay-color); color: #fff; }
+    .btn-return { background: #F59E0B; color: #fff; }
+    .btn-whatsapp { background: #16A34A; color: #fff; }
+    .btn-outline { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color) !important; }
+    .reminder-bar { background: var(--bg-card); border: 1px dashed var(--border-color); padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; margin-bottom: 10px; cursor: pointer; }
+
+    /* الشريط السفلي */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; height: 68px; z-index: 30; }
+    .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 3px; cursor: pointer; }
+    .nav-item.active { color: var(--primary-light); font-weight: bold; }
+    .nav-icon { font-size: 18px; }
+    .fab-add { width: 52px; height: 52px; border-radius: 50%; background: var(--primary-light); color: #fff; border: none; font-size: 28px; font-weight: bold; margin-top: -22px; box-shadow: 0 4px 12px rgba(20, 184, 150, 0.45); cursor: pointer; }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 18px; width: 100%; max-width: 420px; }
+    input, select { width: 100%; padding: 12px; margin: 8px 0 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); font-size: 14px; outline: none; }
+    .currency-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 16px; }
+    .curr-btn { padding: 10px; border-radius: 10px; border: 1px solid #263530; background: #202D29; color: #fff; cursor: pointer; }
+    .curr-btn.active { border-color: #14B896; background: rgba(20,184,150,0.2); font-weight: bold; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 15px; }
+    .btn-cancel { background: var(--bg-input); color: var(--text-main); border: none; padding: 12px; border-radius: 12px; cursor: pointer; }
+    .btn-danger { background: #DC2626; color: #fff; border: none; padding: 12px; border-radius: 12px; cursor: pointer; }
+    .full-w { width: 100%; }
+    .modal-btns { display: flex; gap: 8px; margin-top: 8px; }
+    .modal-btns button { flex: 1; }
+    .action-row-btn { display: block; width: 100%; text-align: right; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+    .report-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .rep-box { padding: 14px; border-radius: 14px; color: #fff; }
+    .rep-box.green { background: #0B876B; }
+    .rep-box.blue { background: #2563EB; }
+    .rep-box.dark { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); }
+    .rep-box span { font-size: 11px; display: block; opacity: 0.88; }
+    .rep-box strong { font-size: 19px; }
+    .statement-paper { background: #fff; color: #000; padding: 16px; border-radius: 10px; margin: 10px 0; max-height: 48vh; overflow-y: auto; font-size: 13px; }
+    .hide-nums .sensitive { filter: blur(6px); }
+    .hint-text { font-size: 11px; color: var(--text-muted); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printable-statement, #printable-statement * { visibility: visible; }
+      #printable-statement { position: fixed; inset: 0; max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body class="dark-mode">
+
+  <!-- 1. شاشة التفعيل بالكود -->
+  <div id="activation-screen" class="fullscreen-overlay hidden">
+    <div class="auth-card">
+      <div class="logo-pill">دفتري</div>
+      <h2 style="margin-bottom:6px;">🔐 تفعيل التطبيق</h2>
+      <p style="color:#96ACA4;font-size:13px;">أرسل رقم جهازك للإدارة للحصول على كود التفعيل الدائم</p>
+      
+      <div class="dev-id-box">
+        <div style="font-size:12px;color:#96ACA4;">رقم جهازك الخاص:</div>
+        <div class="dev-id-num" id="act-device-num">------</div>
+        <button type="button" class="copy-mini-btn" onclick="copyMyDeviceNum()">📋 نسخ رقم الجهاز</button>
+      </div>
+
+      <input type="number" id="act-code-input" placeholder="أدخل كود التفعيل (6 أرقام)" style="text-align:center;font-size:20px;letter-spacing:4px;background:#0F1614;color:#fff;border-color:#263530;" />
+      <button type="button" class="btn-primary full-w" onclick="verifyActivationCode()">تفعيل التطبيق الآن</button>
+    </div>
+  </div>
+
+  <!-- 2. شاشة الإعداد الأولي -->
+  <div id="onboarding-screen" class="fullscreen-overlay hidden">
+    <div class="auth-card">
+      <div class="logo-pill">دفتري</div>
+      <h2 style="margin-bottom:6px;">جهّز دفترك في دقيقة</h2>
+      <p style="color:#96ACA4;font-size:12px;margin-bottom:16px;">يعمل بدون إنترنت • محفوظ على جهازك • كشوف PDF</p>
+      
+      <div style="text-align:right;">
+        <label style="font-size:13px;color:#96ACA4;">اسم المحل أو النشاط التجاري</label>
+        <input type="text" id="setup-shop-name" placeholder="مثال: خضروات وفواكه / بقالة النور" style="background:#0F1614;color:#fff;border-color:#263530;" />
+        
+        <label style="font-size:13px;color:#96ACA4;">اختر العملة الأساسية</label>
+        <div class="currency-grid">
+          <button type="button" class="curr-btn active" data-curr="₪">₪ شيكل</button>
+          <button type="button" class="curr-btn" data-curr="$">$ دولار</button>
+          <button type="button" class="curr-btn" data-curr="د.أ">د.أ دينار</button>
+          <button type="button" class="curr-btn" data-curr="ج.م">ج.م جنيه</button>
+        </div>
+      </div>
+      
+      <button type="button" class="btn-primary full-w" onclick="completeOnboarding()">ابدأ العمل الآن</button>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
+  <header class="top-bar">
+    <div class="top-actions">
+      <button class="icon-btn" onclick="toggleTheme()" title="الوضع الليلي/النهاري" id="theme-icon">☀️</button>
+      <button class="icon-btn" onclick="hideAmountsToggle()" title="إخفاء/إظهار الأرقام">👁️</button>
+      <button class="icon-btn" onclick="switchTab('settings')" title="الإعدادات">⚙️</button>
+    </div>
+    <div class="shop-info">
+      <span class="date-label" id="today-date"></span>
+      <h1 id="display-shop-name">خضروات وفواكه</h1>
+    </div>
+  </header>
+
+  <main id="app-content">
+    <!-- تبويب الرئيسية -->
+    <section id="tab-home" class="tab-view active">
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <span class="hero-label">إجمالي المتبقي لك (الزبائن)</span>
+            <div class="hero-amount"><span class="curr-sym">₪</span> <span id="total-customers-debt" class="sensitive">0</span></div>
+            <span class="hero-sub" id="customers-count-badge">0 زبوناً عليهم ديون</span>
+          </div>
+          <div class="hero-badges-col">
+            <span class="pill-badge">علي للتجار: <b id="total-suppliers-debt" class="sensitive">0</b> <span class="curr-sym">₪</span></span>
+            <span class="pill-badge">الصافي: <b id="net-balance" class="sensitive">0</b> <span class="curr-sym">₪</span></span>
+          </div>
+        </div>
+        <div class="hero-stats-row">
+          <div class="mini-stat">ديون اليوم: <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
+          <div class="mini-stat">دفعات اليوم: <b id="today-payments" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
+          <div class="mini-stat warn" onclick="goToLateFilter()">متأخرون: <b id="late-count">0</b></div>
+        </div>
+      </div>
+
+      <div id="suppliers-alert-banner" class="alert-banner hidden" onclick="switchTab('people', 'supplier')">
+        🔔 <span id="suppliers-alert-text">يوجد تجار عليك سدادهم قريباً</span>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h3>المحافظ والبنوك</h3>
+          <button class="text-btn" onclick="openWalletModal()">+ إضافة حساب</button>
+        </div>
+        <p class="section-desc">احفظ أرقام جوال باي وبنك فلسطين لنسخها أو إرسالها بضغطة زر</p>
+        <div id="wallets-list" class="wallets-scroll"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h3>تسجيل سريع</h3>
+          <button class="text-btn" onclick="openAddPersonModal()">+ إضافة طرف</button>
+        </div>
+        <div id="quick-people-grid" class="quick-grid"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <h3>أكبر الديون النشطة</h3>
+        </div>
+        <div id="top-debts-list" class="list-stack"></div>
+      </div>
+    </section>
+
+    <!-- تبويب الزبائن والتجار -->
+    <section id="tab-people" class="tab-view hidden">
+      <div class="segmented-control">
+        <button class="seg-btn active" id="seg-customer" onclick="setPersonTypeFilter('customer')">الزبائن (لك)</button>
+        <button class="seg-btn" id="seg-supplier" onclick="setPersonTypeFilter('supplier')">التجار (عليك)</button>
+      </div>
+
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="ابحث بالاسم أو رقم الهاتف..." oninput="renderPeopleList()" />
+      </div>
+
+      <div class="filter-chips">
+        <button class="chip active" data-sort="recent" onclick="setSortFilter('recent', this)">الأحدث</button>
+        <button class="chip" data-sort="highest" onclick="setSortFilter('highest', this)">الأكثر مبلغاً</button>
+        <button class="chip" data-sort="alpha" onclick="setSortFilter('alpha', this)">أبجدي</button>
+        <button class="chip" data-sort="late" onclick="setSortFilter('late', this)">متأخرون</button>
+      </div>
+
+      <div id="people-full-list" class="list-stack"></div>
+    </section>
+
+    <!-- تبويب التقارير -->
+    <section id="tab-reports" class="tab-view hidden">
+      <h2 style="margin-bottom:12px;">التقارير والملخص العام</h2>
+      <div class="report-grid">
+        <div class="rep-box green">
+          <span>إجمالي ديون الزبائن (لك)</span>
+          <strong id="rep-cust-total">0</strong>
+        </div>
+        <div class="rep-box blue">
+          <span>إجمالي مستحقات التجار (عليك)</span>
+          <strong id="rep-supp-total">0</strong>
+        </div>
+        <div class="rep-box dark">
+          <span>الرصيد الصافي</span>
+          <strong id="rep-net">0</strong>
+        </div>
+        <div class="rep-box dark">
+          <span>عدد الحركات المسجلة</span>
+          <strong id="rep-tx-count">0</strong>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>سجل آخر الحركات</h3>
+        <div id="all-transactions-list" class="list-stack" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- تبويب الإعدادات -->
+    <section id="tab-settings" class="tab-view hidden">
+      <h2 style="margin-bottom:12px;">الإعدادات والنسخ الاحتياطي</h2>
+      <div class="section-card">
+        <label class="hint-text">اسم المحل (يظهر في كشف الحساب PDF)</label>
+        <input type="text" id="set-shop-name" onchange="updateSettings()" />
+        
+        <label class="hint-text">العملة</label>
+        <select id="set-currency" onchange="updateSettings()">
+          <option value="₪">شيكل (₪)</option>
+          <option value="$">دولار ($)</option>
+          <option value="د.أ">دينار أردني (د.أ)</option>
+          <option value="ج.م">جنيه مصري (ج.م)</option>
+          <option value="ر.س">ريال سعودي (ر.س)</option>
+        </select>
+
+        <label class="hint-text">شعار المحل (اختياري لكشوف PDF)</label>
+        <input type="file" accept="image/*" onchange="uploadShopLogo(event)" />
+      </div>
+
+      <div class="section-card">
+        <h3 style="margin-bottom:10px;">النسخ الاحتياطي وحماية البيانات</h3>
+        <button class="action-row-btn" onclick="exportBackupJSON()">📥 حفظ نسخة احتياطية (تصدير ملف)</button>
+        <label class="action-row-btn" style="cursor:pointer;">
+          📤 استعادة نسخة احتياطية من ملف
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" hidden />
+        </label>
+        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (مفعّل مدى الحياة)</p>
+      </div>
+    </section>
+
+    <!-- شاشة تفاصيل الشخص -->
+    <section id="tab-person-detail" class="tab-view hidden">
+      <div class="detail-header">
+        <button class="icon-btn" onclick="closePersonDetail()">➡️ رجوع</button>
+        <div style="text-align:center;">
+          <h2 id="detail-name">اسم الشخص</h2>
+          <span id="detail-phone" class="hint-text">0590000000</span>
+        </div>
+        <button class="icon-btn" onclick="openEditPersonModal()">✏️</button>
+      </div>
+
+      <div id="detail-balance-card" class="detail-card customer-theme">
+        <span id="detail-balance-label">الرصيد المستحق</span>
+        <div class="detail-amount"><span class="curr-sym">₪</span> <span id="detail-balance">0</span></div>
+        <div class="detail-pills">
+          <span>الديون/البضاعة: <b id="detail-total-debt">0</b></span>
+          <span>الدفعات: <b id="detail-total-paid">0</b></span>
+          <span>الموعد: <b id="detail-due-date">غير محدد</b></span>
+        </div>
+      </div>
+
+      <div class="tx-buttons-row">
+        <button class="btn-debt" id="btn-add-debt" onclick="openTxModal('debt')">+ دين</button>
+        <button class="btn-pay" onclick="openTxModal('payment')">✓ دفعة</button>
+        <button class="btn-return hidden" id="btn-add-return" onclick="openTxModal('return')">↩️ مرتجع</button>
+      </div>
+
+      <div class="reminder-bar" onclick="openEditPersonModal()">
+        <span>🔔 موعد السداد / تذكير بالمطالبة: <b id="detail-reminder-status">اضغط للتحديد</b></span>
+      </div>
+
+      <div class="share-actions-row">
+        <button class="btn-outline" onclick="openStatementModal()">📄 كشف PDF</button>
+        <button class="btn-whatsapp" onclick="sendWhatsAppReminder()">💬 واتساب</button>
+        <button class="btn-outline" onclick="sendSMSReminder()">✉️ SMS</button>
+      </div>
+
+      <div class="section-header" style="margin-top:15px;">
+        <h3>سجل الحركات</h3>
+        <span class="hint-text">اضغط على أي حركة لتعديلها</span>
+      </div>
+      <div id="person-tx-list" class="list-stack"></div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span><span>الرئيسية</span>
+    </button>
+    <button class="nav-item" data-tab="people" onclick="switchTab('people')">
+      <span class="nav-icon">👥</span><span>الزبائن والتجار</span>
+    </button>
+    <button class="fab-add" onclick="openAddPersonModal()" title="إضافة">+</button>
+    <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+      <span class="nav-icon">📊</span><span>التقارير</span>
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span><span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <!-- النوافذ المنبثقة -->
+  <div id="modal-person" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="modal-person-title">إضافة طرف جديد</h3>
+      <select id="person-type-input">
+        <option value="customer">زبون (لك عنده دين)</option>
+        <option value="supplier">تاجر / مورد (عليك له مبلغ)</option>
+      </select>
+      <input type="text" id="person-name-input" placeholder="الاسم الكامل *" />
+      <input type="tel" id="person-phone-input" placeholder="رقم الجوال (مثال: 0599123456)" />
+      <label class="hint-text">موعد السداد المتوقع (اختياري للتنبيهات)</label>
+      <input type="date" id="person-due-input" />
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="savePerson()">حفظ</button>
+        <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-tx" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="modal-tx-title">تسجيل حركة</h3>
+      <input type="number" id="tx-amount-input" placeholder="المبلغ *" step="0.01" />
+      <input type="text" id="tx-note-input" placeholder="ملاحظة / البيان" />
+      <input type="date" id="tx-date-input" />
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="saveTransaction()">حفظ</button>
+        <button class="btn-danger hidden" id="btn-delete-tx" onclick="deleteTransaction()">حذف</button>
+        <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-statement" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>كشف حساب تفصيلي</h3>
+      <div class="filter-chips" style="margin-top:8px;">
+        <button class="chip active" onclick="filterStatement('all', this)">الكل</button>
+        <button class="chip" onclick="filterStatement('7', this)">آخر 7 أيام</button>
+        <button class="chip" onclick="filterStatement('30', this)">آخر 30 يوماً</button>
+      </div>
+      <div id="printable-statement" class="statement-paper"></div>
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="window.print()">🖨️ حفظ PDF</button>
+        <button class="btn-whatsapp" onclick="sendWhatsAppStatement()">💬 واتساب</button>
+        <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-wallet" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>إضافة محفظة أو حساب بنكي</h3>
+      <input type="text" id="wallet-name-input" placeholder="اسم المحفظة (جوال باي / بنك فلسطين)" />
+      <input type="text" id="wallet-number-input" placeholder="رقم الجوال أو الحساب" />
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="saveWallet()">حفظ</button>
+        <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let myDeviceNum = localStorage.getItem("daftari_dev_num_6");
+    if (!myDeviceNum) {
+      myDeviceNum = Math.floor(100000 + Math.random() * 900000).toString();
+      localStorage.setItem("daftari_dev_num_6", myDeviceNum);
+    }
+
+    function calculateExpectedCode(devNumStr) {
+      var num = parseInt(devNumStr, 10);
+      return ((num * 7919) + 202697) % 900000 + 100000;
+    }
+
+    function checkActivation() {
+      const savedCode = localStorage.getItem("daftari_activated_code");
+      const expected = calculateExpectedCode(myDeviceNum).toString();
+      if (savedCode === expected) {
+        document.getElementById("activation-screen").classList.add("hidden");
+        if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
+      } else {
+        document.getElementById("act-device-num").innerText = myDeviceNum;
+        document.getElementById("activation-screen").classList.remove("hidden");
+      }
+    }
+
+    function verifyActivationCode() {
+      const inputVal = document.getElementById("act-code-input").value.trim();
+      const expected = calculateExpectedCode(myDeviceNum).toString();
+      if (inputVal === expected) {
+        localStorage.setItem("daftari_activated_code", expected);
+        document.getElementById("activation-screen").classList.add("hidden");
+        if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
+        alert("تم تفعيل التطبيق بنجاح! 🎉");
+      } else {
+        alert("كود التفعيل غير صحيح، تأكد من الرقم وحاول مرة أخرى.");
+      }
+    }
+
+    function copyMyDeviceNum() {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(myDeviceNum).then(() => alert("تم نسخ رقم جهازك: " + myDeviceNum));
+      } else {
+        prompt("انسخ رقم جهازك:", myDeviceNum);
+      }
+    }
+
+    let db = JSON.parse(localStorage.getItem("daftari_v2_data")) || {
+      onboarded: false,
+      shopName: "خضروات وفواكه",
+      currency: "₪",
+      logo: "",
+      theme: "dark",
+      people: [],
+      transactions: [],
+      wallets: []
+    };
+
+    let currentPersonType = "customer";
+    let currentSort = "recent";
+    let activePersonId = null;
+    let editingPersonId = null;
+    let editingTxId = null;
+    let activeTxType = "debt";
+    let statementFilterDays = "all";
+
+    function saveDB() {
+      localStorage.setItem("daftari_v2_data", JSON.stringify(db));
+      renderAll();
+    }
+
+    window.addEventListener("load", () => {
+      document.getElementById("today-date").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "numeric", day: "numeric" });
+      document.getElementById("settings-dev-id").textContent = myDeviceNum;
+      applyTheme();
+      renderAll();
+      checkActivation();
+    });
+
+    document.querySelectorAll(".curr-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".curr-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        db.currency = btn.dataset.curr;
+      });
+    });
+
+    function completeOnboarding() {
+      const name = document.getElementById("setup-shop-name").value.trim();
+      if (name) db.shopName = name;
+      db.onboarded = true;
+      document.getElementById("onboarding-screen").classList.add("hidden");
+      saveDB();
+    }
+
+    function toggleTheme() {
+      db.theme = db.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveDB();
+    }
+
+    function applyTheme() {
+      document.body.className = db.theme === "light" ? "light-mode" : "dark-mode";
+      document.getElementById("theme-icon").textContent = db.theme === "light" ? "🌙" : "☀️";
+    }
+
+    function hideAmountsToggle() { document.body.classList.toggle("hide-nums"); }
+
+    function switchTab(tabName, subType = null) {
+      document.querySelectorAll(".tab-view").forEach(s => s.classList.add("hidden"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      const navBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (navBtn) navBtn.classList.add("active");
+      if (tabName === "people" && subType) setPersonTypeFilter(subType);
+      renderAll();
+    }
+
+    function goToLateFilter() {
+      switchTab("people", "customer");
+      setSortFilter("late", document.querySelector('.chip[data-sort="late"]'));
+    }
+
+    function getPersonStats(personId) {
+      const txs = db.transactions.filter(t => t.personId === personId);
+      let totalDebt = 0, totalPaid = 0;
+      txs.forEach(t => {
+        if (t.type === "debt") totalDebt += Number(t.amount);
+        else totalPaid += Number(t.amount);
+      });
+      return { totalDebt, totalPaid, balance: totalDebt - totalPaid, count: txs.length };
+    }
+
+    function renderAll() {
+      document.getElementById("display-shop-name").textContent = db.shopName;
+      document.getElementById("set-shop-name").value = db.shopName;
+      document.getElementById("set-currency").value = db.currency;
+      document.querySelectorAll(".curr-sym").forEach(el => el.textContent = db.currency);
+
+      const todayStr = new Date().toISOString().split("T")[0];
+      let custTotal = 0, suppTotal = 0, custWithDebt = 0, lateCount = 0;
+      let todayDebts = 0, todayPayments = 0, lateSuppliers = 0;
+
+      db.people.forEach(p => {
+        const st = getPersonStats(p.id);
+        const isLate = p.dueDate && p.dueDate < todayStr && st.balance > 0;
+        if (p.type === "customer") {
+          custTotal += st.balance;
+          if (st.balance > 0) custWithDebt++;
+          if (isLate) lateCount++;
+        } else {
+          suppTotal += st.balance;
+          if (isLate || (p.dueDate === todayStr && st.balance > 0)) lateSuppliers++;
+        }
+      });
+
+      db.transactions.forEach(t => {
+        if (t.date === todayStr) {
+          if (t.type === "debt") todayDebts += Number(t.amount);
+          else todayPayments += Number(t.amount);
+        }
+      });
+
+      const net = custTotal - suppTotal;
+      document.getElementById("total-customers-debt").textContent = custTotal.toLocaleString();
+      document.getElementById("customers-count-badge").textContent = `${custWithDebt} زبوناً عليهم ديون`;
+      document.getElementById("total-suppliers-debt").textContent = suppTotal.toLocaleString();
+      document.getElementById("net-balance").textContent = net.toLocaleString();
+      document.getElementById("today-debts").textContent = todayDebts.toLocaleString();
+      document.getElementById("today-payments").textContent = todayPayments.toLocaleString();
+      document.getElementById("late-count").textContent = lateCount;
+
+      const alertBanner = document.getElementById("suppliers-alert-banner");
+      if (lateSuppliers > 0) {
+        alertBanner.classList.remove("hidden");
+        document.getElementById("suppliers-alert-text").textContent = `${lateSuppliers} تجار عليك سدادهم اليوم أو تأخرت عنهم`;
+      } else alertBanner.classList.add("hidden");
+
+      document.getElementById("rep-cust-total").textContent = `${custTotal} ${db.currency}`;
+      document.getElementById("rep-supp-total").textContent = `${suppTotal} ${db.currency}`;
+      document.getElementById("rep-net").textContent = `${net} ${db.currency}`;
+      document.getElementById("rep-tx-count").textContent = db.transactions.length;
+
+      renderWallets();
+      renderQuickPeople();
+      renderTopDebts();
+      renderPeopleList();
+      renderAllTransactions();
+    }
+
+    function openWalletModal() {
+      document.getElementById("wallet-name-input").value = "";
+      document.getElementById("wallet-number-input").value = "";
+      document.getElementById("modal-wallet").classList.remove("hidden");
+    }
+
+    function saveWallet() {
+      const name = document.getElementById("wallet-name-input").value.trim();
+      const number = document.getElementById("wallet-number-input").value.trim();
+      if (!name || !number) return alert("يرجى إدخال اسم المحفظة والرقم");
+      db.wallets.push({ id: Date.now().toString(), name, number });
+      closeModals();
+      saveDB();
+    }
+
+    function renderWallets() {
+      const container = document.getElementById("wallets-list");
+      container.innerHTML = db.wallets.length ? db.wallets.map(w => `
+        <div class="wallet-chip" onclick="copyText('${w.number}', '${w.name}')">
+          <strong>${w.name}</strong><span>${w.number} 📋</span>
+        </div>`).join("") : `<span class="hint-text">لا توجد محافظ مضافة بعد</span>`;
+    }
+
+    function copyText(txt, label) {
+      navigator.clipboard?.writeText(txt);
+      alert(`تم نسخ رقم ${label}: ${txt}`);
+    }
+
+    function renderQuickPeople() {
+      const grid = document.getElementById("quick-people-grid");
+      const recent = [...db.people].slice(-8).reverse();
+      grid.innerHTML = recent.length ? recent.map(p => `
+        <div class="quick-item" onclick="openPersonDetail('${p.id}')">
+          <div class="avatar-circle">${p.name.charAt(0)}</div><span>${p.name}</span>
+        </div>`).join("") : `<p class="hint-text" style="grid-column:1/-1;">اضغط "+ إضافة طرف" لبدء التسجيل</p>`;
+    }
+
+    function renderTopDebts() {
+      const list = document.getElementById("top-debts-list");
+      const sorted = db.people.map(p => ({ ...p, stats: getPersonStats(p.id) })).filter(p => p.stats.balance > 0).sort((a, b) => b.stats.balance - a.stats.balance).slice(0, 5);
+      list.innerHTML = sorted.length ? sorted.map(p => `
+        <div class="person-row" onclick="openPersonDetail('${p.id}')">
+          <div class="person-row-right">
+            <div class="avatar-circle">${p.name.charAt(0)}</div>
+            <div class="person-meta"><h4>${p.name}</h4><span>${p.type === 'customer' ? 'زبون (لك عليه)' : 'تاجر (عليك له)'}</span></div>
+          </div>
+          <div class="person-bal ${p.type === 'customer' ? 'bal-debt' : 'bal-supp'} sensitive">${p.stats.balance} ${db.currency}</div>
+        </div>`).join("") : `<p class="hint-text">لا توجد ديون نشطة حالياً</p>`;
+    }
+
+    function setPersonTypeFilter(type) {
+      currentPersonType = type;
+      document.getElementById("seg-customer").classList.toggle("active", type === "customer");
+      document.getElementById("seg-supplier").classList.toggle("active", type === "supplier");
+      renderPeopleList();
+    }
+
+    function setSortFilter(sort, el) {
+      currentSort = sort;
+      document.querySelectorAll(".filter-chips .chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderPeopleList();
+    }
+
+    function renderPeopleList() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const todayStr = new Date().toISOString().split("T")[0];
+      let filtered = db.people.filter(p => p.type === currentPersonType).filter(p => p.name.toLowerCase().includes(query) || (p.phone && p.phone.includes(query))).map(p => ({ ...p, stats: getPersonStats(p.id) }));
+
+      if (currentSort === "highest") filtered.sort((a, b) => b.stats.balance - a.stats.balance);
+      else if (currentSort === "alpha") filtered.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      else if (currentSort === "late") filtered = filtered.filter(p => p.dueDate && p.dueDate < todayStr && p.stats.balance > 0);
+      else filtered.reverse();
+
+      const container = document.getElementById("people-full-list");
+      container.innerHTML = filtered.length ? filtered.map(p => {
+        const isLate = p.dueDate && p.dueDate < todayStr && p.stats.balance > 0;
+        return `
+          <div class="person-row" onclick="openPersonDetail('${p.id}')">
+            <div class="person-row-right">
+              <div class="avatar-circle">${p.name.charAt(0)}</div>
+              <div class="person-meta"><h4>${p.name} ${isLate ? '⚠️' : ''}</h4><span>${p.phone || 'بدون رقم'} ${p.dueDate ? '• موعد: ' + p.dueDate : ''}</span></div>
+            </div>
+            <div class="person-bal ${p.stats.balance === 0 ? 'bal-zero' : (p.type === 'customer' ? 'bal-debt' : 'bal-supp')} sensitive">${p.stats.balance} ${db.currency}</div>
+          </div>`;
+      }).join("") : `<p class="hint-text" style="text-align:center;padding:20px;">لا توجد نتائج مطابقة</p>`;
+    }
+
+    function openAddPersonModal() {
+      editingPersonId = null;
+      document.getElementById("modal-person-title").textContent = "إضافة طرف جديد";
+      document.getElementById("person-type-input").value = currentPersonType;
+      document.getElementById("person-name-input").value = "";
+      document.getElementById("person-phone-input").value = "";
+      document.getElementById("person-due-input").value = "";
+      document.getElementById("modal-person").classList.remove("hidden");
+    }
+
+    function openEditPersonModal() {
+      const p = db.people.find(x => x.id === activePersonId);
+      if (!p) return;
+      editingPersonId = p.id;
+      document.getElementById("modal-person-title").textContent = "تعديل البيانات";
+      document.getElementById("person-type-input").value = p.type;
+      document.getElementById("person-name-input").value = p.name;
+      document.getElementById("person-phone-input").value = p.phone || "";
+      document.getElementById("person-due-input").value = p.dueDate || "";
+      document.getElementById("modal-person").classList.remove("hidden");
+    }
+
+    function savePerson() {
+      const type = document.getElementById("person-type-input").value;
+      const name = document.getElementById("person-name-input").value.trim();
+      const phone = document.getElementById("person-phone-input").value.trim();
+      const dueDate = document.getElementById("person-due-input").value;
+      if (!name) return alert("يرجى إدخال الاسم");
+
+      if (editingPersonId) {
+        const idx = db.people.findIndex(x => x.id === editingPersonId);
+        db.people[idx] = { ...db.people[idx], type, name, phone, dueDate };
+      } else {
+        const newPerson = { id: "P-" + Date.now(), type, name, phone, dueDate };
+        db.people.push(newPerson);
+        activePersonId = newPerson.id;
+      }
+      closeModals();
+      saveDB();
+      if (activePersonId) openPersonDetail(activePersonId);
+    }
+
+    function openPersonDetail(id) {
+      activePersonId = id;
+      const p = db.people.find(x => x.id === id);
+      if (!p) return;
+      document.querySelectorAll(".tab-view").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-person-detail").classList.remove("hidden");
+
+      const st = getPersonStats(id);
+      document.getElementById("detail-name").textContent = p.name;
+      document.getElementById("detail-phone").textContent = p.phone || "لا يوجد رقم هاتف";
+      document.getElementById("detail-balance").textContent = st.balance;
+      document.getElementById("detail-total-debt").textContent = st.totalDebt;
+      document.getElementById("detail-total-paid").textContent = st.totalPaid;
+      document.getElementById("detail-due-date").textContent = p.dueDate || "غير محدد";
+      document.getElementById("detail-reminder-status").textContent = p.dueDate || "اضغط لتحديد موعد السداد";
+
+      const card = document.getElementById("detail-balance-card");
+      const btnDebt = document.getElementById("btn-add-debt");
+      const btnReturn = document.getElementById("btn-add-return");
+
+      if (p.type === "customer") {
+        card.className = "detail-card customer-theme";
+        document.getElementById("detail-balance-label").textContent = "الرصيد المستحق على الزبون";
+        btnDebt.textContent = "+ دين";
+        btnReturn.classList.add("hidden");
+      } else {
+        card.className = "detail-card supplier-theme";
+        document.getElementById("detail-balance-label").textContent = "المستحق للتاجر (عليك)";
+        btnDebt.textContent = "+ بضاعة / فاتورة";
+        btnReturn.classList.remove("hidden");
+      }
+
+      const txs = db.transactions.filter(t => t.personId === id).reverse();
+      document.getElementById("person-tx-list").innerHTML = txs.length ? txs.map(t => {
+        const label = t.type === "debt" ? (p.type === "customer" ? "دين" : "بضاعة") : (t.type === "return" ? "مرتجع" : "دفعة");
+        return `
+          <div class="person-row" onclick="openEditTxModal('${t.id}')">
+            <div class="person-meta"><h4>${label} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}</span></div>
+            <div class="person-bal ${t.type === 'debt' ? 'bal-debt' : 'bal-zero'}">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</div>
+          </div>`;
+      }).join("") : `<p class="hint-text">لا توجد حركات مسجلة لهذا الطرف</p>`;
+    }
+
+    function closePersonDetail() { switchTab("people", currentPersonType); }
+
+    function openTxModal(type) {
+      editingTxId = null;
+      activeTxType = type;
+      document.getElementById("modal-tx-title").textContent = type === "debt" ? "تسجيل دين / بضاعة" : (type === "return" ? "تسجيل مرتجع" : "تسجيل دفعة سداد");
+      document.getElementById("tx-amount-input").value = "";
+      document.getElementById("tx-note-input").value = "";
+      document.getElementById("tx-date-input").value = new Date().toISOString().split("T")[0];
+      document.getElementById("btn-delete-tx").classList.add("hidden");
+      document.getElementById("modal-tx").classList.remove("hidden");
+    }
+
+    function openEditTxModal(txId) {
+      const tx = db.transactions.find(x => x.id === txId);
+      if (!tx) return;
+      editingTxId = tx.id;
+      activeTxType = tx.type;
+      document.getElementById("modal-tx-title").textContent = "تعديل الحركة";
+      document.getElementById("tx-amount-input").value = tx.amount;
+      document.getElementById("tx-note-input").value = tx.note || "";
+      document.getElementById("tx-date-input").value = tx.date;
+      document.getElementById("btn-delete-tx").classList.remove("hidden");
+      document.getElementById("modal-tx").classList.remove("hidden");
+    }
+
+    function saveTransaction() {
+      const amount = parseFloat(document.getElementById("tx-amount-input").value);
+      const note = document.getElementById("tx-note-input").value.trim();
+      const date = document.getElementById("tx-date-input").value || new Date().toISOString().split("T")[0];
+      if (!amount || amount <= 0) return alert("يرجى إدخال مبلغ صحيح");
+
+      if (editingTxId) {
+        const idx = db.transactions.findIndex(x => x.id === editingTxId);
+        db.transactions[idx] = { ...db.transactions[idx], amount, note, date };
+      } else {
+        db.transactions.push({ id: "TX-" + Date.now(), personId: activePersonId, type: activeTxType, amount, note, date });
+      }
+      closeModals();
+      saveDB();
+      openPersonDetail(activePersonId);
+    }
+
+    function deleteTransaction() {
+      if (!editingTxId) return;
+      db.transactions = db.transactions.filter(x => x.id !== editingTxId);
+      closeModals();
+      saveDB();
+      openPersonDetail(activePersonId);
+    }
+
+    function openStatementModal() {
+      statementFilterDays = "all";
+      renderStatementPaper();
+      document.getElementById("modal-statement").classList.remove("hidden");
+    }
+
+    function filterStatement(days, el) {
+      statementFilterDays = days;
+      document.querySelectorAll("#modal-statement .chip").forEach(c => c.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderStatementPaper();
+    }
+
+    function getFilteredStatementTxs() {
+      let txs = db.transactions.filter(t => t.personId === activePersonId);
+      if (statementFilterDays !== "all") {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - Number(statementFilterDays));
+        const cutoffStr = cutoff.toISOString().split("T")[0];
+        txs = txs.filter(t => t.date >= cutoffStr);
+      }
+      return txs;
+    }
+
+    function renderStatementPaper() {
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      const txs = getFilteredStatementTxs();
+      const rows = txs.map(t => `
+        <tr style="border-bottom:1px solid #ddd;">
+          <td style="padding:6px;">${t.date}</td>
+          <td style="padding:6px;">${t.type === 'debt' ? 'دين/بضاعة' : 'دفعة/مرتجع'} ${t.note ? '(' + t.note + ')' : ''}</td>
+          <td style="padding:6px;font-weight:bold;">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</td>
+        </tr>`).join("");
+
+      document.getElementById("printable-statement").innerHTML = `
+        <div style="text-align:center;border-bottom:2px solid #0B876B;padding-bottom:8px;margin-bottom:10px;">
+          ${db.logo ? `<img src="${db.logo}" style="max-height:50px;margin-bottom:4px;"/><br>` : ''}
+          <h3 style="margin:0;color:#0B876B;">${db.shopName}</h3>
+          <small>كشف حساب تفصيلي</small>
+        </div>
+        <p><strong>الطرف:</strong> ${p.name} | <strong>الجوال:</strong> ${p.phone || '-'}</p>
+        <table style="width:100%;border-collapse:collapse;margin:10px 0;text-align:right;">
+          <thead><tr style="background:#f1f5f9;"><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="3">لا توجد حركات في هذه الفترة</td></tr>'}</tbody>
+        </table>
+        <div style="background:#f8fafc;padding:10px;border-radius:8px;text-align:left;">
+          <strong>الرصيد المستحق النهائي: ${st.balance} ${db.currency}</strong>
+        </div>`;
+    }
+
+    function sendWhatsAppReminder() {
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      if (!p.phone) return alert("يرجى إضافة رقم جوال لهذا الطرف أولاً");
+      const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
+      const msg = `مرحباً ${p.name}، تحية طيبة من ${db.shopName}.\nنود تذكيركم بأن الرصيد المستحق في حسابكم هو: *${st.balance} ${db.currency}*.\nشكراً لتعاونكم.`;
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function sendWhatsAppStatement() {
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      const txs = getFilteredStatementTxs().slice(-10);
+      if (!p.phone) return alert("يرجى إضافة رقم جوال لهذا الطرف أولاً");
+      const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
+      const lines = txs.map(t => `• ${t.date}: ${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency} (${t.note || '-'})`).join("\n");
+      const msg = `*كشف حساب - ${db.shopName}*\nالاسم: ${p.name}\nآخر الحركات:\n${lines}\n\n*الرصيد المتبقي: ${st.balance} ${db.currency}*`;
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function sendSMSReminder() {
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      if (!p.phone) return alert("يرجى إضافة رقم جوال أولاً");
+      const msg = `مرحباً ${p.name}، الرصيد المستحق لديكم لدى ${db.shopName} هو ${st.balance} ${db.currency}.`;
+      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+    }
+
+    function renderAllTransactions() {
+      const recent = [...db.transactions].reverse().slice(0, 15);
+      document.getElementById("all-transactions-list").innerHTML = recent.map(t => {
+        const p = db.people.find(x => x.id === t.personId);
+        return `
+          <div class="person-row">
+            <div class="person-meta"><h4>${p ? p.name : 'طرف محذوف'} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}</span></div>
+            <div class="person-bal ${t.type === 'debt' ? 'bal-debt' : 'bal-zero'}">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</div>
+          </div>`;
+      }).join("") || `<p class="hint-text">لا توجد حركات بعد</p>`;
+    }
+
+    function updateSettings() {
+      db.shopName = document.getElementById("set-shop-name").value.trim() || "دفتري";
+      db.currency = document.getElementById("set-currency").value;
+      saveDB();
+    }
+
+    function uploadShopLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { db.logo = reader.result; saveDB(); alert("تم حفظ شعار المحل لكشوف PDF"); };
+      reader.readAsDataURL(file);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Daftari_Backup_${new Date().toISOString().split("T")[0]}.json`;
+      a.click();
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.people && parsed.transactions) { db = parsed; saveDB(); alert("تمت استعادة النسخة الاحتياطية بنجاح!"); }
+        } catch { alert("ملف غير صالح"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModals() { document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden")); }
+  </script>
+</body>
+</html>

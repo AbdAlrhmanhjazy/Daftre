@@ -1,9 +1,11 @@
 package com.daftar.alzabain;
 
 import android.app.Activity;
-import android.app.DownloadManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -11,11 +13,10 @@ import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.Window;
-import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
-import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -25,12 +26,13 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
+import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
@@ -38,6 +40,9 @@ public class MainActivity extends AppCompatActivity {
     private ValueCallback<Uri[]> filePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
     private ActivityResultLauncher<Intent> backupImportLauncher;
+
+    private static final String APP_URL = "https://abdalrhmanhjazy.github.io/Daftre/";
+    private static final String FALLBACK_ASSET_URL = "file:///android_asset/index.html";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
             window.setStatusBarColor(0xFF0B876B);
         }
 
-        // 1. مستكشف اختيار الصور (لشعار المحل)
+        // 1. اختيار الصور (شعار المحل)
         fileChooserLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -56,24 +61,20 @@ public class MainActivity extends AppCompatActivity {
                 Uri[] results = null;
                 if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                     Uri uri = result.getData().getData();
-                    if (uri != null) {
-                        results = new Uri[]{uri};
-                    }
+                    if (uri != null) results = new Uri[]{uri};
                 }
                 filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
             }
         );
 
-        // 2. مستكشف استيراد النسخة الاحتياطية (JSON) مباشرة وتمريرها للتطبيق
+        // 2. استيراد ملف النسخة الاحتياطية (JSON)
         backupImportLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                     Uri uri = result.getData().getData();
-                    if (uri != null) {
-                        readAndRestoreJson(uri);
-                    }
+                    if (uri != null) readAndRestoreJson(uri);
                 }
             }
         );
@@ -86,6 +87,12 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowContentAccess(true);
         settings.setDatabaseEnabled(true);
 
+        if (isNetworkAvailable()) {
+            settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        } else {
+            settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        }
+
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -95,44 +102,16 @@ public class MainActivity extends AppCompatActivity {
                     MainActivity.this.filePathCallback.onReceiveValue(null);
                 }
                 MainActivity.this.filePathCallback = filePathCallback;
-
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("image/*");
-
                 try {
-                    fileChooserLauncher.launch(Intent.createChooser(intent, "اختر صورة شعار المحل"));
+                    fileChooserLauncher.launch(Intent.createChooser(intent, "اختر صورة"));
                 } catch (Exception e) {
                     MainActivity.this.filePathCallback = null;
-                    Toast.makeText(MainActivity.this, "تعذر فتح معرض الصور", Toast.LENGTH_SHORT).show();
                     return false;
                 }
                 return true;
-            }
-        });
-
-        webView.setDownloadListener(new DownloadListener() {
-            @Override
-            public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                try {
-                    if (url.startsWith("data:")) {
-                        saveBase64File(url, "daftari_export_" + System.currentTimeMillis());
-                        return;
-                    }
-                    DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
-                    request.setMimeType(mimeType);
-                    String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);
-                    request.setTitle(fileName);
-                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
-                    DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
-                    if (dm != null) {
-                        dm.enqueue(request);
-                        Toast.makeText(MainActivity.this, "تم حفظ الملف في مجلد التنزيلات (Downloads)", Toast.LENGTH_LONG).show();
-                    }
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر تنزيل الملف", Toast.LENGTH_SHORT).show();
-                }
             }
         });
 
@@ -149,10 +128,28 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return false;
             }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                if (failingUrl != null && failingUrl.equals(APP_URL)) {
+                    view.loadUrl(FALLBACK_ASSET_URL);
+                }
+            }
         });
 
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl(APP_URL);
         setContentView(webView);
+    }
+
+    private boolean isNetworkAvailable() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+                return activeNetwork != null && activeNetwork.isConnected();
+            }
+        } catch (Exception e) {}
+        return false;
     }
 
     private void readAndRestoreJson(Uri uri) {
@@ -167,29 +164,41 @@ public class MainActivity extends AppCompatActivity {
             reader.close();
             if (is != null) is.close();
 
-            String b64 = Base64.encodeToString(sb.toString().getBytes("UTF-8"), Base64.NO_WRAP);
-            webView.evaluateJavascript("receiveNativeBackup('" + b64 + "')", null);
+            String safeJson = JSONObject.quote(sb.toString());
+            String js = "javascript:(function(){ try { var p = JSON.parse(" + safeJson + "); if(p.people && p.transactions){ db = p; saveDB(); showToast('تمت استعادة النسخة بنجاح! 🎉'); } else { showToast('⚠️ ملف غير صالح'); } } catch(e){ showToast('⚠️ خطأ في قراءة الملف'); } })()";
+            webView.evaluateJavascript(js, null);
         } catch (Exception e) {
-            Toast.makeText(this, "تعذر قراءة ملف النسخة الاحتياطية", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "تعذر قراءة الملف المختار", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void saveBase64File(String dataUrl, String baseName) {
+    private Uri saveToDownloadsAndGetUri(byte[] data, String fileName, String mimeType) {
         try {
-            String[] parts = dataUrl.split(",");
-            String header = parts[0];
-            byte[] data = Base64.decode(parts[1], Base64.DEFAULT);
-            String ext = header.contains("image/png") ? ".png" : ".json";
-            File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-            if (!downloadsDir.exists()) downloadsDir.mkdirs();
-            File file = new File(downloadsDir, baseName + ext);
-            FileOutputStream fos = new FileOutputStream(file);
-            fos.write(data);
-            fos.close();
-            Toast.makeText(this, "تم الحفظ في التنزيلات: " + file.getName(), Toast.LENGTH_LONG).show();
-        } catch (Exception e) {
-            Toast.makeText(this, "حدث خطأ أثناء حفظ الملف", Toast.LENGTH_SHORT).show();
-        }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri != null) {
+                    OutputStream os = getContentResolver().openOutputStream(uri);
+                    if (os != null) {
+                        os.write(data);
+                        os.close();
+                        return uri;
+                    }
+                }
+            } else {
+                File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!downloadsDir.exists()) downloadsDir.mkdirs();
+                File file = new File(downloadsDir, fileName);
+                FileOutputStream fos = new FileOutputStream(file);
+                fos.write(data);
+                fos.close();
+                return Uri.fromFile(file);
+            }
+        } catch (Exception e) {}
+        return null;
     }
 
     public class AndroidBridge {
@@ -199,48 +208,57 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     String cleanBase64 = base64Data.contains(",") ? base64Data.split(",")[1] : base64Data;
                     byte[] data = Base64.decode(cleanBase64, Base64.DEFAULT);
-                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                    if (!downloadsDir.exists()) downloadsDir.mkdirs();
-                    File file = new File(downloadsDir, fileName);
-                    FileOutputStream fos = new FileOutputStream(file);
-                    fos.write(data);
-                    fos.close();
-                    Toast.makeText(MainActivity.this, "تم الحفظ في مجلد التنزيلات: " + fileName, Toast.LENGTH_LONG).show();
+                    String mime = fileName.endsWith(".png") ? "image/png" : "application/json";
+                    Uri savedUri = saveToDownloadsAndGetUri(data, fileName, mime);
+                    if (savedUri != null) {
+                        Toast.makeText(MainActivity.this, "تم الحفظ في التنزيلات: " + fileName, Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(MainActivity.this, "تعذر حفظ الملف", Toast.LENGTH_SHORT).show();
+                    }
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر حفظ الملف", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "حدث خطأ أثناء الحفظ", Toast.LENGTH_SHORT).show();
                 }
             });
         }
 
-        // مشاركة النسخة الاحتياطية مباشرة إلى Google Drive أو واتساب
         @JavascriptInterface
         public void shareBackupFile(String base64Data, String fileName) {
             runOnUiThread(() -> {
                 try {
                     String cleanBase64 = base64Data.contains(",") ? base64Data.split(",")[1] : base64Data;
                     byte[] data = Base64.decode(cleanBase64, Base64.DEFAULT);
-                    File cacheDir = new File(getCacheDir(), "backups");
-                    if (!cacheDir.exists()) cacheDir.mkdirs();
-                    File file = new File(cacheDir, fileName);
-                    FileOutputStream fos = new FileOutputStream(file);
-                    fos.write(data);
-                    fos.close();
 
-                    Uri contentUri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", file);
-                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                    shareIntent.setType("application/json");
-                    shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
-                    shareIntent.putExtra(Intent.EXTRA_SUBJECT, "نسخة احتياطية - تطبيق دفتري");
-                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(Intent.createChooser(shareIntent, "احفظ النسخة في Google Drive"));
+                    // حفظ الملف عبر MediaStore والحصول على رابط Uri الرسمي القابل للمشاركة مباشرة
+                    Uri fileUri = saveToDownloadsAndGetUri(data, fileName, "application/json");
+                    if (fileUri == null) {
+                        Toast.makeText(MainActivity.this, "تعذر تجهيز ملف النسخة الاحتياطية", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    // محاولة فتح تطبيق Google Drive مباشرة أولاً
+                    Intent driveIntent = new Intent(Intent.ACTION_SEND);
+                    driveIntent.setType("application/json");
+                    driveIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
+                    driveIntent.putExtra(Intent.EXTRA_SUBJECT, fileName);
+                    driveIntent.setPackage("com.google.android.apps.docs");
+                    driveIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                    try {
+                        startActivity(driveIntent);
+                    } catch (Exception ex) {
+                        // إذا لم يكن تطبيق Drive مثبتاً، افتح قائمة المشاركة العامة
+                        Intent chooser = new Intent(Intent.ACTION_SEND);
+                        chooser.setType("application/json");
+                        chooser.putExtra(Intent.EXTRA_STREAM, fileUri);
+                        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(chooser, "احفظ النسخة في Google Drive"));
+                    }
                 } catch (Exception e) {
-                    // بديل تلقائي: حفظ في التنزيلات إذا تعذرت المشاركة
-                    saveFile(base64Data, fileName);
+                    Toast.makeText(MainActivity.this, "حدث خطأ أثناء مشاركة النسخة", Toast.LENGTH_SHORT).show();
                 }
             });
         }
 
-        // فتح مستكشف الملفات لاستيراد النسخة الاحتياطية
         @JavascriptInterface
         public void openBackupPicker() {
             runOnUiThread(() -> {
@@ -250,7 +268,7 @@ public class MainActivity extends AppCompatActivity {
                     intent.setType("*/*");
                     backupImportLauncher.launch(intent);
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "تعذر فتح مستكشف الملفات", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "تعذر فتح مدير الملفات", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -284,5 +302,4 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
-                }
-                
+}

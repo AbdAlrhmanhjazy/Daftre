@@ -11,6 +11,10 @@
   <meta name="theme-color" content="#0B876B" />
   <link rel="manifest" href="manifest.json" />
 
+  <!-- مكتبات Firebase لمراقبة الأجهزة والتحكم عن بُعد -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --bg-main: #0F1614;
@@ -43,7 +47,7 @@
     .toast-msg { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(20px); background: #14B896; color: #091E18; padding: 10px 20px; border-radius: 24px; font-weight: bold; font-size: 13px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); z-index: 300; opacity: 0; pointer-events: none; transition: all 0.25s ease; white-space: nowrap; }
     .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* شاشة التفعيل والقفل والإعداد */
+    /* شاشة التفعيل والقفل والإيقاف والإعداد */
     .fullscreen-overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #152923, #0F1614 70%); color: #fff; z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
     .auth-card { background: #18221F; border: 1px solid #2A3D37; border-radius: 24px; padding: 26px 22px; width: 100%; max-width: 390px; text-align: center; box-shadow: 0 18px 45px rgba(0,0,0,0.55); animation: popIn 0.28s ease; }
     @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -188,6 +192,19 @@
 <body class="dark-mode">
 
   <div id="toast" class="toast-msg"></div>
+
+  <!-- شاشة الإيقاف عن بُعد من الإدارة -->
+  <div id="suspended-screen" class="fullscreen-overlay hidden" style="z-index: 250;">
+    <div class="auth-card">
+      <div style="font-size:48px; margin-bottom:10px;">⛔</div>
+      <h2 style="color:#F87171; margin-bottom:8px;">تم إيقاف ترخيص هذه النسخة</h2>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6;">تم تعطيل الوصول إلى التطبيق على هذا الجهاز من قِبل الإدارة.<br>يرجى التواصل مع الدعم الفني لإعادة التفعيل.</p>
+      <div class="dev-id-box">
+        <div style="font-size:12px;color:#96ACA4;">رقم الجهاز الموقوف:</div>
+        <div class="dev-id-num" id="susp-device-num">------</div>
+      </div>
+    </div>
+  </div>
 
   <!-- 1. شاشة التفعيل بالكود -->
   <div id="activation-screen" class="fullscreen-overlay hidden">
@@ -361,7 +378,6 @@
         <input type="file" accept="image/*" onchange="uploadShopLogo(event)" />
       </div>
 
-      <!-- قسم الأمان والمظهر -->
       <div class="section-card">
         <h3 style="margin-bottom:10px;">الأمان والمظهر</h3>
         <button class="action-row-btn" onclick="openPinSettingsModal()">
@@ -374,7 +390,6 @@
         </button>
       </div>
 
-      <!-- قسم النسخ الاحتياطي وربط Google Drive -->
       <div class="section-card">
         <h3 style="margin-bottom:10px;">النسخ الاحتياطي و Google Drive</h3>
         <button class="action-row-btn" onclick="backupToGoogleDrive()">
@@ -560,6 +575,23 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
+    /* تهيئة Firebase لمراقبة الأجهزة والإيقاف عن بُعد */
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
+      authDomain: "daftari-ccb29.firebaseapp.com",
+      projectId: "daftari-ccb29",
+      storageBucket: "daftari-ccb29.firebasestorage.app",
+      messagingSenderId: "296017353619",
+      appId: "1:296017353619:web:c969c19b812c62db73e666",
+      measurementId: "G-2H48XSP80V"
+    };
+
+    let firestoreDB = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      firestoreDB = firebase.firestore();
+    } catch (e) {}
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -573,12 +605,45 @@
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
     }
 
+    function syncAndWatchDevice() {
+      if (!firestoreDB) return;
+      const docRef = firestoreDB.collection("devices").doc(myDeviceNum);
+      const isAct = localStorage.getItem("daftari_activated_code") === calculateExpectedCode(myDeviceNum).toString();
+      const platform = /Android/i.test(navigator.userAgent) ? "Android" : (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone" : "Web/PC");
+
+      docRef.set({
+        deviceCode: myDeviceNum,
+        shopName: db.shopName || "غير محدد",
+        platform: platform,
+        activated: isAct,
+        lastSeen: new Date().toLocaleString("ar-EG")
+      }, { merge: true }).catch(() => {});
+
+      docRef.onSnapshot((snap) => {
+        if (!snap.exists) return;
+        const data = snap.data();
+        if (data.active === false) {
+          localStorage.setItem("daftari_remote_blocked", "1");
+          document.getElementById("susp-device-num").innerText = myDeviceNum;
+          document.getElementById("suspended-screen").classList.remove("hidden");
+        } else {
+          localStorage.removeItem("daftari_remote_blocked");
+          document.getElementById("suspended-screen").classList.add("hidden");
+        }
+      }, () => {});
+    }
+
     function calculateExpectedCode(devNumStr) {
       var num = parseInt(devNumStr, 10);
       return ((num * 7919) + 202697) % 900000 + 100000;
     }
 
     function checkActivation() {
+      if (localStorage.getItem("daftari_remote_blocked") === "1") {
+        document.getElementById("susp-device-num").innerText = myDeviceNum;
+        document.getElementById("suspended-screen").classList.remove("hidden");
+        return;
+      }
       const savedCode = localStorage.getItem("daftari_activated_code");
       const expected = calculateExpectedCode(myDeviceNum).toString();
       if (savedCode === expected) {
@@ -601,6 +666,7 @@
         localStorage.setItem("daftari_activated_code", expected);
         document.getElementById("activation-screen").classList.add("hidden");
         if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
+        syncAndWatchDevice();
         showToast("تم تفعيل التطبيق بنجاح! 🎉");
       } else {
         alert("كود التفعيل غير صحيح، تأكد من الرقم وحاول مرة أخرى.");
@@ -657,6 +723,7 @@
       applyTheme();
       renderAll();
       checkActivation();
+      syncAndWatchDevice();
     });
 
     document.querySelectorAll(".curr-btn").forEach(btn => {
@@ -673,6 +740,7 @@
       db.onboarded = true;
       document.getElementById("onboarding-screen").classList.add("hidden");
       saveDB();
+      syncAndWatchDevice();
       showToast("أهلاً بك في دفترك الجديد ✨");
     }
 
@@ -1211,6 +1279,7 @@
       db.shopName = document.getElementById("set-shop-name").value.trim() || "دفتري";
       db.currency = document.getElementById("set-currency").value;
       saveDB();
+      syncAndWatchDevice();
       showToast("تم حفظ الإعدادات ✓");
     }
 

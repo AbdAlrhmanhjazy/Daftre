@@ -121,7 +121,6 @@
     .choice-tile strong { display: block; font-size: 15px; margin-bottom: 3px; }
     .choice-tile span { font-size: 11px; color: var(--text-muted); }
 
-    /* آلة حاسبة الجوال الأصلية المدمجة */
     .phone-calc-wrap { background: #111816; border: 1px solid #2A3D37; border-radius: 18px; padding: 10px; margin: 8px 0 10px; direction: ltr; }
     .calc-screen { background: #0B100E; border-radius: 12px; padding: 10px 12px; text-align: right; margin-bottom: 8px; min-height: 54px; display: flex; flex-direction: column; justify-content: center; }
     .calc-expr { font-size: 12px; color: #94A3B8; min-height: 16px; overflow-x: auto; }
@@ -205,7 +204,6 @@
 
   <div id="toast" class="toast-msg"></div>
 
-  <!-- نافذة الإشعارات والتنبيهات الموجهة من الإدارة -->
   <div id="admin-broadcast-modal" class="modal-backdrop hidden" style="z-index: 280;">
     <div class="modal-box" style="text-align:center; border-color:#14B896;">
       <div style="font-size:40px; margin-bottom:8px;">📢</div>
@@ -215,7 +213,6 @@
     </div>
   </div>
 
-  <!-- شاشة وضع الصيانة العام -->
   <div id="maintenance-screen" class="fullscreen-overlay hidden" style="z-index: 260;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🛠️</div>
@@ -224,7 +221,6 @@
     </div>
   </div>
 
-  <!-- نافذة التحديث الإجباري -->
   <div id="force-update-screen" class="fullscreen-overlay hidden" style="z-index: 255;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
@@ -234,7 +230,6 @@
     </div>
   </div>
 
-  <!-- شاشة إيقاف النسخة أو رفض مشاركة الكود -->
   <div id="suspended-screen" class="fullscreen-overlay hidden" style="z-index: 250;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">⛔</div>
@@ -247,7 +242,6 @@
     </div>
   </div>
 
-  <!-- شاشة التفعيل -->
   <div id="activation-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -263,7 +257,6 @@
     </div>
   </div>
 
-  <!-- شاشة قفل PIN -->
   <div id="pin-lock-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -274,7 +267,6 @@
     </div>
   </div>
 
-  <!-- شاشة الإعداد الأولي -->
   <div id="onboarding-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -531,7 +523,6 @@
     </button>
   </nav>
 
-  <!-- نافذة الرسائل الجماعية حسب أرقام الجوالات -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير للزبائن (حسب الجوال)</h3>
@@ -542,7 +533,6 @@
     </div>
   </div>
 
-  <!-- نافذة إغلاق السنة واستعراض الأرشيف السنوي -->
   <div id="modal-close-year" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:6px; color:#FBBF24; text-align:center;">📦 الأرشيف السنوي وإغلاق السنة</h3>
@@ -588,7 +578,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة طرف جديد + استيراد من جهات الاتصال -->
   <div id="modal-person" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -620,7 +609,6 @@
     </div>
   </div>
 
-  <!-- نافذة تسجيل حركة مع آلة حاسبة الجوال الأصلية المدمجة -->
   <div id="modal-tx" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -775,7 +763,6 @@
       document.getElementById("admin-broadcast-modal").classList.add("hidden");
     }
 
-    // التحديث الفوري المباشر للويب والأندرويد مع كسر الكاش
     function applyForcedUpdate() {
       const targetVer = localStorage.getItem("daftari_target_ver") || APP_CURRENT_VERSION;
       localStorage.setItem("daftari_installed_ver", targetVer);
@@ -1198,14 +1185,12 @@
       renderAllTransactions();
     }
 
-    // استقبال جهة الاتصال المختارة من الأندرويد
     function receiveNativeContact(name, phone) {
       if (name) document.getElementById("person-name-input").value = name;
       if (phone) document.getElementById("person-phone-input").value = phone;
       showToast("تم جلب الاسم والرقم من جهات الاتصال ✓");
     }
 
-    // استيراد الزبائن من جهات الاتصال (يعمل على الأندرويد APK + المتصفح)
     async function pickFromContacts() {
       if (window.AndroidApp && window.AndroidApp.pickContact) {
         window.AndroidApp.pickContact();
@@ -1229,7 +1214,6 @@
       }
     }
 
-    // البحث الصوتي السريع
     function startVoiceSearch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return showToast("⚠️ البحث الصوتي غير مدعوم في هذا المتصفح");
@@ -1250,7 +1234,6 @@
       rec.start();
     }
 
-    // آلة حاسبة الجوال الأصلية
     let calcExpr = "";
     function togglePhoneCalc() {
       document.getElementById("phone-calc-box").classList.toggle("hidden");
@@ -1289,7 +1272,6 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
-    // الرسائل الجماعية حسب أرقام الجوالات
     function openBulkMessageModal() {
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
@@ -1343,7 +1325,6 @@
       window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
     }
 
-    // إغلاق السنة واستعراض الأرشيف واسترجاع الحركات
     function openCloseYearModal() {
       renderArchiveList();
       document.getElementById("modal-close-year").classList.remove("hidden");

@@ -81,7 +81,7 @@
     .alert-banner { background: linear-gradient(135deg, #1D4ED8, #2563EB); color: #fff; padding: 11px; border-radius: 14px; margin-bottom: 14px; font-size: 13px; text-align: center; cursor: pointer; font-weight: bold; }
 
     .section-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; flex-wrap: wrap; }
     .section-header h3 { font-size: 15px; font-weight: 800; }
     .text-btn { background: none; border: none; color: var(--primary-light); font-weight: bold; cursor: pointer; font-size: 13px; }
 
@@ -154,6 +154,7 @@
     .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 14px; }
     .btn-cancel { background: var(--bg-input); color: var(--text-main); border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-size: 14px; }
     .btn-danger { background: #DC2626; color: #fff; border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn-warn { background: #D97706; color: #fff; border: none; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 12px; }
     .full-w { width: 100%; }
     .modal-btns { display: flex; gap: 8px; margin-top: 8px; }
     .modal-btns button { flex: 1; }
@@ -170,6 +171,11 @@
     .date-range-grid label { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 3px; }
     .date-range-grid input[type="date"] { margin: 0; padding: 8px; font-size: 12px; background: var(--bg-card); }
 
+    .late-item-card { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 13px; padding: 11px; margin-bottom: 8px; }
+    .late-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .late-item-btns { display: flex; gap: 6px; }
+    .late-item-btns button { flex: 1; padding: 8px; border-radius: 9px; border: none; font-weight: bold; font-size: 12px; cursor: pointer; }
+
     .statement-paper { background: #fff; color: #000; padding: 16px; border-radius: 10px; margin: 8px 0; max-height: 44vh; overflow-y: auto; font-size: 12.5px; }
     .hide-nums .sensitive { filter: blur(6px); }
     .hint-text { font-size: 11px; color: var(--text-muted); }
@@ -185,6 +191,16 @@
 
   <div id="toast" class="toast-msg"></div>
 
+  <!-- نافذة الإشعارات والتنبيهات الموجهة من الإدارة -->
+  <div id="admin-broadcast-modal" class="modal-backdrop hidden" style="z-index: 280;">
+    <div class="modal-box" style="text-align:center; border-color:#14B896;">
+      <div style="font-size:40px; margin-bottom:8px;">📢</div>
+      <h3 id="broadcast-title" style="color:#14B896; margin-bottom:8px;">رسالة من الإدارة</h3>
+      <p id="broadcast-body" style="font-size:13.5px; line-height:1.7; margin-bottom:16px; color:var(--text-main);"></p>
+      <button type="button" class="btn-primary full-w" onclick="dismissAdminBroadcast()">✓ تم الاطلاع</button>
+    </div>
+  </div>
+
   <!-- شاشة وضع الصيانة العام -->
   <div id="maintenance-screen" class="fullscreen-overlay hidden" style="z-index: 260;">
     <div class="auth-card">
@@ -199,7 +215,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.5</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.6</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -294,7 +310,7 @@
         <div class="hero-stats-row">
           <div class="mini-stat">ديون اليوم: <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat">دفعات اليوم: <b id="today-payments" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
-          <div class="mini-stat warn" onclick="goToLateFilter()">متأخرون: <b id="late-count">0</b></div>
+          <div class="mini-stat warn" onclick="openBulkLateModal()">متأخرون: <b id="late-count">0</b></div>
         </div>
       </div>
 
@@ -342,7 +358,10 @@
     <section id="tab-reports" class="tab-view hidden">
       <div class="section-header" style="margin-bottom:12px;">
         <h2>التقارير والملخص العام</h2>
-        <button class="btn-primary" style="padding:8px 14px; font-size:12px;" onclick="openGeneralReportStatement()">🖨️ كشف شامل PDF</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-warn" onclick="openBulkLateModal()">📣 تذكير المتأخرين</button>
+          <button class="btn-primary" style="padding:8px 12px; font-size:12px;" onclick="openGeneralReportStatement()">🖨️ كشف شامل PDF</button>
+        </div>
       </div>
       <div class="report-grid">
         <div class="rep-box green">
@@ -397,7 +416,7 @@
       </div>
 
       <div class="section-card">
-        <h3 style="margin-bottom:10px;">الأمان والمظهر</h3>
+        <h3 style="margin-bottom:10px;">الأمان والمظهر وإغلاق السنة</h3>
         <button class="action-row-btn" onclick="openPinSettingsModal()">
           <span>🔒 كلمة سر التطبيق</span>
           <b id="pin-status-label" style="color:var(--primary-light);">غير مفعّلة (اضغط للتعيين)</b>
@@ -405,6 +424,10 @@
         <button class="action-row-btn" onclick="toggleTheme()">
           <span>🌓 الإضاءة الليلية والنهارية</span>
           <b id="theme-status-label" style="color:var(--primary-light);">وضع ليلي</b>
+        </button>
+        <button class="action-row-btn" onclick="openCloseYearModal()">
+          <span>📦 إغلاق السنة وأرشفة الحسابات الصفرية</span>
+          <b id="archive-count-label" style="color:#FBBF24;">أرشفة</b>
         </button>
       </div>
 
@@ -423,7 +446,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (نسخ سحابي نشط)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (إصدار v2.6)</p>
       </div>
     </section>
 
@@ -492,6 +515,34 @@
       <span class="nav-icon">⚙️</span><span>الإعدادات</span>
     </button>
   </nav>
+
+  <!-- نافذة الرسائل الجماعية للمتأخرين (واتساب و SMS) -->
+  <div id="modal-bulk-late" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin-bottom:4px; color:#FBBF24;">📣 تذكير المتأخرين عن السداد</h3>
+      <p class="hint-text" style="margin-bottom:10px;">أرسل تذكيراً فورياً بالواتساب أو SMS لكل زبون تجاوز موعد سداده:</p>
+      <div id="bulk-late-list" style="max-height:55vh; overflow-y:auto;"></div>
+      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="closeModals()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة إغلاق السنة المالية والأرشفة -->
+  <div id="modal-close-year" class="modal-backdrop hidden">
+    <div class="modal-box" style="text-align:center;">
+      <div style="font-size:36px; margin-bottom:6px;">📦</div>
+      <h3 style="margin-bottom:6px; color:#FBBF24;">إغلاق السنة وأرشفة المسدّدين</h3>
+      <p class="hint-text" style="font-size:12.5px; line-height:1.6; margin-bottom:12px;">
+        سيقوم هذا الإجراء بنقل جميع الحركات القديمة الخاصة بالأطراف الذين رصيدهم يساوي <b>صفر (0)</b> إلى الأرشيف السنوي لتخفيف التطبيق، مع إبقاء كافة الديون النشطة كما هي.
+      </p>
+      <div style="background:var(--bg-input); padding:10px; border-radius:12px; margin-bottom:12px; font-size:13px;">
+        الحركات المؤرشفة سابقاً: <b id="archived-tx-total" style="color:#14B896;">0</b> حركة
+      </div>
+      <div class="modal-btns">
+        <button type="button" class="btn-primary" onclick="executeYearEndArchive()">تأكيد الأرشفة الآن</button>
+        <button type="button" class="btn-cancel" onclick="closeModals()">إلغاء</button>
+      </div>
+    </div>
+  </div>
 
   <div id="modal-confirm-delete" class="modal-backdrop hidden">
     <div class="modal-box" style="text-align:center;">
@@ -609,7 +660,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v2.0";
+    const APP_CURRENT_VERSION = "v2.6";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -638,6 +689,26 @@
     if (!myDeviceNum) {
       myDeviceNum = Math.floor(100000 + Math.random() * 900000).toString();
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
+    }
+
+    function logSecurityEvent(eventType, details) {
+      if (!firestoreDB) return;
+      firestoreDB.collection("security_logs").add({
+        deviceCode: myDeviceNum,
+        shopName: db.shopName || "غير محدد",
+        eventType: eventType,
+        details: details,
+        timeStr: new Date().toLocaleString("ar-EG"),
+        timestamp: Date.now()
+      }).catch(() => {});
+    }
+
+    let activeBroadcastId = "";
+    function dismissAdminBroadcast() {
+      if (activeBroadcastId) {
+        localStorage.setItem("daftari_seen_msg_" + activeBroadcastId, "1");
+      }
+      document.getElementById("admin-broadcast-modal").classList.add("hidden");
     }
 
     function applyForcedUpdate() {
@@ -682,7 +753,7 @@
         customersCount: customersCount,
         suppliersCount: suppliersCount,
         txCount: db.transactions.length,
-        appVersion: localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION,
+        appVersion: APP_CURRENT_VERSION,
         lastSeen: new Date().toLocaleString("ar-EG")
       }, { merge: true }).catch(() => {});
 
@@ -697,6 +768,14 @@
         } else {
           localStorage.removeItem("daftari_remote_blocked");
           document.getElementById("suspended-screen").classList.add("hidden");
+        }
+
+        // رسالة موجهة لهذا الجهاز بالذات
+        if (data.directMessage && data.directMessageId && !localStorage.getItem("daftari_seen_msg_" + data.directMessageId)) {
+          activeBroadcastId = data.directMessageId;
+          document.getElementById("broadcast-title").textContent = "📩 رسالة خاصة لمحلكم من الإدارة";
+          document.getElementById("broadcast-body").textContent = data.directMessage;
+          document.getElementById("admin-broadcast-modal").classList.remove("hidden");
         }
 
         if (data.restoreFromCode) {
@@ -725,6 +804,14 @@
           document.getElementById("maintenance-screen").classList.remove("hidden");
         } else {
           document.getElementById("maintenance-screen").classList.add("hidden");
+        }
+
+        // رسالة عامة لجميع العملاء (Broadcast)
+        if (cfg.broadcastMessage && cfg.broadcastId && !localStorage.getItem("daftari_seen_msg_" + cfg.broadcastId)) {
+          activeBroadcastId = cfg.broadcastId;
+          document.getElementById("broadcast-title").textContent = "📢 إعلان عام من إدارة دفتري";
+          document.getElementById("broadcast-body").textContent = cfg.broadcastMessage;
+          document.getElementById("admin-broadcast-modal").classList.remove("hidden");
         }
 
         const installedVer = localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION;
@@ -774,6 +861,7 @@
         syncAndWatchDevice();
         showToast("تم تفعيل التطبيق بنجاح! 🎉");
       } else {
+        logSecurityEvent("محاولة تفعيل خاطئة ⚠️", `أدخل الكود (${inputVal}) لجهاز #${myDeviceNum}`);
         showToast("⚠️ كود التفعيل غير صحيح");
       }
     }
@@ -805,6 +893,7 @@
       appPin: "",
       people: [],
       transactions: [],
+      archivedTransactions: [],
       quickNotes: ["بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"]
     };
 
@@ -880,11 +969,6 @@
       renderAll();
     }
 
-    function goToLateFilter() {
-      switchTab("people", "customer");
-      setSortFilter("late", document.querySelector('.chip[data-sort="late"]'));
-    }
-
     function getPersonStats(personId) {
       const txs = db.transactions.filter(t => t.personId === personId);
       let totalDebt = 0, totalPaid = 0;
@@ -901,6 +985,9 @@
       document.getElementById("set-currency").value = db.currency;
       document.querySelectorAll(".curr-sym").forEach(el => el.textContent = db.currency);
       document.getElementById("pin-status-label").textContent = db.appPin ? "مفعّلة 🔒 (اضغط للتعديل)" : "غير مفعّلة (اضغط للتعيين)";
+
+      const archCount = (db.archivedTransactions || []).length;
+      document.getElementById("archive-count-label").textContent = `مؤرشف: ${archCount}`;
 
       const logoPreviewBox = document.getElementById("logo-preview-box");
       const btnRemoveLogo = document.getElementById("btn-remove-logo");
@@ -961,6 +1048,82 @@
       renderTopDebts();
       renderPeopleList();
       renderAllTransactions();
+    }
+
+    // === ميزة 1: الرسائل الجماعية للمتأخرين (واتساب + SMS) ===
+    function openBulkLateModal() {
+      const todayStr = new Date().toISOString().split("T")[0];
+      const lateCustomers = db.people
+        .filter(p => p.type === "customer")
+        .map(p => ({ ...p, stats: getPersonStats(p.id) }))
+        .filter(p => p.dueDate && p.dueDate < todayStr && p.stats.balance > 0);
+
+      const box = document.getElementById("bulk-late-list");
+      if (!lateCustomers.length) {
+        box.innerHTML = `<p class="hint-text" style="text-align:center; padding:20px;">🎉 ممتاز! لا يوجد أي زبائن متأخرين عن موعد السداد حالياً.</p>`;
+      } else {
+        box.innerHTML = lateCustomers.map(p => `
+          <div class="late-item-card">
+            <div class="late-item-top">
+              <div>
+                <strong>${p.name}</strong>
+                <span class="hint-text" style="display:block;">موعد السداد: ${p.dueDate} • ${p.phone || 'بدون رقم'}</span>
+              </div>
+              <strong style="color:#E11D48; font-size:15px;">${p.stats.balance} ${db.currency}</strong>
+            </div>
+            <div class="late-item-btns">
+              <button class="btn-whatsapp" onclick="sendDirectLateWA('${p.id}')">💬 إرسال واتساب</button>
+              <button class="btn-outline" onclick="sendDirectLateSMS('${p.id}')">✉️ إرسال SMS</button>
+            </div>
+          </div>`).join("");
+      }
+      document.getElementById("modal-bulk-late").classList.remove("hidden");
+    }
+
+    function sendDirectLateWA(personId) {
+      const p = db.people.find(x => x.id === personId);
+      const st = getPersonStats(personId);
+      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل لهذا الزبون");
+      const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
+      const msg = `مرحباً ${p.name}، تحية طيبة من *${db.shopName}*.\nنود تذكيركم بأن موعد سداد الدفعة المستحقة (${p.dueDate}) قد حلّ، والرصيد المتبقي هو: *${st.balance} ${db.currency}*.\nنرجو المبادرة بالسداد وشكراً لتعاونكم.`;
+      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function sendDirectLateSMS(personId) {
+      const p = db.people.find(x => x.id === personId);
+      const st = getPersonStats(personId);
+      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل لهذا الزبون");
+      const msg = `مرحباً ${p.name}، تذكير من ${db.shopName} بحلول موعد سداد الرصيد المستحق وقدره ${st.balance} ${db.currency}.`;
+      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+    }
+
+    // === ميزة 2: إغلاق السنة المالية وأرشفة الأرصدة الصفرية ===
+    function openCloseYearModal() {
+      document.getElementById("archived-tx-total").textContent = (db.archivedTransactions || []).length;
+      document.getElementById("modal-close-year").classList.remove("hidden");
+    }
+
+    function executeYearEndArchive() {
+      if (!db.archivedTransactions) db.archivedTransactions = [];
+      const zeroBalanceIds = new Set();
+      db.people.forEach(p => {
+        const st = getPersonStats(p.id);
+        if (st.balance === 0 && st.count > 0) zeroBalanceIds.add(p.id);
+      });
+
+      if (zeroBalanceIds.size === 0) {
+        closeModals();
+        return showToast("لا توجد حسابات مسددة بالكامل للأرشفة حالياً");
+      }
+
+      const toArchive = db.transactions.filter(t => zeroBalanceIds.has(t.personId));
+      db.archivedTransactions.push(...toArchive);
+      db.transactions = db.transactions.filter(t => !zeroBalanceIds.has(t.personId));
+
+      logSecurityEvent("إغلاق سنة مالية وأرشفة 📦", `تمت أرشفة ${toArchive.length} حركة مسددة`);
+      closeModals();
+      saveDB();
+      showToast(`📦 تمت أرشفة ${toArchive.length} حركة بنجاح وتخفيف الدفتر!`);
     }
 
     function renderQuickPeople() {
@@ -1079,6 +1242,10 @@
 
     function confirmDeleteCurrentPerson() {
       if (!activePersonId) return;
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      logSecurityEvent("حذف ملف طرف بالكامل 🗑️", `حذف (${p ? p.name : ''}) وكان رصيده (${st.balance} ${db.currency})`);
+
       db.people = db.people.filter(x => x.id !== activePersonId);
       db.transactions = db.transactions.filter(t => t.personId !== activePersonId);
       activePersonId = null;

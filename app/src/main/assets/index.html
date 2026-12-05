@@ -225,7 +225,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.2</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.8</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -246,7 +246,7 @@
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
       <h2 style="margin-bottom:6px;">🔐 تفعيل التطبيق</h2>
-      <p style="color:#96ACA4;font-size:13px;">كود التفعيل مخصص لجهاز واحد فقط • أرسل رقم جهازك للإدارة</p>
+      <p style="color:#96ACA4;font-size:13px;">أرسل رقم جهازك للإدارة للحصول على كود التفعيل</p>
       <div class="dev-id-box">
         <div style="font-size:12px;color:#96ACA4;">رقم جهازك الخاص:</div>
         <div class="dev-id-num" id="act-device-num">------</div>
@@ -453,7 +453,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.2)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v2.8)</p>
       </div>
     </section>
 
@@ -580,10 +580,7 @@
 
   <div id="modal-person" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 id="modal-person-title">إضافة طرف جديد</h3>
-        <button type="button" class="copy-mini-btn" style="font-size:12px;" onclick="pickFromContacts()">📇 من جهات الاتصال</button>
-      </div>
+      <h3 id="modal-person-title" style="margin-bottom:8px;">إضافة طرف جديد</h3>
       <input type="hidden" id="person-type-input" value="customer" />
       <input type="text" id="person-name-input" placeholder="الاسم الكامل *" />
       <input type="tel" id="person-phone-input" placeholder="رقم الجوال (مثال: 0599123456)" />
@@ -703,7 +700,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.2";
+    const APP_CURRENT_VERSION = "v2.8";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -734,12 +731,6 @@
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
     }
 
-    let myHardwareUUID = localStorage.getItem("daftari_hw_uuid");
-    if (!myHardwareUUID) {
-      myHardwareUUID = "HW-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
-      localStorage.setItem("daftari_hw_uuid", myHardwareUUID);
-    }
-
     let currentShopGroup = localStorage.getItem("daftari_shop_group") || "";
     let isSyncingFromCloud = false;
 
@@ -766,17 +757,10 @@
     function applyForcedUpdate() {
       const targetVer = localStorage.getItem("daftari_target_ver") || APP_CURRENT_VERSION;
       localStorage.setItem("daftari_installed_ver", targetVer);
-
-      if (window.AndroidApp && window.AndroidApp.forceReloadLatest) {
-        window.AndroidApp.forceReloadLatest(targetVer);
-        return;
-      }
-
       if ('caches' in window) {
         caches.keys().then(names => names.forEach(name => caches.delete(name)));
       }
-      const baseUrl = window.location.href.split('?')[0];
-      window.location.replace(baseUrl + "?v=" + encodeURIComponent(targetVer) + "&t=" + Date.now());
+      location.reload(true);
     }
 
     function uploadCloudBackupSilent() {
@@ -840,7 +824,6 @@
         shopName: db.shopName || "غير محدد",
         platform: platform,
         activated: isAct,
-        boundUUID: isAct ? myHardwareUUID : "",
         customersCount: customersCount,
         suppliersCount: suppliersCount,
         txCount: db.transactions.length,
@@ -851,15 +834,6 @@
       docRef.onSnapshot((snap) => {
         if (!snap.exists) return;
         const data = snap.data();
-
-        if (data.boundUUID && data.boundUUID !== "" && data.boundUUID !== myHardwareUUID) {
-          logSecurityEvent("محاولة مشاركة كود تفعيل 🚫", `جهاز غير مصرح حاول استخدام رقم #${myDeviceNum}`);
-          document.getElementById("susp-title").textContent = "⛔ كود التفعيل مرتبط بجهاز آخر";
-          document.getElementById("susp-desc").textContent = "هذا الترخيص مفعّل مسبقاً على هاتف آخر ولا يمكن استخدامه على أكثر من جهاز.";
-          document.getElementById("susp-device-num").innerText = myDeviceNum;
-          document.getElementById("suspended-screen").classList.remove("hidden");
-          return;
-        }
 
         if (data.resetPinNow === true) {
           db.appPin = "";
@@ -928,7 +902,8 @@
           document.getElementById("admin-broadcast-modal").classList.remove("hidden");
         }
 
-        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== APP_CURRENT_VERSION) {
+        const installedVer = localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION;
+        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== installedVer) {
           localStorage.setItem("daftari_target_ver", cfg.latestVersion);
           document.getElementById("new-version-badge").textContent = cfg.latestVersion;
           document.getElementById("force-update-screen").classList.remove("hidden");
@@ -968,30 +943,15 @@
       const inputVal = document.getElementById("act-code-input").value.trim();
       const expected = calculateExpectedCode(myDeviceNum).toString();
       if (inputVal === expected) {
-        if (firestoreDB) {
-          firestoreDB.collection("devices").doc(myDeviceNum).get().then((snap) => {
-            if (snap.exists && snap.data().boundUUID && snap.data().boundUUID !== myHardwareUUID) {
-              logSecurityEvent("محاولة تفعيل كود مستخدم 🚫", `حاول تفعيل كود جهاز #${myDeviceNum} من جهاز ثانٍ`);
-              showToast("⛔ هذا الكود مستخدم على جهاز آخر!");
-              return;
-            }
-            completeLocalActivation(expected);
-          }).catch(() => completeLocalActivation(expected));
-        } else {
-          completeLocalActivation(expected);
-        }
+        localStorage.setItem("daftari_activated_code", expected);
+        document.getElementById("activation-screen").classList.add("hidden");
+        if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
+        syncAndWatchDevice();
+        showToast("تم تفعيل التطبيق بنجاح! 🎉");
       } else {
         logSecurityEvent("محاولة تفعيل خاطئة ⚠️", `أدخل الكود (${inputVal}) لجهاز #${myDeviceNum}`);
         showToast("⚠️ كود التفعيل غير صحيح");
       }
-    }
-
-    function completeLocalActivation(expected) {
-      localStorage.setItem("daftari_activated_code", expected);
-      document.getElementById("activation-screen").classList.add("hidden");
-      if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
-      syncAndWatchDevice();
-      showToast("تم تفعيل التطبيق بنجاح! 🎉");
     }
 
     function unlockAppWithPin() {
@@ -1183,35 +1143,6 @@
       renderTopDebts();
       renderPeopleList();
       renderAllTransactions();
-    }
-
-    function receiveNativeContact(name, phone) {
-      if (name) document.getElementById("person-name-input").value = name;
-      if (phone) document.getElementById("person-phone-input").value = phone;
-      showToast("تم جلب الاسم والرقم من جهات الاتصال ✓");
-    }
-
-    async function pickFromContacts() {
-      if (window.AndroidApp && window.AndroidApp.pickContact) {
-        window.AndroidApp.pickContact();
-        return;
-      }
-
-      if ('contacts' in navigator && 'ContactsManager' in window) {
-        try {
-          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-          if (contacts && contacts.length > 0) {
-            const c = contacts[0];
-            if (c.name && c.name.length) document.getElementById("person-name-input").value = c.name[0];
-            if (c.tel && c.tel.length) document.getElementById("person-phone-input").value = c.tel[0].replace(/\s+/g, "");
-            showToast("تم جلب الاسم والرقم من جهات الاتصال ✓");
-          }
-        } catch (err) {
-          showToast("تم إلغاء اختيار جهة الاتصال");
-        }
-      } else {
-        showToast("⚠️ أدخل الاسم والرقم يدوياً");
-      }
     }
 
     function startVoiceSearch() {

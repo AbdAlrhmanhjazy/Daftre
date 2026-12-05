@@ -73,8 +73,8 @@
     .hero-badges-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
     .pill-badge { background: rgba(0,0,0,0.22); padding: 5px 11px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
     .hero-stats-row { display: flex; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18); font-size: 11px; flex-wrap: wrap; }
-    .mini-stat { background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 12px; cursor: pointer; }
-    .mini-stat.warn { background: #DC2626; font-weight: bold; }
+    .mini-stat { background: rgba(255,255,255,0.15); padding: 5px 10px; border-radius: 12px; }
+    .mini-stat.warn { background: #DC2626; cursor: pointer; font-weight: bold; }
 
     .alert-banner { background: linear-gradient(135deg, #1D4ED8, #2563EB); color: #fff; padding: 11px; border-radius: 14px; margin-bottom: 14px; font-size: 13px; text-align: center; cursor: pointer; font-weight: bold; }
 
@@ -133,13 +133,6 @@
     .c-key.clr { background: rgba(225, 29, 72, 0.22); color: #FB7185; }
     .c-key.eq { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; }
 
-    /* دفتر الصندوق اليومي */
-    .cashbox-banner { background: linear-gradient(135deg, #1E293B, #0F172A); border: 1px solid #334155; border-radius: 18px; padding: 16px; margin-bottom: 12px; color: #fff; }
-    .cashbox-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
-    .cb-stat { background: rgba(255,255,255,0.06); padding: 8px; border-radius: 11px; }
-    .cb-stat span { font-size: 11px; color: #94A3B8; display: block; }
-    .cb-stat strong { font-size: 15px; }
-
     .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .detail-card { border-radius: 18px; padding: 18px; color: #fff; margin-bottom: 12px; text-align: center; }
     .customer-theme { background: linear-gradient(135deg, #BE123C, #E11D48); }
@@ -161,10 +154,10 @@
     .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 5px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; height: 68px; z-index: 30; }
-    .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 10.5px; gap: 3px; cursor: pointer; }
+    .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 3px; cursor: pointer; }
     .nav-item.active { color: var(--primary-light); font-weight: bold; }
     .nav-icon { font-size: 18px; }
-    .fab-add { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border: none; font-size: 26px; font-weight: bold; margin-top: -22px; box-shadow: 0 6px 16px rgba(20, 184, 150, 0.45); cursor: pointer; }
+    .fab-add { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border: none; font-size: 28px; font-weight: bold; margin-top: -24px; box-shadow: 0 6px 16px rgba(20, 184, 150, 0.45); cursor: pointer; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(2px); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 440px; animation: popIn 0.2s ease; max-height: 92vh; overflow-y: auto; }
@@ -236,7 +229,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.0</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.1</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -330,8 +323,8 @@
           </div>
         </div>
         <div class="hero-stats-row">
-          <div class="mini-stat" onclick="switchTab('cashbox')">💵 الصندوق: <b id="home-cash-net" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat">ديون اليوم: <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
+          <div class="mini-stat">دفعات اليوم: <b id="today-payments" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat warn" onclick="goToLateFilter()">متأخرون: <b id="late-count">0</b></div>
         </div>
       </div>
@@ -377,37 +370,6 @@
       </div>
 
       <div id="people-full-list" class="list-stack"></div>
-    </section>
-
-    <!-- دفتر الصندوق اليومي (الكاش والمصاريف) -->
-    <section id="tab-cashbox" class="tab-view hidden">
-      <div class="cashbox-banner">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <span style="font-size:12px; color:#94A3B8;">صافي الكاش المتوفر في الصندوق</span>
-            <div style="font-size:30px; font-weight:800; color:#2DD4A8; margin-top:2px;"><span class="curr-sym">₪</span> <span id="cb-net-amount" class="sensitive">0</span></div>
-          </div>
-          <span style="font-size:32px;">💵</span>
-        </div>
-        <div class="cashbox-grid">
-          <div class="cb-stat"><span>وارد نقدي (مبيعات)</span><strong style="color:#34D399;" id="cb-in-total">0</strong></div>
-          <div class="cb-stat"><span>مصاريف المحل</span><strong style="color:#FB7185;" id="cb-out-total">0</strong></div>
-          <div class="cb-stat"><span>حركات اليوم</span><strong style="color:#60A5FA;" id="cb-today-count">0</strong></div>
-        </div>
-      </div>
-
-      <div class="tx-buttons-row">
-        <button class="btn-pay" onclick="openCashModal('in')">+ مبيعات نقدية / وارد</button>
-        <button class="btn-debt" onclick="openCashModal('out')">- مصروف يومي (إيجار/كهرباء)</button>
-      </div>
-
-      <div class="section-card" style="margin-top:10px;">
-        <div class="section-header">
-          <h3>سجل الصندوق والمصاريف</h3>
-          <span class="hint-text">اضغط للحذف</span>
-        </div>
-        <div id="cashbox-tx-list" class="list-stack"></div>
-      </div>
     </section>
 
     <!-- التقارير والملخص -->
@@ -503,7 +465,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.0)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.1)</p>
       </div>
     </section>
 
@@ -563,30 +525,16 @@
       <span class="nav-icon">🏠</span><span>الرئيسية</span>
     </button>
     <button class="nav-item" data-tab="people" onclick="switchTab('people')">
-      <span class="nav-icon">👥</span><span>الزبائن</span>
+      <span class="nav-icon">👥</span><span>الزبائن والتجار</span>
     </button>
     <button class="fab-add" onclick="openQuickChoiceModal()" title="إضافة">+</button>
-    <button class="nav-item" data-tab="cashbox" onclick="switchTab('cashbox')">
-      <span class="nav-icon">💵</span><span>الصندوق</span>
-    </button>
     <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
       <span class="nav-icon">📊</span><span>التقارير</span>
     </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span><span>الإعدادات</span>
+    </button>
   </nav>
-
-  <!-- نافذة حركة الصندوق اليومي -->
-  <div id="modal-cash" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <h3 id="modal-cash-title">تسجيل حركة صندوق</h3>
-      <input type="number" id="cash-amount-input" placeholder="المبلغ *" step="0.01" />
-      <input type="text" id="cash-note-input" placeholder="البيان (مثال: مبيعات نقدية، كهرباء، إيجار)" />
-      <input type="date" id="cash-date-input" />
-      <div class="modal-btns">
-        <button class="btn-primary" onclick="saveCashTransaction()">حفظ</button>
-        <button class="btn-cancel" onclick="closeModals()">إلغاء</button>
-      </div>
-    </div>
-  </div>
 
   <!-- نافذة الرسائل الجماعية حسب أرقام الجوالات -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
@@ -685,7 +633,6 @@
         <button type="button" class="copy-mini-btn" style="font-size:12px;" onclick="togglePhoneCalc()">🧮 آلة حاسبة</button>
       </div>
 
-      <!-- آلة حاسبة الجوال الأصلية -->
       <div id="phone-calc-box" class="phone-calc-wrap hidden">
         <div class="calc-screen">
           <div class="calc-expr" id="calc-expr-display"></div>
@@ -773,7 +720,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.0";
+    const APP_CURRENT_VERSION = "v3.1";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -804,7 +751,6 @@
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
     }
 
-    // بصمة فريدة لمنع مشاركة الكود بين أكثر من جهاز
     let myHardwareUUID = localStorage.getItem("daftari_hw_uuid");
     if (!myHardwareUUID) {
       myHardwareUUID = "HW-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
@@ -856,7 +802,6 @@
             payload: jsonBackup
           }).catch(() => {});
 
-          // إذا كان الجهاز مرتبطاً بمجموعة أجهزة لنفس المحل (مزامنة الشركاء)
           if (currentShopGroup) {
             firestoreDB.collection("shop_groups").doc(currentShopGroup).set({
               groupId: currentShopGroup,
@@ -881,7 +826,7 @@
             const parsed = JSON.parse(gData.payload);
             if (parsed.people && parsed.transactions) {
               isSyncingFromCloud = true;
-              db = { ...db, people: parsed.people, transactions: parsed.transactions, cashTransactions: parsed.cashTransactions || [] };
+              db = { ...db, people: parsed.people, transactions: parsed.transactions };
               localStorage.setItem("daftari_v2_data", JSON.stringify(db));
               renderAll();
               isSyncingFromCloud = false;
@@ -917,7 +862,6 @@
         if (!snap.exists) return;
         const data = snap.data();
 
-        // التحقق من تقييد الكود بجهاز واحد فقط
         if (data.boundUUID && data.boundUUID !== "" && data.boundUUID !== myHardwareUUID) {
           logSecurityEvent("محاولة مشاركة كود تفعيل 🚫", `جهاز غير مصرح حاول استخدام رقم #${myDeviceNum}`);
           document.getElementById("susp-title").textContent = "⛔ كود التفعيل مرتبط بجهاز آخر";
@@ -927,7 +871,6 @@
           return;
         }
 
-        // فك قفل PIN عن بُعد من لوحة الإدارة
         if (data.resetPinNow === true) {
           db.appPin = "";
           localStorage.setItem("daftari_v2_data", JSON.stringify(db));
@@ -937,7 +880,6 @@
           renderAll();
         }
 
-        // ربط أو فصل مجموعة أجهزة المحل
         if ((data.shopGroup || "") !== currentShopGroup) {
           currentShopGroup = data.shopGroup || "";
           localStorage.setItem("daftari_shop_group", currentShopGroup);
@@ -1037,7 +979,6 @@
       const inputVal = document.getElementById("act-code-input").value.trim();
       const expected = calculateExpectedCode(myDeviceNum).toString();
       if (inputVal === expected) {
-        // فحص في السحابة أن الكود غير مستخدم على جهاز آخر
         if (firestoreDB) {
           firestoreDB.collection("devices").doc(myDeviceNum).get().then((snap) => {
             if (snap.exists && snap.data().boundUUID && snap.data().boundUUID !== myHardwareUUID) {
@@ -1091,7 +1032,6 @@
       appPin: "",
       people: [],
       transactions: [],
-      cashTransactions: [],
       archivedTransactions: [],
       quickNotes: ["بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"]
     };
@@ -1102,7 +1042,6 @@
     let editingPersonId = null;
     let editingTxId = null;
     let activeTxType = "debt";
-    let activeCashType = "in";
     let lastCardDataUrl = "";
     let statementMode = "person";
 
@@ -1209,7 +1148,7 @@
 
       const todayStr = new Date().toISOString().split("T")[0];
       let custTotal = 0, suppTotal = 0, custWithDebt = 0, lateCount = 0;
-      let todayDebts = 0, lateSuppliers = 0;
+      let todayDebts = 0, todayPayments = 0, lateSuppliers = 0;
 
       db.people.forEach(p => {
         const st = getPersonStats(p.id);
@@ -1225,23 +1164,11 @@
       });
 
       db.transactions.forEach(t => {
-        if (t.date === todayStr && t.type === "debt") todayDebts += Number(t.amount);
+        if (t.date === todayStr) {
+          if (t.type === "debt") todayDebts += Number(t.amount);
+          else todayPayments += Number(t.amount);
+        }
       });
-
-      // حسابات دفتر الصندوق اليومي
-      if (!db.cashTransactions) db.cashTransactions = [];
-      let cashIn = 0, cashOut = 0, cashToday = 0;
-      db.cashTransactions.forEach(c => {
-        if (c.type === "in") cashIn += Number(c.amount);
-        else cashOut += Number(c.amount);
-        if (c.date === todayStr) cashToday++;
-      });
-      const cashNet = cashIn - cashOut;
-      document.getElementById("home-cash-net").textContent = cashNet.toLocaleString();
-      document.getElementById("cb-net-amount").textContent = cashNet.toLocaleString();
-      document.getElementById("cb-in-total").textContent = `${cashIn} ${db.currency}`;
-      document.getElementById("cb-out-total").textContent = `${cashOut} ${db.currency}`;
-      document.getElementById("cb-today-count").textContent = cashToday;
 
       const net = custTotal - suppTotal;
       document.getElementById("total-customers-debt").textContent = custTotal.toLocaleString();
@@ -1249,6 +1176,7 @@
       document.getElementById("total-suppliers-debt").textContent = suppTotal.toLocaleString();
       document.getElementById("net-balance").textContent = net.toLocaleString();
       document.getElementById("today-debts").textContent = todayDebts.toLocaleString();
+      document.getElementById("today-payments").textContent = todayPayments.toLocaleString();
       document.getElementById("late-count").textContent = lateCount;
 
       const alertBanner = document.getElementById("suppliers-alert-banner");
@@ -1265,11 +1193,10 @@
       renderQuickPeople();
       renderTopDebts();
       renderPeopleList();
-      renderCashTransactions();
       renderAllTransactions();
     }
 
-    // === 1. استيراد الزبائن من جهات الاتصال (Contacts Picker) ===
+    // استيراد الزبائن من جهات الاتصال (Contacts Picker)
     async function pickFromContacts() {
       if ('contacts' in navigator && 'ContactsManager' in window) {
         try {
@@ -1288,7 +1215,7 @@
       }
     }
 
-    // === 2. البحث الصوتي السريع ===
+    // البحث الصوتي السريع
     function startVoiceSearch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return showToast("⚠️ البحث الصوتي غير مدعوم في هذا المتصفح");
@@ -1309,46 +1236,7 @@
       rec.start();
     }
 
-    // === 3. دفتر الصندوق اليومي ===
-    function openCashModal(type) {
-      activeCashType = type;
-      document.getElementById("modal-cash-title").textContent = type === "in" ? "💵 تسجيل وارد نقدي / مبيعات" : "💸 تسجيل مصروف يومي";
-      document.getElementById("cash-amount-input").value = "";
-      document.getElementById("cash-note-input").value = "";
-      document.getElementById("cash-date-input").value = new Date().toISOString().split("T")[0];
-      document.getElementById("modal-cash").classList.remove("hidden");
-    }
-
-    function saveCashTransaction() {
-      const amount = parseFloat(document.getElementById("cash-amount-input").value);
-      const note = document.getElementById("cash-note-input").value.trim() || (activeCashType === "in" ? "مبيعات نقدية" : "مصروف عام");
-      const date = document.getElementById("cash-date-input").value || new Date().toISOString().split("T")[0];
-      if (!amount || amount <= 0) return showToast("⚠️ أدخل مبلغاً صحيحاً");
-
-      if (!db.cashTransactions) db.cashTransactions = [];
-      db.cashTransactions.push({ id: "CB-" + Date.now(), type: activeCashType, amount, note, date });
-      closeModals();
-      saveDB();
-      showToast("تم تسجيل حركة الصندوق ✓");
-    }
-
-    function deleteCashTx(id) {
-      db.cashTransactions = db.cashTransactions.filter(c => c.id !== id);
-      saveDB();
-      showToast("تم حذف الحركة");
-    }
-
-    function renderCashTransactions() {
-      const box = document.getElementById("cashbox-tx-list");
-      const list = [...(db.cashTransactions || [])].reverse();
-      box.innerHTML = list.length ? list.map(c => `
-        <div class="person-row" onclick="deleteCashTx('${c.id}')">
-          <div class="person-meta"><h4>${c.note}</h4><span>${c.date}</span></div>
-          <div class="person-bal ${c.type === 'in' ? 'bal-zero' : 'bal-debt'}">${c.type === 'in' ? '+' : '-'}${c.amount} ${db.currency}</div>
-        </div>`).join("") : `<p class="hint-text" style="text-align:center; padding:16px;">لا توجد حركات مسجلة في الصندوق بعد</p>`;
-    }
-
-    // === 4. آلة حاسبة الجوال الأصلية ===
+    // آلة حاسبة الجوال الأصلية
     let calcExpr = "";
     function togglePhoneCalc() {
       document.getElementById("phone-calc-box").classList.toggle("hidden");
@@ -1387,7 +1275,7 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
-    // === 5. الرسائل الجماعية حسب أرقام الجوالات ===
+    // الرسائل الجماعية حسب أرقام الجوالات
     function openBulkMessageModal() {
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
@@ -1441,7 +1329,7 @@
       window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
     }
 
-    // === 6. إغلاق السنة واستعراض الأرشيف واسترجاع الحركات ===
+    // إغلاق السنة واستعراض الأرشيف واسترجاع الحركات
     function openCloseYearModal() {
       renderArchiveList();
       document.getElementById("modal-close-year").classList.remove("hidden");

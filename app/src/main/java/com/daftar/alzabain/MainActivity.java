@@ -1,9 +1,13 @@
 package com.daftar.alzabain;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -11,10 +15,13 @@ import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
+import android.provider.ContactsContract;
 import android.provider.MediaStore;
+import android.speech.RecognizerIntent;
 import android.util.Base64;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -24,6 +31,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.File;
@@ -31,16 +39,26 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private long backPressedTime = 0;
+
     private ValueCallback<Uri[]> filePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
     private ActivityResultLauncher<Intent> backupImportLauncher;
 
+    private ActivityResultLauncher<String> contactsPermissionLauncher;
+    private ActivityResultLauncher<Intent> contactPickerLauncher;
+
+    private ActivityResultLauncher<String> micPermissionLauncher;
+    private ActivityResultLauncher<Intent> voiceSpeechLauncher;
+    private PermissionRequest pendingWebPermissionRequest;
+
     private static final String LOCAL_APP_URL = "file:///android_asset/index.html";
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,6 +94,65 @@ public class MainActivity extends AppCompatActivity {
             }
         );
 
+        // 3. نتيجة نافذة السماح لجهات الاتصال
+        contactsPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> {
+                if (isGranted) {
+                    launchContactPicker();
+                } else {
+                    Toast.makeText(this, "يرجى السماح بالوصول لجهات الاتصال لاختيار الاسم والرقم", Toast.LENGTH_SHORT).show();
+                }
+            }
+        );
+
+        // 4. استقبال جهة الاتصال المختارة وإرسالها لصفحة HTML
+        contactPickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri contactUri = result.getData().getData();
+                    if (contactUri != null) extractAndSendContact(contactUri);
+                }
+            }
+        );
+
+        // 5. نتيجة نافذة السماح للميكروفون
+        micPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> {
+                if (pendingWebPermissionRequest != null) {
+                    if (isGranted) {
+                        pendingWebPermissionRequest.grant(pendingWebPermissionRequest.getResources());
+                    } else {
+                        pendingWebPermissionRequest.deny();
+                    }
+                    pendingWebPermissionRequest = null;
+                    return;
+                }
+                if (isGranted) {
+                    launchVoiceRecognizer();
+                } else {
+                    Toast.makeText(this, "يرجى السماح باستخدام الميكروفون للبحث الصوتي", Toast.LENGTH_SHORT).show();
+                }
+            }
+        );
+
+        // 6. استقبال نتيجة البحث الصوتي وإرسالها لصفحة HTML
+        voiceSpeechLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                    if (matches != null && !matches.isEmpty()) {
+                        String spokenText = JSONObject.quote(matches.get(0));
+                        String js = "javascript:(function(){ var inp = document.getElementById('search-input'); if(inp){ inp.value = " + spokenText + "; renderPeopleList(); showToast('🔍 بحث عن: ' + " + spokenText + "); } })()";
+                        webView.evaluateJavascript(js, null);
+                    }
+                }
+            }
+        );
+
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -83,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidApp");
@@ -105,6 +183,18 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return true;
             }
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(request.getResources());
+                    } else {
+                        pendingWebPermissionRequest = request;
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+                    }
+                });
+            }
         });
 
         webView.setWebViewClient(new WebViewClient() {
@@ -124,6 +214,55 @@ public class MainActivity extends AppCompatActivity {
 
         webView.loadUrl(LOCAL_APP_URL);
         setContentView(webView);
+    }
+
+    private void launchContactPicker() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+            contactPickerLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر فتح جهات الاتصال", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void extractAndSendContact(Uri contactUri) {
+        try (Cursor cursor = getContentResolver().query(
+                contactUri,
+                new String[]{
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                },
+                null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                String name = cursor.getString(0);
+                String phone = cursor.getString(1);
+                if (phone != null) phone = phone.replaceAll("\\s+", "");
+                String safeName = JSONObject.quote(name != null ? name : "");
+                String safePhone = JSONObject.quote(phone != null ? phone : "");
+                String js = "javascript:(function(){ " +
+                    "var n = document.getElementById('person-name-input'); " +
+                    "var p = document.getElementById('person-phone-input'); " +
+                    "if(n) n.value = " + safeName + "; " +
+                    "if(p) p.value = " + safePhone + "; " +
+                    "if(typeof showToast === 'function') showToast('تم جلب الاسم والرقم ✓'); " +
+                    "})()";
+                webView.evaluateJavascript(js, null);
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر قراءة بيانات جهة الاتصال", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void launchVoiceRecognizer() {
+        try {
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "تحدث الآن باسم الزبون...");
+            voiceSpeechLauncher.launch(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "البحث الصوتي غير متوفر على هذا الجهاز", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void readAndRestoreJson(Uri uri) {
@@ -176,6 +315,28 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class AndroidBridge {
+        @JavascriptInterface
+        public void openContactsWithPermission() {
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                    launchContactPicker();
+                } else {
+                    contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void startVoiceSearchWithPermission() {
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    launchVoiceRecognizer();
+                } else {
+                    micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void saveFile(String base64Data, String fileName) {
             runOnUiThread(() -> {

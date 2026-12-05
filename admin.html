@@ -125,7 +125,7 @@
   </div>
 
   <header>
-    <h1>🛡️ مركز قيادة دفتري (v3.0)</h1>
+    <h1>🛡️ مركز قيادة دفتري (v3.2)</h1>
     <button class="btn btn-ghost" onclick="logoutAdmin()">خروج</button>
   </header>
 
@@ -253,7 +253,7 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v3.0)" />
+          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v3.2)" />
           <button class="btn btn-primary" onclick="saveSystemConfig()">بث التحديث الآن</button>
         </div>
       </div>
@@ -523,13 +523,12 @@
               <div>
                 <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge} ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 مجموعة: ${d.shopGroup}</span>` : ''}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.0'})
+                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.2'})
                 </div>
               </div>
               <span style="font-size:11px; color:var(--text-muted);">آخر ظهور: ${d.lastSeen || '-'}</span>
             </div>
 
-            <!-- ملاحظات ورقم هاتف الزبون + رمز ربط أجهزة المحل -->
             <div class="crm-meta-grid">
               <input type="text" id="note-${devCode}" value="${d.ownerNote || ''}" placeholder="اسم صاحب المحل / ملاحظة..." />
               <input type="tel" id="phone-${devCode}" value="${d.ownerPhone || ''}" placeholder="رقم واتساب الزبون..." />
@@ -638,7 +637,7 @@
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.0";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.2";
 
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,

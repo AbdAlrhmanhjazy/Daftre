@@ -4,7 +4,84 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- الهالة الخضراء المضيئة الخارجية -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,26h40c3.3,0 6,2.7 6,6v44c0,3.3 -2.7,6 -6,6H34c-3.3,0 -6,-2.7 -6,-6V32C28,28.7 30.7,26 34,26zM38,40v6h32v-6H38zM38,52v6h24v-6H38zM38,64v6h16v-6H38z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#10B981"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="4"
+        android:pathData="M54,18 A36,36 0 1,1 53.9,18 Z" />
+
+    <!-- الحلقة الخضراء المتوهجة الداخلية -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#34D399"
+        android:strokeWidth="1.8"
+        android:pathData="M54,22 A32,32 0 1,1 53.9,22 Z" />
+
+    <!-- قاعدة وظل الدفتر -->
+    <path
+        android:fillColor="#042F25"
+        android:pathData="M33,28 L73,28 C76.3,28 79,30.7 79,34 L79,76 C79,79.3 76.3,82 73,82 L33,82 C30.8,82 29,80.2 29,78 L29,32 C29,29.8 30.8,28 33,28 Z" />
+
+    <!-- جسم الدفتر الأخضر الزمردي -->
+    <path
+        android:fillColor="#0B876B"
+        android:pathData="M35,26 L73,26 C75.8,26 78,28.2 78,31 L78,73 C78,75.8 75.8,78 73,78 L35,78 Z" />
+
+    <!-- كعب الدفتر الجانبي الداكن -->
+    <path
+        android:fillColor="#064E3B"
+        android:pathData="M29,28 C29,26.9 29.9,26 31,26 L36,26 L36,78 L31,78 C29.9,78 29,77.1 29,76 Z" />
+
+    <!-- حافة الصفحات البيضاء السفلية -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M34,78 L74,78 L74,81 L34,81 C32.3,81 31,79.7 31,78 Z" />
+
+    <!-- الزوايا الذهبية للدفتر -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M69,26 L78,26 L78,35 L75,35 L75,29 L69,29 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M69,78 L78,78 L78,69 L75,69 L75,75 L69,75 Z" />
+
+    <!-- شريط العلامة الذهبي المتدلي -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M44,78 L50,78 L50,88 L47,85 L44,88 Z" />
+
+    <!-- أعمدة الرسم البياني الذهبية على الغلاف -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M44,53 L48,53 L48,60 L44,60 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M51,48 L55,48 L55,60 L51,60 Z" />
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M58,43 L62,43 L62,60 L58,60 Z" />
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M65,38 L69,38 L69,60 L65,60 Z" />
+
+    <!-- السهم الذهبي المتصاعد -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FEF08A"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M43,48 L52,42 L58,45 L68,34" />
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M62,34 L69,33 L68,40 Z" />
+
+    <!-- شريط ذهبي أنيق أسفل الرسم البياني -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M45,66 L66,66 C67.1,66 68,66.9 68,68 C68,69.1 67.1,70 66,70 L45,70 C43.9,70 43,69.1 43,68 C43,66.9 43.9,66 45,66 Z" />
+
 </vector>

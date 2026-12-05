@@ -34,11 +34,10 @@
     header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
     header h1 { font-size: 17px; color: var(--primary-light); }
 
-    .container { max-width: 920px; margin: auto; padding: 16px; }
+    .container { max-width: 940px; margin: auto; padding: 16px; }
 
-    /* تبويبات الإدارة */
     .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
-    .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; transition: 0.15s; }
+    .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; transition: 0.15s; }
     .tab-btn.active { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border-color: transparent; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
@@ -51,13 +50,14 @@
     .stat-card.danger strong { color: var(--danger); }
 
     .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
-    .panel-card h2 { font-size: 15px; margin-bottom: 12px; color: #E2E8F0; display: flex; justify-content: space-between; align-items: center; }
+    .panel-card h2 { font-size: 15px; margin-bottom: 12px; color: #E2E8F0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    input, select { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px 13px; border-radius: 11px; font-size: 13.5px; outline: none; }
-    .form-row input { flex: 1; min-width: 140px; }
+    input, select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px 13px; border-radius: 11px; font-size: 13.5px; outline: none; }
+    .form-row input, .form-row select { flex: 1; min-width: 140px; }
+    textarea { width: 100%; resize: vertical; min-height: 70px; margin-bottom: 10px; }
 
-    .btn { border: none; padding: 10px 14px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12.5px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+    .btn { border: none; padding: 9px 13px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; }
     .btn-gold { background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid #F59E0B; }
@@ -66,7 +66,6 @@
     .btn-success { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid #10B981; }
     .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
 
-    /* مفتاح التبديل (Switch) */
     .switch-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border); margin-bottom: 10px; }
     .toggle-switch { position: relative; width: 50px; height: 26px; }
     .toggle-switch input { opacity: 0; width: 0; height: 0; }
@@ -76,7 +75,6 @@
     input:checked + .slider.green { background: var(--primary-light); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    /* بطاقة الجهاز والإحصائيات الحية */
     .device-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     .device-card.blocked { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.04); }
     .dev-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -92,7 +90,6 @@
 
     .dev-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
 
-    /* الرسم البياني للأرباح */
     .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 10px 4px; background: var(--bg-input); border-radius: 14px; margin-top: 10px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
     .bar-fill { width: 100%; max-width: 38px; background: linear-gradient(180deg, #14B896, #0B876B); border-radius: 8px 8px 0 0; min-height: 6px; transition: height 0.4s ease; }
@@ -100,6 +97,8 @@
     .bar-lbl { font-size: 10px; color: var(--text-muted); margin-top: 5px; }
 
     .sale-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; }
+    .log-row { background: var(--bg-input); border-right: 3px solid var(--gold); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .log-row.danger { border-right-color: var(--danger); }
     .result-code-box { margin-top: 10px; background: #0B1411; border: 1px dashed var(--primary-light); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .code-display { font-size: 26px; font-weight: bold; color: #2DD4A8; letter-spacing: 5px; }
 
@@ -133,13 +132,15 @@
       <div class="stat-card"><span>الأجهزة النشطة</span><strong id="st-total">0</strong></div>
       <div class="stat-card blue"><span>إجمالي حركات العملاء</span><strong id="st-all-tx">0</strong></div>
       <div class="stat-card gold"><span>إجمالي الأرباح</span><strong id="st-revenue">0</strong></div>
-      <div class="stat-card danger"><span>أجهزة موقوفة</span><strong id="st-blocked">0</strong></div>
+      <div class="stat-card danger"><span>تنبيهات الأمان</span><strong id="st-logs-count">0</strong></div>
     </div>
 
     <!-- تبويبات التنقل -->
     <div class="admin-tabs">
-      <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والإحصائيات الحية</button>
-      <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 دفتر المبيعات والأرباح</button>
+      <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والإحصائيات</button>
+      <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
+      <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 المبيعات والأرباح</button>
+      <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
       <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والتحديثات</button>
     </div>
 
@@ -175,10 +176,30 @@
       </div>
     </div>
 
-    <!-- القسم 2: دفتر مبيعات الاشتراكات والأرباح (CRM) -->
+    <!-- القسم 2: نظام الإشعارات والتنبيهات الموجهة (Broadcast / Direct) -->
+    <div id="sec-broadcast" class="hidden">
+      <div class="panel-card">
+        <h2>📢 إرسال إشعار منبثق (Popup) داخل التطبيق</h2>
+        <div class="form-row">
+          <select id="msg-target-select">
+            <option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>
+          </select>
+        </div>
+        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة هنا (مثلاً: كل عام وأنتم بخير بمناسبة العيد، أو تذكير بتجديد الاشتراك)..."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="sendTargetedNotification()">🚀 إرسال الإشعار الآن</button>
+          <button class="btn btn-danger" onclick="clearGlobalBroadcast()">🗑️ إيقاف الإعلان العام الحالي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 3: دفتر مبيعات الاشتراكات والأرباح (CRM) + تصدير Excel -->
     <div id="sec-crm" class="hidden">
       <div class="panel-card">
-        <h2>📈 نمو الأرباح الشهرية</h2>
+        <h2>
+          <span>📈 نمو الأرباح الشهرية</span>
+          <button class="btn btn-success" onclick="exportSalesToCSV()">📥 تصدير Excel / CSV</button>
+        </h2>
         <div id="profit-chart" class="chart-bars"></div>
       </div>
 
@@ -190,7 +211,20 @@
       </div>
     </div>
 
-    <!-- القسم 3: وضع الصيانة العام وبث التحديثات -->
+    <!-- القسم 4: سجل التدقيق والأمان (Security Logs) -->
+    <div id="sec-security" class="hidden">
+      <div class="panel-card">
+        <h2>
+          <span>🛡️ سجل التدقيق والأحداث الحساسة</span>
+          <button class="btn btn-danger" onclick="clearSecurityLogs()">🗑️ مسح السجل</button>
+        </h2>
+        <div id="security-logs-list">
+          <p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد تنبيهات أمنية مسجلة حالياً ✅</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 5: وضع الصيانة العام وبث التحديثات -->
     <div id="sec-system" class="hidden">
       <div class="panel-card">
         <h2>🚨 وضع الصيانة العام (Maintenance Mode)</h2>
@@ -223,7 +257,7 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v2.5)" />
+          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v2.6)" />
           <button class="btn btn-primary" onclick="saveSystemConfig()">بث التحديث الآن</button>
         </div>
       </div>
@@ -248,6 +282,7 @@
 
     let allDevices = [];
     let allSales = [];
+    let allSecurityLogs = [];
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -259,9 +294,9 @@
     function switchAdminTab(tab, btn) {
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById("sec-devices").classList.add("hidden");
-      document.getElementById("sec-crm").classList.add("hidden");
-      document.getElementById("sec-system").classList.add("hidden");
+      ["devices", "broadcast", "crm", "security", "system"].forEach(s => {
+        document.getElementById(`sec-${s}`).classList.add("hidden");
+      });
       document.getElementById(`sec-${tab}`).classList.remove("hidden");
     }
 
@@ -295,6 +330,7 @@
         snap.forEach(doc => allDevices.push({ id: doc.id, ...doc.data() }));
         updateTopStats();
         renderDevices();
+        populateTargetDropdown();
       });
 
       // 2. مراقبة المبيعات والأرباح
@@ -305,7 +341,15 @@
         renderSalesAndChart();
       });
 
-      // 3. قراءة إعدادات الصيانة والتحديثات
+      // 3. مراقبة سجل التدقيق والأمان
+      db.collection("security_logs").orderBy("timestamp", "desc").limit(50).onSnapshot((snap) => {
+        allSecurityLogs = [];
+        snap.forEach(doc => allSecurityLogs.push({ id: doc.id, ...doc.data() }));
+        updateTopStats();
+        renderSecurityLogs();
+      });
+
+      // 4. إعدادات الصيانة والتحديثات
       db.collection("system").doc("config").onSnapshot((doc) => {
         if (!doc.exists) return;
         const cfg = doc.data();
@@ -317,14 +361,98 @@
     }
 
     function updateTopStats() {
-      const blocked = allDevices.filter(d => d.active === false).length;
       const totalTx = allDevices.reduce((sum, d) => sum + (Number(d.txCount) || 0), 0);
       const totalRev = allSales.reduce((sum, s) => sum + (Number(s.price) || 0), 0);
 
       document.getElementById("st-total").textContent = allDevices.length;
       document.getElementById("st-all-tx").textContent = totalTx.toLocaleString();
       document.getElementById("st-revenue").textContent = totalRev.toLocaleString();
-      document.getElementById("st-blocked").textContent = blocked;
+      document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
+    }
+
+    // === ميزة الإشعارات الموجهة ===
+    function populateTargetDropdown() {
+      const sel = document.getElementById("msg-target-select");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>` +
+        allDevices.map(d => {
+          const code = d.deviceCode || d.id;
+          return `<option value="${code}">📱 ${d.shopName || 'محل'} (#${code})</option>`;
+        }).join("");
+      if (currentVal) sel.value = currentVal;
+    }
+
+    function sendTargetedNotification() {
+      const target = document.getElementById("msg-target-select").value;
+      const msg = document.getElementById("msg-content-input").value.trim();
+      if (!msg) return showToast("⚠️ اكتب نص الرسالة أولاً");
+
+      const msgId = "MSG-" + Date.now();
+      if (target === "ALL") {
+        db.collection("system").doc("config").set({
+          broadcastMessage: msg,
+          broadcastId: msgId
+        }, { merge: true }).then(() => {
+          showToast("📢 تم بث الإشعار لجميع العملاء بنجاح!");
+          document.getElementById("msg-content-input").value = "";
+        });
+      } else {
+        db.collection("devices").doc(target).set({
+          directMessage: msg,
+          directMessageId: msgId
+        }, { merge: true }).then(() => {
+          showToast(`📩 تم إرسال الرسالة الخاصة للجهاز #${target}`);
+          document.getElementById("msg-content-input").value = "";
+        });
+      }
+    }
+
+    function clearGlobalBroadcast() {
+      db.collection("system").doc("config").set({
+        broadcastMessage: "",
+        broadcastId: ""
+      }, { merge: true }).then(() => showToast("تم إيقاف الإعلان العام"));
+    }
+
+    // === ميزة سجل التدقيق والأمان ===
+    function renderSecurityLogs() {
+      const box = document.getElementById("security-logs-list");
+      if (!allSecurityLogs.length) {
+        box.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد تنبيهات أمنية مسجلة حالياً ✅</p>`;
+        return;
+      }
+      box.innerHTML = allSecurityLogs.map(log => {
+        const isDanger = (log.eventType || "").includes("خاطئة") || (log.eventType || "").includes("حذف");
+        return `
+          <div class="log-row ${isDanger ? 'danger' : ''}">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <strong>${log.eventType} — ${log.shopName} (#${log.deviceCode})</strong>
+              <span style="font-size:11px; color:var(--text-muted);">${log.timeStr}</span>
+            </div>
+            <div style="color:#CBD5E1;">${log.details}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function clearSecurityLogs() {
+      if (!confirm("هل تريد مسح جميع سجلات الأمان؟")) return;
+      allSecurityLogs.forEach(l => db.collection("security_logs").doc(l.id).delete());
+      showToast("تم مسح سجل التدقيق");
+    }
+
+    // === ميزة تصدير الأرباح إلى Excel / CSV ===
+    function exportSalesToCSV() {
+      if (!allSales.length) return showToast("⚠️ لا توجد مبيعات لتصديرها");
+      let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,التاريخ\n";
+      allSales.forEach(s => {
+        csv += `"${(s.clientName || '').replace(/"/g, '""')}",${s.deviceCode},${s.activationCode},${s.price},"${s.dateStr}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Daftari_Profits_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      showToast("✅ تم تنزيل ملف Excel / CSV بنجاح");
     }
 
     function calculateExpectedCode(devNumStr) {
@@ -400,20 +528,18 @@
               <div>
                 <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v2.0'})
+                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v2.6'})
                 </div>
               </div>
               <span style="font-size:11px; color:var(--text-muted);">آخر ظهور: ${d.lastSeen || '-'}</span>
             </div>
 
-            <!-- إحصائيات الاستخدام الحية -->
             <div class="usage-pills">
               <span class="u-pill">👥 الزبائن: <b>${d.customersCount || 0}</b></span>
               <span class="u-pill">🚚 التجار: <b>${d.suppliersCount || 0}</b></span>
               <span class="u-pill">🧾 الحركات المسجلة: <b>${d.txCount || 0}</b></span>
             </div>
 
-            <!-- أزرار التحكم والنسخ السحابي المركزي -->
             <div class="dev-actions">
               <button class="btn btn-ghost" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">🔑 نسخ الكود</button>
               <button class="btn btn-blue" onclick="downloadClientCloudBackup('${devCode}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
@@ -428,7 +554,6 @@
       }).join("");
     }
 
-    // تنزيل نسخة العميل الاحتياطية من السحابة المركزيّة كملف JSON
     function downloadClientCloudBackup(devCode, shopName) {
       db.collection("backups").doc(devCode).get().then((doc) => {
         if (!doc.exists || !doc.data().payload) {
@@ -444,7 +569,6 @@
       }).catch(() => showToast("⚠️ تعذر جلب النسخة السحابية"));
     }
 
-    // دفع نسخة سحابية من جهاز قديم ضائع إلى جهاز العميل الجديد
     function pushCloudRestoreToDevice(targetDevCode) {
       const oldCode = prompt(`أدخل رقم الجهاز القديم (6 أرقام) المراد نقل بياناته إلى الجهاز #${targetDevCode}:`);
       if (!oldCode || oldCode.trim().length !== 6) return;
@@ -466,7 +590,6 @@
           </div>
         </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); padding:15px;">لا توجد مبيعات مسجلة بعد</p>`;
 
-      // بناء الرسم البياني لآخر 6 أشهر
       const monthly = {};
       allSales.forEach(s => {
         const k = s.monthKey || "2026-12";
@@ -496,7 +619,7 @@
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v2.5";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v2.6";
 
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,

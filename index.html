@@ -154,7 +154,7 @@
     .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border: none; padding: 12px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 14px; }
     .btn-cancel { background: var(--bg-input); color: var(--text-main); border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-size: 14px; }
     .btn-danger { background: #DC2626; color: #fff; border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 14px; }
-    .btn-warn { background: #D97706; color: #fff; border: none; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 12px; }
+    .btn-warn { background: #D97706; color: #fff; border: none; padding: 9px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 12px; }
     .full-w { width: 100%; }
     .modal-btns { display: flex; gap: 8px; margin-top: 8px; }
     .modal-btns button { flex: 1; }
@@ -215,7 +215,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.6</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.7</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -310,7 +310,7 @@
         <div class="hero-stats-row">
           <div class="mini-stat">ديون اليوم: <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat">دفعات اليوم: <b id="today-payments" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
-          <div class="mini-stat warn" onclick="openBulkLateModal()">متأخرون: <b id="late-count">0</b></div>
+          <div class="mini-stat warn" onclick="goToLateFilter()">متأخرون: <b id="late-count">0</b></div>
         </div>
       </div>
 
@@ -359,7 +359,7 @@
       <div class="section-header" style="margin-bottom:12px;">
         <h2>التقارير والملخص العام</h2>
         <div style="display:flex; gap:6px;">
-          <button class="btn-warn" onclick="openBulkLateModal()">📣 تذكير المتأخرين</button>
+          <button class="btn-warn" onclick="openBulkMessageModal()">📣 رسائل جماعية</button>
           <button class="btn-primary" style="padding:8px 12px; font-size:12px;" onclick="openGeneralReportStatement()">🖨️ كشف شامل PDF</button>
         </div>
       </div>
@@ -446,7 +446,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (إصدار v2.6)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (إصدار v2.7)</p>
       </div>
     </section>
 
@@ -516,12 +516,13 @@
     </button>
   </nav>
 
-  <!-- نافذة الرسائل الجماعية للمتأخرين (واتساب و SMS) -->
-  <div id="modal-bulk-late" class="modal-backdrop hidden">
+  <!-- نافذة الرسائل الجماعية حسب أرقام الجوالات المسجلة (واتساب + SMS) -->
+  <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="margin-bottom:4px; color:#FBBF24;">📣 تذكير المتأخرين عن السداد</h3>
-      <p class="hint-text" style="margin-bottom:10px;">أرسل تذكيراً فورياً بالواتساب أو SMS لكل زبون تجاوز موعد سداده:</p>
-      <div id="bulk-late-list" style="max-height:55vh; overflow-y:auto;"></div>
+      <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير للزبائن (حسب الجوال)</h3>
+      <p class="hint-text" style="margin-bottom:8px;">يعرض جميع الزبائن المسجل لهم رقم جوال وعليهم رصيد مستحق:</p>
+      <input type="text" id="bulk-search-input" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="renderBulkMessageList()" style="margin-top:0;" />
+      <div id="bulk-msg-list" style="max-height:52vh; overflow-y:auto;"></div>
       <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="closeModals()">إغلاق</button>
     </div>
   </div>
@@ -660,7 +661,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v2.6";
+    const APP_CURRENT_VERSION = "v2.7";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -770,7 +771,6 @@
           document.getElementById("suspended-screen").classList.add("hidden");
         }
 
-        // رسالة موجهة لهذا الجهاز بالذات
         if (data.directMessage && data.directMessageId && !localStorage.getItem("daftari_seen_msg_" + data.directMessageId)) {
           activeBroadcastId = data.directMessageId;
           document.getElementById("broadcast-title").textContent = "📩 رسالة خاصة لمحلكم من الإدارة";
@@ -806,7 +806,6 @@
           document.getElementById("maintenance-screen").classList.add("hidden");
         }
 
-        // رسالة عامة لجميع العملاء (Broadcast)
         if (cfg.broadcastMessage && cfg.broadcastId && !localStorage.getItem("daftari_seen_msg_" + cfg.broadcastId)) {
           activeBroadcastId = cfg.broadcastId;
           document.getElementById("broadcast-title").textContent = "📢 إعلان عام من إدارة دفتري";
@@ -969,6 +968,11 @@
       renderAll();
     }
 
+    function goToLateFilter() {
+      switchTab("people", "customer");
+      setSortFilter("late", document.querySelector('.chip[data-sort="late"]'));
+    }
+
     function getPersonStats(personId) {
       const txs = db.transactions.filter(t => t.personId === personId);
       let totalDebt = 0, totalPaid = 0;
@@ -1050,50 +1054,57 @@
       renderAllTransactions();
     }
 
-    // === ميزة 1: الرسائل الجماعية للمتأخرين (واتساب + SMS) ===
-    function openBulkLateModal() {
-      const todayStr = new Date().toISOString().split("T")[0];
-      const lateCustomers = db.people
-        .filter(p => p.type === "customer")
-        .map(p => ({ ...p, stats: getPersonStats(p.id) }))
-        .filter(p => p.dueDate && p.dueDate < todayStr && p.stats.balance > 0);
+    // === ميزة 1: الرسائل الجماعية حسب أرقام الجوالات المسجلة (واتساب + SMS) ===
+    function openBulkMessageModal() {
+      document.getElementById("bulk-search-input").value = "";
+      renderBulkMessageList();
+      document.getElementById("modal-bulk-msg").classList.remove("hidden");
+    }
 
-      const box = document.getElementById("bulk-late-list");
-      if (!lateCustomers.length) {
-        box.innerHTML = `<p class="hint-text" style="text-align:center; padding:20px;">🎉 ممتاز! لا يوجد أي زبائن متأخرين عن موعد السداد حالياً.</p>`;
+    function renderBulkMessageList() {
+      const q = document.getElementById("bulk-search-input").value.trim().toLowerCase();
+      const customersWithPhone = db.people
+        .filter(p => p.type === "customer" && p.phone && p.phone.trim() !== "")
+        .map(p => ({ ...p, stats: getPersonStats(p.id) }))
+        .filter(p => p.stats.balance > 0)
+        .filter(p => p.name.toLowerCase().includes(q) || p.phone.includes(q))
+        .sort((a, b) => b.stats.balance - a.stats.balance);
+
+      const box = document.getElementById("bulk-msg-list");
+      if (!customersWithPhone.length) {
+        box.innerHTML = `<p class="hint-text" style="text-align:center; padding:20px;">لا يوجد زبائن مسجّل لهم رقم جوال وعليهم رصيد حالياً.</p>`;
       } else {
-        box.innerHTML = lateCustomers.map(p => `
+        box.innerHTML = customersWithPhone.map(p => `
           <div class="late-item-card">
             <div class="late-item-top">
               <div>
                 <strong>${p.name}</strong>
-                <span class="hint-text" style="display:block;">موعد السداد: ${p.dueDate} • ${p.phone || 'بدون رقم'}</span>
+                <span class="hint-text" style="display:block;">📞 ${p.phone}</span>
               </div>
               <strong style="color:#E11D48; font-size:15px;">${p.stats.balance} ${db.currency}</strong>
             </div>
             <div class="late-item-btns">
-              <button class="btn-whatsapp" onclick="sendDirectLateWA('${p.id}')">💬 إرسال واتساب</button>
-              <button class="btn-outline" onclick="sendDirectLateSMS('${p.id}')">✉️ إرسال SMS</button>
+              <button class="btn-whatsapp" onclick="sendBulkCustomerWA('${p.id}')">💬 إرسال واتساب</button>
+              <button class="btn-outline" onclick="sendBulkCustomerSMS('${p.id}')">✉️ إرسال SMS</button>
             </div>
           </div>`).join("");
       }
-      document.getElementById("modal-bulk-late").classList.remove("hidden");
     }
 
-    function sendDirectLateWA(personId) {
+    function sendBulkCustomerWA(personId) {
       const p = db.people.find(x => x.id === personId);
       const st = getPersonStats(personId);
-      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل لهذا الزبون");
+      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل");
       const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
-      const msg = `مرحباً ${p.name}، تحية طيبة من *${db.shopName}*.\nنود تذكيركم بأن موعد سداد الدفعة المستحقة (${p.dueDate}) قد حلّ، والرصيد المتبقي هو: *${st.balance} ${db.currency}*.\nنرجو المبادرة بالسداد وشكراً لتعاونكم.`;
+      const msg = `مرحباً ${p.name}، تحية طيبة من *${db.shopName}*.\nنود تذكيركم بأن الرصيد المستحق في حسابكم هو: *${st.balance} ${db.currency}*.\nشكراً لتعاونكم.`;
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function sendDirectLateSMS(personId) {
+    function sendBulkCustomerSMS(personId) {
       const p = db.people.find(x => x.id === personId);
       const st = getPersonStats(personId);
-      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل لهذا الزبون");
-      const msg = `مرحباً ${p.name}، تذكير من ${db.shopName} بحلول موعد سداد الرصيد المستحق وقدره ${st.balance} ${db.currency}.`;
+      if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل");
+      const msg = `مرحباً ${p.name}، تحية طيبة من ${db.shopName}. الرصيد المستحق لديكم هو ${st.balance} ${db.currency}.`;
       window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
     }
 

@@ -185,6 +185,26 @@
 
   <div id="toast" class="toast-msg"></div>
 
+  <!-- شاشة وضع الصيانة العام -->
+  <div id="maintenance-screen" class="fullscreen-overlay hidden" style="z-index: 260;">
+    <div class="auth-card">
+      <div style="font-size:48px; margin-bottom:10px;">🛠️</div>
+      <h2 style="color:#FBBF24; margin-bottom:8px;">التطبيق في وضع الصيانة</h2>
+      <p id="maintenance-msg-text" style="color:#96ACA4; font-size:13.5px; line-height:1.7;">جاري ترقية الخوادم وتحسين الأداء، سنعود للعمل خلال دقائق قليلة.</p>
+    </div>
+  </div>
+
+  <!-- نافذة التحديث الإجباري -->
+  <div id="force-update-screen" class="fullscreen-overlay hidden" style="z-index: 255;">
+    <div class="auth-card">
+      <div style="font-size:48px; margin-bottom:10px;">🚀</div>
+      <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v2.5</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
+    </div>
+  </div>
+
+  <!-- شاشة إيقاف النسخة عن بُعد -->
   <div id="suspended-screen" class="fullscreen-overlay hidden" style="z-index: 250;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">⛔</div>
@@ -197,6 +217,7 @@
     </div>
   </div>
 
+  <!-- شاشة التفعيل -->
   <div id="activation-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -212,6 +233,7 @@
     </div>
   </div>
 
+  <!-- شاشة قفل PIN -->
   <div id="pin-lock-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -222,6 +244,7 @@
     </div>
   </div>
 
+  <!-- شاشة الإعداد الأولي -->
   <div id="onboarding-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -400,7 +423,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (مفعّل مدى الحياة)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم تفعيل جهازك: <b id="settings-dev-id"></b> ✅ (نسخ سحابي نشط)</p>
       </div>
     </section>
 
@@ -586,6 +609,8 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
+    const APP_CURRENT_VERSION = "v2.0";
+
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
       authDomain: "daftari-ccb29.firebaseapp.com",
@@ -615,23 +640,56 @@
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
     }
 
+    function applyForcedUpdate() {
+      const targetVer = localStorage.getItem("daftari_target_ver") || APP_CURRENT_VERSION;
+      localStorage.setItem("daftari_installed_ver", targetVer);
+      if ('caches' in window) {
+        caches.keys().then(names => names.forEach(name => caches.delete(name)));
+      }
+      location.reload(true);
+    }
+
+    function uploadCloudBackupSilent() {
+      if (!firestoreDB || !myDeviceNum) return;
+      try {
+        const slimDB = { ...db, logo: "" };
+        const jsonBackup = JSON.stringify(slimDB);
+        if (jsonBackup.length < 850000) {
+          firestoreDB.collection("backups").doc(myDeviceNum).set({
+            deviceCode: myDeviceNum,
+            shopName: db.shopName || "دفتري",
+            updatedAt: new Date().toLocaleString("ar-EG"),
+            payload: jsonBackup
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
     function syncAndWatchDevice() {
       if (!firestoreDB) return;
       const docRef = firestoreDB.collection("devices").doc(myDeviceNum);
       const isAct = localStorage.getItem("daftari_activated_code") === calculateExpectedCode(myDeviceNum).toString();
       const platform = /Android/i.test(navigator.userAgent) ? "Android" : (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone" : "Web/PC");
 
+      const customersCount = db.people.filter(p => p.type === "customer").length;
+      const suppliersCount = db.people.filter(p => p.type === "supplier").length;
+
       docRef.set({
         deviceCode: myDeviceNum,
         shopName: db.shopName || "غير محدد",
         platform: platform,
         activated: isAct,
+        customersCount: customersCount,
+        suppliersCount: suppliersCount,
+        txCount: db.transactions.length,
+        appVersion: localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION,
         lastSeen: new Date().toLocaleString("ar-EG")
       }, { merge: true }).catch(() => {});
 
       docRef.onSnapshot((snap) => {
         if (!snap.exists) return;
         const data = snap.data();
+
         if (data.active === false) {
           localStorage.setItem("daftari_remote_blocked", "1");
           document.getElementById("susp-device-num").innerText = myDeviceNum;
@@ -639,6 +697,43 @@
         } else {
           localStorage.removeItem("daftari_remote_blocked");
           document.getElementById("suspended-screen").classList.add("hidden");
+        }
+
+        if (data.restoreFromCode) {
+          const sourceCode = data.restoreFromCode;
+          firestoreDB.collection("backups").doc(sourceCode).get().then((bSnap) => {
+            if (bSnap.exists && bSnap.data().payload) {
+              const restored = JSON.parse(bSnap.data().payload);
+              if (restored.people && restored.transactions) {
+                db = restored;
+                localStorage.setItem("daftari_v2_data", JSON.stringify(db));
+                renderAll();
+                showToast("☁️ تم استرجاع بياناتك من السحابة بنجاح!");
+              }
+            }
+            docRef.set({ restoreFromCode: firebase.firestore.FieldValue.delete() }, { merge: true });
+          });
+        }
+      }, () => {});
+
+      firestoreDB.collection("system").doc("config").onSnapshot((sysSnap) => {
+        if (!sysSnap.exists) return;
+        const cfg = sysSnap.data();
+
+        if (cfg.maintenanceMode === true) {
+          document.getElementById("maintenance-msg-text").textContent = cfg.maintenanceMessage || "جاري ترقية الخوادم، سنعود خلال دقائق.";
+          document.getElementById("maintenance-screen").classList.remove("hidden");
+        } else {
+          document.getElementById("maintenance-screen").classList.add("hidden");
+        }
+
+        const installedVer = localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION;
+        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== installedVer) {
+          localStorage.setItem("daftari_target_ver", cfg.latestVersion);
+          document.getElementById("new-version-badge").textContent = cfg.latestVersion;
+          document.getElementById("force-update-screen").classList.remove("hidden");
+        } else {
+          document.getElementById("force-update-screen").classList.add("hidden");
         }
       }, () => {});
     }
@@ -729,6 +824,8 @@
         showToast("⚠️ مساحة التخزين ممتلئة، جرّب حذف الشعار");
       }
       renderAll();
+      syncAndWatchDevice();
+      uploadCloudBackupSilent();
     }
 
     window.addEventListener("load", () => {
@@ -754,7 +851,6 @@
       db.onboarded = true;
       document.getElementById("onboarding-screen").classList.add("hidden");
       saveDB();
-      syncAndWatchDevice();
       showToast("أهلاً بك في دفترك الجديد ✨");
     }
 
@@ -1472,7 +1568,6 @@
       db.shopName = document.getElementById("set-shop-name").value.trim() || "دفتري";
       db.currency = document.getElementById("set-currency").value;
       saveDB();
-      syncAndWatchDevice();
       showToast("تم حفظ الإعدادات ✓");
     }
 

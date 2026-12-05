@@ -229,7 +229,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.1</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.2</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -308,7 +308,6 @@
   </header>
 
   <main id="app-content">
-    <!-- الرئيسية -->
     <section id="tab-home" class="tab-view active">
       <div class="hero-card">
         <div class="hero-top">
@@ -349,7 +348,6 @@
       </div>
     </section>
 
-    <!-- الزبائن والتجار + البحث الصوتي -->
     <section id="tab-people" class="tab-view hidden">
       <div class="segmented-control">
         <button class="seg-btn active" id="seg-customer" onclick="setPersonTypeFilter('customer')">الزبائن (لك)</button>
@@ -372,7 +370,6 @@
       <div id="people-full-list" class="list-stack"></div>
     </section>
 
-    <!-- التقارير والملخص -->
     <section id="tab-reports" class="tab-view hidden">
       <div class="section-header" style="margin-bottom:12px;">
         <h2>التقارير والملخص العام</h2>
@@ -405,7 +402,6 @@
       </div>
     </section>
 
-    <!-- الإعدادات -->
     <section id="tab-settings" class="tab-view hidden">
       <h2 style="margin-bottom:12px;">الإعدادات والنسخ الاحتياطي</h2>
       <div class="section-card">
@@ -465,11 +461,10 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.1)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.2)</p>
       </div>
     </section>
 
-    <!-- تفاصيل الطرف -->
     <section id="tab-person-detail" class="tab-view hidden">
       <div class="detail-header">
         <button class="icon-btn" onclick="closePersonDetail()">➡️ رجوع</button>
@@ -720,7 +715,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.1";
+    const APP_CURRENT_VERSION = "v3.2";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -780,13 +775,21 @@
       document.getElementById("admin-broadcast-modal").classList.add("hidden");
     }
 
+    // التحديث الفوري المباشر للويب والأندرويد مع كسر الكاش
     function applyForcedUpdate() {
       const targetVer = localStorage.getItem("daftari_target_ver") || APP_CURRENT_VERSION;
       localStorage.setItem("daftari_installed_ver", targetVer);
+
+      if (window.AndroidApp && window.AndroidApp.forceReloadLatest) {
+        window.AndroidApp.forceReloadLatest(targetVer);
+        return;
+      }
+
       if ('caches' in window) {
         caches.keys().then(names => names.forEach(name => caches.delete(name)));
       }
-      location.reload(true);
+      const baseUrl = window.location.href.split('?')[0];
+      window.location.replace(baseUrl + "?v=" + encodeURIComponent(targetVer) + "&t=" + Date.now());
     }
 
     function uploadCloudBackupSilent() {
@@ -938,8 +941,7 @@
           document.getElementById("admin-broadcast-modal").classList.remove("hidden");
         }
 
-        const installedVer = localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION;
-        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== installedVer) {
+        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== APP_CURRENT_VERSION) {
           localStorage.setItem("daftari_target_ver", cfg.latestVersion);
           document.getElementById("new-version-badge").textContent = cfg.latestVersion;
           document.getElementById("force-update-screen").classList.remove("hidden");
@@ -1196,8 +1198,20 @@
       renderAllTransactions();
     }
 
-    // استيراد الزبائن من جهات الاتصال (Contacts Picker)
+    // استقبال جهة الاتصال المختارة من الأندرويد
+    function receiveNativeContact(name, phone) {
+      if (name) document.getElementById("person-name-input").value = name;
+      if (phone) document.getElementById("person-phone-input").value = phone;
+      showToast("تم جلب الاسم والرقم من جهات الاتصال ✓");
+    }
+
+    // استيراد الزبائن من جهات الاتصال (يعمل على الأندرويد APK + المتصفح)
     async function pickFromContacts() {
+      if (window.AndroidApp && window.AndroidApp.pickContact) {
+        window.AndroidApp.pickContact();
+        return;
+      }
+
       if ('contacts' in navigator && 'ContactsManager' in window) {
         try {
           const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
@@ -1211,7 +1225,7 @@
           showToast("تم إلغاء اختيار جهة الاتصال");
         }
       } else {
-        showToast("⚠️ المتصفح الحالي لا يدعم الفتح المباشر، أدخل البيانات يدوياً");
+        showToast("⚠️ أدخل الاسم والرقم يدوياً");
       }
     }
 

@@ -258,6 +258,14 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public void forceReloadLatest(String version) {
+            runOnUiThread(() -> {
+                webView.clearCache(true);
+                webView.loadUrl(LOCAL_APP_URL);
+            });
+        }
     }
 
     @Override

@@ -34,7 +34,7 @@
     header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
     header h1 { font-size: 17px; color: var(--primary-light); }
 
-    .container { max-width: 940px; margin: auto; padding: 16px; }
+    .container { max-width: 960px; margin: auto; padding: 16px; }
 
     .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
     .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; transition: 0.15s; }
@@ -57,7 +57,7 @@
     .form-row input, .form-row select { flex: 1; min-width: 140px; }
     textarea { width: 100%; resize: vertical; min-height: 70px; margin-bottom: 10px; }
 
-    .btn { border: none; padding: 9px 13px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; }
+    .btn { border: none; padding: 8px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; }
     .btn-gold { background: rgba(245, 158, 11, 0.18); color: #FBBF24; border: 1px solid #F59E0B; }
@@ -77,12 +77,16 @@
 
     .device-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
     .device-card.blocked { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.04); }
-    .dev-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .dev-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
     .dev-title { font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .tag { font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: bold; }
     .tag-ok { background: rgba(16, 185, 129, 0.2); color: #34D399; }
     .tag-wait { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
     .tag-stop { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+
+    .crm-meta-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin: 10px 0; background: var(--bg-input); padding: 8px; border-radius: 12px; }
+    @media (max-width: 650px) { .crm-meta-grid { grid-template-columns: 1fr; } }
+    .crm-meta-grid input { padding: 7px 10px; font-size: 12px; background: var(--bg-card); }
 
     .usage-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
     .u-pill { background: var(--bg-input); border: 1px solid var(--border); padding: 5px 10px; border-radius: 9px; font-size: 11.5px; color: #CBD5E1; }
@@ -110,7 +114,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- شاشة دخول الإدارة -->
   <div id="admin-login" class="login-overlay">
     <div class="login-box">
       <div class="badge-title">إدارة دفتري</div>
@@ -122,12 +125,11 @@
   </div>
 
   <header>
-    <h1>🛡️ مركز قيادة دفتري</h1>
+    <h1>🛡️ مركز قيادة دفتري (v3.0)</h1>
     <button class="btn btn-ghost" onclick="logoutAdmin()">خروج</button>
   </header>
 
   <div class="container">
-    <!-- الإحصائيات العامة -->
     <div class="stats-grid">
       <div class="stat-card"><span>الأجهزة النشطة</span><strong id="st-total">0</strong></div>
       <div class="stat-card blue"><span>إجمالي حركات العملاء</span><strong id="st-all-tx">0</strong></div>
@@ -135,16 +137,14 @@
       <div class="stat-card danger"><span>تنبيهات الأمان</span><strong id="st-logs-count">0</strong></div>
     </div>
 
-    <!-- تبويبات التنقل -->
     <div class="admin-tabs">
-      <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والإحصائيات</button>
+      <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والمزامنة</button>
       <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
       <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 المبيعات والأرباح</button>
       <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
       <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والتحديثات</button>
     </div>
 
-    <!-- القسم 1: الأجهزة والنسخ الاحتياطي السحابي المركزي -->
     <div id="sec-devices">
       <div class="panel-card">
         <h2>🔑 استخراج كود تفعيل وتسجيله في الأرباح</h2>
@@ -166,9 +166,9 @@
       </div>
 
       <div class="panel-card">
-        <h2>📊 إحصائيات الاستخدام الحية والنسخ السحابي</h2>
+        <h2>📊 الأجهزة المسجلة، الملاحظات، وربط أجهزة الشركاء</h2>
         <div class="form-row">
-          <input type="text" id="dev-search" placeholder="🔍 ابحث باسم المحل أو رقم الجهاز..." oninput="renderDevices()" />
+          <input type="text" id="dev-search" placeholder="🔍 ابحث باسم المحل، صاحب المحل، رقم الجوال أو الجهاز..." oninput="renderDevices()" />
         </div>
         <div id="devices-list">
           <p style="text-align:center; color:var(--text-muted); padding:20px;">جاري الاتصال بقاعدة البيانات...</p>
@@ -176,7 +176,6 @@
       </div>
     </div>
 
-    <!-- القسم 2: نظام الإشعارات والتنبيهات الموجهة (Broadcast / Direct) -->
     <div id="sec-broadcast" class="hidden">
       <div class="panel-card">
         <h2>📢 إرسال إشعار منبثق (Popup) داخل التطبيق</h2>
@@ -185,7 +184,7 @@
             <option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>
           </select>
         </div>
-        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة هنا (مثلاً: كل عام وأنتم بخير بمناسبة العيد، أو تذكير بتجديد الاشتراك)..."></textarea>
+        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة هنا..."></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="sendTargetedNotification()">🚀 إرسال الإشعار الآن</button>
           <button class="btn btn-danger" onclick="clearGlobalBroadcast()">🗑️ إيقاف الإعلان العام الحالي</button>
@@ -193,7 +192,6 @@
       </div>
     </div>
 
-    <!-- القسم 3: دفتر مبيعات الاشتراكات والأرباح (CRM) + تصدير Excel -->
     <div id="sec-crm" class="hidden">
       <div class="panel-card">
         <h2>
@@ -211,7 +209,6 @@
       </div>
     </div>
 
-    <!-- القسم 4: سجل التدقيق والأمان (Security Logs) -->
     <div id="sec-security" class="hidden">
       <div class="panel-card">
         <h2>
@@ -224,7 +221,6 @@
       </div>
     </div>
 
-    <!-- القسم 5: وضع الصيانة العام وبث التحديثات -->
     <div id="sec-system" class="hidden">
       <div class="panel-card">
         <h2>🚨 وضع الصيانة العام (Maintenance Mode)</h2>
@@ -239,7 +235,7 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-maint-msg" placeholder="رسالة الصيانة (مثلاً: جاري ترقية الخوادم، سنعود خلال دقائق)" />
+          <input type="text" id="cfg-maint-msg" placeholder="رسالة الصيانة" />
           <button class="btn btn-gold" onclick="saveSystemConfig()">حفظ الرسالة</button>
         </div>
       </div>
@@ -257,7 +253,7 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v2.6)" />
+          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v3.0)" />
           <button class="btn btn-primary" onclick="saveSystemConfig()">بث التحديث الآن</button>
         </div>
       </div>
@@ -324,7 +320,6 @@
     });
 
     function initAdminDashboard() {
-      // 1. مراقبة الأجهزة
       db.collection("devices").onSnapshot((snap) => {
         allDevices = [];
         snap.forEach(doc => allDevices.push({ id: doc.id, ...doc.data() }));
@@ -333,7 +328,6 @@
         populateTargetDropdown();
       });
 
-      // 2. مراقبة المبيعات والأرباح
       db.collection("sales").orderBy("timestamp", "desc").onSnapshot((snap) => {
         allSales = [];
         snap.forEach(doc => allSales.push({ id: doc.id, ...doc.data() }));
@@ -341,7 +335,6 @@
         renderSalesAndChart();
       });
 
-      // 3. مراقبة سجل التدقيق والأمان
       db.collection("security_logs").orderBy("timestamp", "desc").limit(50).onSnapshot((snap) => {
         allSecurityLogs = [];
         snap.forEach(doc => allSecurityLogs.push({ id: doc.id, ...doc.data() }));
@@ -349,7 +342,6 @@
         renderSecurityLogs();
       });
 
-      // 4. إعدادات الصيانة والتحديثات
       db.collection("system").doc("config").onSnapshot((doc) => {
         if (!doc.exists) return;
         const cfg = doc.data();
@@ -370,14 +362,13 @@
       document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
     }
 
-    // === ميزة الإشعارات الموجهة ===
     function populateTargetDropdown() {
       const sel = document.getElementById("msg-target-select");
       const currentVal = sel.value;
       sel.innerHTML = `<option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>` +
         allDevices.map(d => {
           const code = d.deviceCode || d.id;
-          return `<option value="${code}">📱 ${d.shopName || 'محل'} (#${code})</option>`;
+          return `<option value="${code}">📱 ${d.ownerNote || d.shopName || 'محل'} (#${code})</option>`;
         }).join("");
       if (currentVal) sel.value = currentVal;
     }
@@ -414,7 +405,6 @@
       }, { merge: true }).then(() => showToast("تم إيقاف الإعلان العام"));
     }
 
-    // === ميزة سجل التدقيق والأمان ===
     function renderSecurityLogs() {
       const box = document.getElementById("security-logs-list");
       if (!allSecurityLogs.length) {
@@ -422,7 +412,7 @@
         return;
       }
       box.innerHTML = allSecurityLogs.map(log => {
-        const isDanger = (log.eventType || "").includes("خاطئة") || (log.eventType || "").includes("حذف");
+        const isDanger = (log.eventType || "").includes("خاطئة") || (log.eventType || "").includes("حذف") || (log.eventType || "").includes("مشاركة");
         return `
           <div class="log-row ${isDanger ? 'danger' : ''}">
             <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
@@ -440,7 +430,6 @@
       showToast("تم مسح سجل التدقيق");
     }
 
-    // === ميزة تصدير الأرباح إلى Excel / CSV ===
     function exportSalesToCSV() {
       if (!allSales.length) return showToast("⚠️ لا توجد مبيعات لتصديرها");
       let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,التاريخ\n";
@@ -506,7 +495,12 @@
 
     function renderDevices() {
       const q = document.getElementById("dev-search").value.trim().toLowerCase();
-      const list = allDevices.filter(d => (d.shopName || "").toLowerCase().includes(q) || (d.deviceCode || d.id || "").includes(q));
+      const list = allDevices.filter(d =>
+        (d.shopName || "").toLowerCase().includes(q) ||
+        (d.ownerNote || "").toLowerCase().includes(q) ||
+        (d.ownerPhone || "").includes(q) ||
+        (d.deviceCode || d.id || "").includes(q)
+      );
       const container = document.getElementById("devices-list");
 
       if (!list.length) {
@@ -521,17 +515,26 @@
         const statusBadge = isBlocked
           ? `<span class="tag tag-stop">⛔ موقوف</span>`
           : (d.activated ? `<span class="tag tag-ok">✅ مفعّل</span>` : `<span class="tag tag-wait">⏳ غير مفعّل</span>`);
+        const waPhone = (d.ownerPhone || "").replace(/^0/, "970").replace(/\D/g, "");
 
         return `
           <div class="device-card ${isBlocked ? 'blocked' : ''}">
             <div class="dev-header">
               <div>
-                <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge}</div>
+                <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge} ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 مجموعة: ${d.shopGroup}</span>` : ''}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v2.6'})
+                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.0'})
                 </div>
               </div>
               <span style="font-size:11px; color:var(--text-muted);">آخر ظهور: ${d.lastSeen || '-'}</span>
+            </div>
+
+            <!-- ملاحظات ورقم هاتف الزبون + رمز ربط أجهزة المحل -->
+            <div class="crm-meta-grid">
+              <input type="text" id="note-${devCode}" value="${d.ownerNote || ''}" placeholder="اسم صاحب المحل / ملاحظة..." />
+              <input type="tel" id="phone-${devCode}" value="${d.ownerPhone || ''}" placeholder="رقم واتساب الزبون..." />
+              <input type="text" id="group-${devCode}" value="${d.shopGroup || ''}" placeholder="رمز ربط الأجهزة (اختياري)" />
+              <button class="btn btn-primary" onclick="saveDeviceCRM('${devCode}')">💾 حفظ</button>
             </div>
 
             <div class="usage-pills">
@@ -542,8 +545,10 @@
 
             <div class="dev-actions">
               <button class="btn btn-ghost" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">🔑 نسخ الكود</button>
+              ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-success">💬 واتساب الزبون</a>` : ''}
+              <button class="btn btn-gold" onclick="remoteResetClientPin('${devCode}')">🔓 فك قفل PIN</button>
               <button class="btn btn-blue" onclick="downloadClientCloudBackup('${devCode}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
-              <button class="btn btn-gold" onclick="pushCloudRestoreToDevice('${devCode}')">☁️ استرجاع من جهاز قديم</button>
+              <button class="btn btn-ghost" onclick="pushCloudRestoreToDevice('${devCode}')">☁️ استرجاع من جهاز قديم</button>
               ${isBlocked
                 ? `<button class="btn btn-success" onclick="toggleDeviceBlock('${devCode}', true)">▶️ تشغيل</button>`
                 : `<button class="btn btn-danger" onclick="toggleDeviceBlock('${devCode}', false)">⛔ إيقاف</button>`
@@ -552,6 +557,20 @@
             </div>
           </div>`;
       }).join("");
+    }
+
+    function saveDeviceCRM(devCode) {
+      const ownerNote = document.getElementById(`note-${devCode}`).value.trim();
+      const ownerPhone = document.getElementById(`phone-${devCode}`).value.trim();
+      const shopGroup = document.getElementById(`group-${devCode}`).value.trim();
+      db.collection("devices").doc(devCode).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
+        .then(() => showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`));
+    }
+
+    function remoteResetClientPin(devCode) {
+      if (!confirm(`هل تريد إلغاء قفل كلمة السر (PIN) عن بُعد للجهاز #${devCode}؟`)) return;
+      db.collection("devices").doc(devCode).set({ resetPinNow: true }, { merge: true })
+        .then(() => showToast(`🔓 تم إرسال أمر فك قفل الـ PIN للجهاز #${devCode}`));
     }
 
     function downloadClientCloudBackup(devCode, shopName) {
@@ -619,7 +638,7 @@
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v2.6";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.0";
 
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,

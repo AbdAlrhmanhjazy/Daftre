@@ -720,6 +720,7 @@
     let editingTxId = null;
     let activeTxType = "debt";
     let lastCardDataUrl = "";
+    let statementMode = "person";
 
     function saveDB() {
       try {
@@ -1136,6 +1137,7 @@
     }
 
     function openStatementModal() {
+      statementMode = "person";
       document.getElementById("st-filter-bar").classList.remove("hidden");
       document.getElementById("st-date-bar").classList.remove("hidden");
       document.getElementById("st-wa-btn").classList.remove("hidden");
@@ -1148,24 +1150,50 @@
     }
 
     function openGeneralReportStatement() {
-      document.getElementById("st-filter-bar").classList.add("hidden");
-      document.getElementById("st-date-bar").classList.add("hidden");
+      statementMode = "general";
+      document.getElementById("st-filter-bar").classList.remove("hidden");
+      document.getElementById("st-date-bar").classList.remove("hidden");
       document.getElementById("st-wa-btn").classList.add("hidden");
+      document.getElementById("st-date-from").value = "";
+      document.getElementById("st-date-to").value = "";
+      document.querySelectorAll("#modal-statement .chip").forEach(c => c.classList.remove("active"));
+      document.getElementById("st-chip-all").classList.add("active");
+      renderGeneralReportPaper();
+      document.getElementById("modal-statement").classList.remove("hidden");
+    }
+
+    function renderGeneralReportPaper() {
+      const fromDate = document.getElementById("st-date-from").value;
+      const toDate = document.getElementById("st-date-to").value;
+
+      let periodLabel = "تقرير مالي شامل لجميع الفترات";
+      if (fromDate && toDate) periodLabel = `من تاريخ: ${fromDate} إلى تاريخ: ${toDate}`;
+      else if (fromDate) periodLabel = `من تاريخ: ${fromDate} حتى اليوم`;
+      else if (toDate) periodLabel = `حتى تاريخ: ${toDate}`;
 
       let custTotal = 0, suppTotal = 0;
-      const activePeople = db.people.map(p => ({ ...p, stats: getPersonStats(p.id) })).filter(p => p.stats.balance !== 0);
+      const peopleSummary = db.people.map(p => {
+        let txs = db.transactions.filter(t => t.personId === p.id);
+        if (fromDate) txs = txs.filter(t => t.date >= fromDate);
+        if (toDate) txs = txs.filter(t => t.date <= toDate);
 
-      activePeople.forEach(p => {
-        if (p.type === "customer") custTotal += p.stats.balance;
-        else suppTotal += p.stats.balance;
-      });
+        let debt = 0, paid = 0;
+        txs.forEach(t => {
+          if (t.type === "debt") debt += Number(t.amount);
+          else paid += Number(t.amount);
+        });
+        const bal = debt - paid;
+        if (p.type === "customer") custTotal += bal;
+        else suppTotal += bal;
+        return { ...p, bal, txCount: txs.length };
+      }).filter(p => p.bal !== 0 || p.txCount > 0);
 
       const net = custTotal - suppTotal;
-      const peopleRows = activePeople.map((p, i) => `
+      const peopleRows = peopleSummary.map((p, i) => `
         <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
           <td style="padding:6px 4px;">${p.name}</td>
           <td style="padding:6px 4px;">${p.type === 'customer' ? 'زبون (لك)' : 'تاجر (عليك)'}</td>
-          <td style="padding:6px 4px; font-weight:bold; color:${p.type === 'customer' ? '#be123c' : '#1d4ed8'};">${p.stats.balance} ${db.currency}</td>
+          <td style="padding:6px 4px; font-weight:bold; color:${p.type === 'customer' ? '#be123c' : '#1d4ed8'};">${p.bal} ${db.currency}</td>
         </tr>`).join("");
 
       document.getElementById("printable-statement").innerHTML = `
@@ -1173,21 +1201,21 @@
           ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
           <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
           <div style="font-size:13px; font-weight:bold; margin-top:2px;">التقرير المالي الشامل (الزبائن والتجار)</div>
-          <div style="font-size:11px; color:#475569;">بتاريخ: ${new Date().toLocaleDateString("ar-EG")}</div>
+          <div style="font-size:11px; color:#475569;">${periodLabel}</div>
         </div>
         <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:12px;">
           <thead>
             <tr style="background:#0B876B; color:#fff;">
               <th style="padding:6px 4px;">الاسم</th>
               <th style="padding:6px 4px;">التصنيف</th>
-              <th style="padding:6px 4px;">الرصيد</th>
+              <th style="padding:6px 4px;">الرصيد خلال الفترة</th>
             </tr>
           </thead>
-          <tbody>${peopleRows || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد أرصدة نشطة حالياً</td></tr>'}</tbody>
+          <tbody>${peopleRows || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>'}</tbody>
         </table>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
           <div style="display:flex; justify-content:space-between;">
-            <span>إجمالي مستحقاتك عند الزبائن (لك):</span>
+            <span>إجمالي ديون الزبائن (لك):</span>
             <strong style="color:#be123c;">${custTotal} ${db.currency}</strong>
           </div>
           <div style="display:flex; justify-content:space-between;">
@@ -1200,10 +1228,8 @@
           </div>
         </div>
         <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
-          تطبيق دفتري لإدارة الديون والحسابات
+          تاريخ الطباعة: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
         </div>`;
-
-      document.getElementById("modal-statement").classList.remove("hidden");
     }
 
     function setStatementPreset(preset, el) {
@@ -1220,12 +1246,14 @@
         document.getElementById("st-date-from").value = past.toISOString().split("T")[0];
         document.getElementById("st-date-to").value = today.toISOString().split("T")[0];
       }
-      renderStatementPaper();
+      if (statementMode === "general") renderGeneralReportPaper();
+      else renderStatementPaper();
     }
 
     function applyCustomDateRange() {
       document.querySelectorAll("#modal-statement .chip").forEach(c => c.classList.remove("active"));
-      renderStatementPaper();
+      if (statementMode === "general") renderGeneralReportPaper();
+      else renderStatementPaper();
     }
 
     function getFilteredStatementTxs() {

@@ -204,7 +204,6 @@
 
   <div id="toast" class="toast-msg"></div>
 
-  <!-- نافذة الإشعارات والتنبيهات الموجهة من الإدارة -->
   <div id="admin-broadcast-modal" class="modal-backdrop hidden" style="z-index: 280;">
     <div class="modal-box" style="text-align:center; border-color:#14B896;">
       <div style="font-size:40px; margin-bottom:8px;">📢</div>
@@ -214,7 +213,6 @@
     </div>
   </div>
 
-  <!-- شاشة وضع الصيانة العام -->
   <div id="maintenance-screen" class="fullscreen-overlay hidden" style="z-index: 260;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🛠️</div>
@@ -223,17 +221,15 @@
     </div>
   </div>
 
-  <!-- نافذة التحديث الإجباري -->
   <div id="force-update-screen" class="fullscreen-overlay hidden" style="z-index: 255;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.2</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.3</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
 
-  <!-- شاشة إيقاف النسخة أو رفض مشاركة الكود -->
   <div id="suspended-screen" class="fullscreen-overlay hidden" style="z-index: 250;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">⛔</div>
@@ -246,7 +242,6 @@
     </div>
   </div>
 
-  <!-- شاشة التفعيل -->
   <div id="activation-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -262,7 +257,6 @@
     </div>
   </div>
 
-  <!-- شاشة قفل PIN -->
   <div id="pin-lock-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -273,7 +267,6 @@
     </div>
   </div>
 
-  <!-- شاشة الإعداد الأولي -->
   <div id="onboarding-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -307,7 +300,6 @@
   </header>
 
   <main id="app-content">
-    <!-- الرئيسية -->
     <section id="tab-home" class="tab-view active">
       <div class="hero-card">
         <div class="hero-top">
@@ -348,7 +340,6 @@
       </div>
     </section>
 
-    <!-- الزبائن والتجار + البحث الصوتي -->
     <section id="tab-people" class="tab-view hidden">
       <div class="segmented-control">
         <button class="seg-btn active" id="seg-customer" onclick="setPersonTypeFilter('customer')">الزبائن (لك)</button>
@@ -371,7 +362,6 @@
       <div id="people-full-list" class="list-stack"></div>
     </section>
 
-    <!-- التقارير والملخص -->
     <section id="tab-reports" class="tab-view hidden">
       <div class="section-header" style="margin-bottom:12px;">
         <h2>التقارير والملخص العام</h2>
@@ -404,7 +394,6 @@
       </div>
     </section>
 
-    <!-- الإعدادات -->
     <section id="tab-settings" class="tab-view hidden">
       <h2 style="margin-bottom:12px;">الإعدادات والنسخ الاحتياطي</h2>
       <div class="section-card">
@@ -464,11 +453,10 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.2)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.3)</p>
       </div>
     </section>
 
-    <!-- تفاصيل الطرف -->
     <section id="tab-person-detail" class="tab-view hidden">
       <div class="detail-header">
         <button class="icon-btn" onclick="closePersonDetail()">➡️ رجوع</button>
@@ -535,7 +523,6 @@
     </button>
   </nav>
 
-  <!-- نافذة الرسائل الجماعية حسب أرقام الجوالات -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير للزبائن (حسب الجوال)</h3>
@@ -546,7 +533,6 @@
     </div>
   </div>
 
-  <!-- نافذة إغلاق السنة واستعراض الأرشيف السنوي -->
   <div id="modal-close-year" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:6px; color:#FBBF24; text-align:center;">📦 الأرشيف السنوي وإغلاق السنة</h3>
@@ -592,10 +578,12 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة طرف جديد -->
   <div id="modal-person" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 id="modal-person-title" style="margin-bottom:8px;">إضافة طرف جديد</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 id="modal-person-title">إضافة طرف جديد</h3>
+        <button type="button" class="copy-mini-btn" style="font-size:12px;" onclick="pickFromContacts()">📇 من جهات الاتصال</button>
+      </div>
       <input type="hidden" id="person-type-input" value="customer" />
       <input type="text" id="person-name-input" placeholder="الاسم الكامل *" />
       <input type="tel" id="person-phone-input" placeholder="رقم الجوال (مثال: 0599123456)" />
@@ -621,7 +609,6 @@
     </div>
   </div>
 
-  <!-- نافذة تسجيل حركة مع آلة حاسبة الجوال الأصلية المدمجة -->
   <div id="modal-tx" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -716,7 +703,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.2";
+    const APP_CURRENT_VERSION = "v3.3";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -1200,8 +1187,35 @@
       renderAllTransactions();
     }
 
-    // البحث الصوتي السريع
+    // استيراد من جهات الاتصال مع نافذة السماح
+    async function pickFromContacts() {
+      if (window.AndroidApp && window.AndroidApp.openContactsWithPermission) {
+        window.AndroidApp.openContactsWithPermission();
+        return;
+      }
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            if (c.name && c.name.length) document.getElementById("person-name-input").value = c.name[0];
+            if (c.tel && c.tel.length) document.getElementById("person-phone-input").value = c.tel[0].replace(/\s+/g, "");
+            showToast("تم جلب الاسم والرقم ✓");
+          }
+        } catch (err) {
+          showToast("تم إلغاء اختيار جهة الاتصال");
+        }
+      } else {
+        showToast("⚠️ المتصفح لا يدعم الفتح المباشر، أدخل البيانات يدوياً");
+      }
+    }
+
+    // البحث الصوتي مع نافذة السماح للميكروفون
     function startVoiceSearch() {
+      if (window.AndroidApp && window.AndroidApp.startVoiceSearchWithPermission) {
+        window.AndroidApp.startVoiceSearchWithPermission();
+        return;
+      }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return showToast("⚠️ البحث الصوتي غير مدعوم في هذا المتصفح");
       const rec = new SpeechRec();
@@ -1216,12 +1230,11 @@
         renderPeopleList();
         showToast(`🔍 بحث عن: ${transcript}`);
       };
-      rec.onerror = () => showToast("⚠️ لم يتم التقاط الصوت، حاول مجدداً");
+      rec.onerror = () => showToast("⚠️ يرجى السماح باستخدام الميكروفون من المتصفح");
       rec.onend = () => btn.classList.remove("listening");
       rec.start();
     }
 
-    // آلة حاسبة الجوال الأصلية
     let calcExpr = "";
     function togglePhoneCalc() {
       document.getElementById("phone-calc-box").classList.toggle("hidden");
@@ -1260,7 +1273,6 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
-    // الرسائل الجماعية حسب أرقام الجوالات
     function openBulkMessageModal() {
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
@@ -1314,7 +1326,6 @@
       window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
     }
 
-    // إغلاق السنة واستعراض الأرشيف واسترجاع الحركات
     function openCloseYearModal() {
       renderArchiveList();
       document.getElementById("modal-close-year").classList.remove("hidden");

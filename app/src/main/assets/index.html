@@ -121,6 +121,7 @@
     .choice-tile strong { display: block; font-size: 15px; margin-bottom: 3px; }
     .choice-tile span { font-size: 11px; color: var(--text-muted); }
 
+    /* آلة حاسبة الجوال الأصلية المدمجة */
     .phone-calc-wrap { background: #111816; border: 1px solid #2A3D37; border-radius: 18px; padding: 10px; margin: 8px 0 10px; direction: ltr; }
     .calc-screen { background: #0B100E; border-radius: 12px; padding: 10px 12px; text-align: right; margin-bottom: 8px; min-height: 54px; display: flex; flex-direction: column; justify-content: center; }
     .calc-expr { font-size: 12px; color: #94A3B8; min-height: 16px; overflow-x: auto; }
@@ -204,6 +205,36 @@
 
   <div id="toast" class="toast-msg"></div>
 
+  <!-- نافذة الإشعارات والتنبيهات الموجهة من الإدارة -->
+  <div id="admin-broadcast-modal" class="modal-backdrop hidden" style="z-index: 280;">
+    <div class="modal-box" style="text-align:center; border-color:#14B896;">
+      <div style="font-size:40px; margin-bottom:8px;">📢</div>
+      <h3 id="broadcast-title" style="color:#14B896; margin-bottom:8px;">رسالة من الإدارة</h3>
+      <p id="broadcast-body" style="font-size:13.5px; line-height:1.7; margin-bottom:16px; color:var(--text-main);"></p>
+      <button type="button" class="btn-primary full-w" onclick="dismissAdminBroadcast()">✓ تم الاطلاع</button>
+    </div>
+  </div>
+
+  <!-- شاشة وضع الصيانة العام -->
+  <div id="maintenance-screen" class="fullscreen-overlay hidden" style="z-index: 260;">
+    <div class="auth-card">
+      <div style="font-size:48px; margin-bottom:10px;">🛠️</div>
+      <h2 style="color:#FBBF24; margin-bottom:8px;">التطبيق في وضع الصيانة</h2>
+      <p id="maintenance-msg-text" style="color:#96ACA4; font-size:13.5px; line-height:1.7;">جاري ترقية الخوادم وتحسين الأداء، سنعود للعمل خلال دقائق قليلة.</p>
+    </div>
+  </div>
+
+  <!-- نافذة التحديث الإجباري -->
+  <div id="force-update-screen" class="fullscreen-overlay hidden" style="z-index: 255;">
+    <div class="auth-card">
+      <div style="font-size:48px; margin-bottom:10px;">🚀</div>
+      <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.1</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
+    </div>
+  </div>
+
+  <!-- شاشة إيقاف النسخة أو رفض مشاركة الكود -->
   <div id="suspended-screen" class="fullscreen-overlay hidden" style="z-index: 250;">
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">⛔</div>
@@ -216,11 +247,12 @@
     </div>
   </div>
 
+  <!-- شاشة التفعيل -->
   <div id="activation-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
       <h2 style="margin-bottom:6px;">🔐 تفعيل التطبيق</h2>
-      <p style="color:#96ACA4;font-size:13px;">أرسل رقم جهازك للإدارة للحصول على كود التفعيل</p>
+      <p style="color:#96ACA4;font-size:13px;">كود التفعيل مخصص لجهاز واحد فقط • أرسل رقم جهازك للإدارة</p>
       <div class="dev-id-box">
         <div style="font-size:12px;color:#96ACA4;">رقم جهازك الخاص:</div>
         <div class="dev-id-num" id="act-device-num">------</div>
@@ -231,6 +263,7 @@
     </div>
   </div>
 
+  <!-- شاشة قفل PIN -->
   <div id="pin-lock-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -241,6 +274,7 @@
     </div>
   </div>
 
+  <!-- شاشة الإعداد الأولي -->
   <div id="onboarding-screen" class="fullscreen-overlay hidden">
     <div class="auth-card">
       <div class="logo-pill">دفتري</div>
@@ -274,6 +308,7 @@
   </header>
 
   <main id="app-content">
+    <!-- الرئيسية -->
     <section id="tab-home" class="tab-view active">
       <div class="hero-card">
         <div class="hero-top">
@@ -314,6 +349,7 @@
       </div>
     </section>
 
+    <!-- الزبائن والتجار + البحث الصوتي -->
     <section id="tab-people" class="tab-view hidden">
       <div class="segmented-control">
         <button class="seg-btn active" id="seg-customer" onclick="setPersonTypeFilter('customer')">الزبائن (لك)</button>
@@ -336,6 +372,7 @@
       <div id="people-full-list" class="list-stack"></div>
     </section>
 
+    <!-- التقارير والملخص -->
     <section id="tab-reports" class="tab-view hidden">
       <div class="section-header" style="margin-bottom:12px;">
         <h2>التقارير والملخص العام</h2>
@@ -368,6 +405,7 @@
       </div>
     </section>
 
+    <!-- الإعدادات -->
     <section id="tab-settings" class="tab-view hidden">
       <h2 style="margin-bottom:12px;">الإعدادات والنسخ الاحتياطي</h2>
       <div class="section-card">
@@ -413,7 +451,7 @@
       </div>
 
       <div class="section-card">
-        <h3 style="margin-bottom:10px;">النسخ الاحتياطي و Google Drive</h3>
+        <h3 style="margin-bottom:10px;">النسخ الاحتياطي ومزامنة أجهزة المحل</h3>
         <button type="button" class="action-row-btn" onclick="backupToGoogleDrive()">
           <span>☁️ حفظ نسخة احتياطية على Google Drive</span>
           <span style="color:var(--primary-light);font-weight:bold;">مشاركة ↗</span>
@@ -427,10 +465,11 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b></p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.1)</p>
       </div>
     </section>
 
+    <!-- تفاصيل الطرف -->
     <section id="tab-person-detail" class="tab-view hidden">
       <div class="detail-header">
         <button class="icon-btn" onclick="closePersonDetail()">➡️ رجوع</button>
@@ -497,6 +536,7 @@
     </button>
   </nav>
 
+  <!-- نافذة الرسائل الجماعية حسب أرقام الجوالات -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير للزبائن (حسب الجوال)</h3>
@@ -507,6 +547,7 @@
     </div>
   </div>
 
+  <!-- نافذة إغلاق السنة واستعراض الأرشيف السنوي -->
   <div id="modal-close-year" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:6px; color:#FBBF24; text-align:center;">📦 الأرشيف السنوي وإغلاق السنة</h3>
@@ -552,9 +593,13 @@
     </div>
   </div>
 
+  <!-- نافذة إضافة طرف جديد + استيراد من جهات الاتصال -->
   <div id="modal-person" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 id="modal-person-title" style="margin-bottom:8px;">إضافة طرف جديد</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 id="modal-person-title">إضافة طرف جديد</h3>
+        <button type="button" class="copy-mini-btn" style="font-size:12px;" onclick="pickFromContacts()">📇 من جهات الاتصال</button>
+      </div>
       <input type="hidden" id="person-type-input" value="customer" />
       <input type="text" id="person-name-input" placeholder="الاسم الكامل *" />
       <input type="tel" id="person-phone-input" placeholder="رقم الجوال (مثال: 0599123456)" />
@@ -580,6 +625,7 @@
     </div>
   </div>
 
+  <!-- نافذة تسجيل حركة مع آلة حاسبة الجوال الأصلية المدمجة -->
   <div id="modal-tx" class="modal-backdrop hidden">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -674,6 +720,8 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
+    const APP_CURRENT_VERSION = "v3.1";
+
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
       authDomain: "daftari-ccb29.firebaseapp.com",
@@ -703,23 +751,142 @@
       localStorage.setItem("daftari_dev_num_6", myDeviceNum);
     }
 
+    let myHardwareUUID = localStorage.getItem("daftari_hw_uuid");
+    if (!myHardwareUUID) {
+      myHardwareUUID = "HW-" + Date.now() + "-" + Math.random().toString(36).substring(2, 10);
+      localStorage.setItem("daftari_hw_uuid", myHardwareUUID);
+    }
+
+    let currentShopGroup = localStorage.getItem("daftari_shop_group") || "";
+    let isSyncingFromCloud = false;
+
+    function logSecurityEvent(eventType, details) {
+      if (!firestoreDB) return;
+      firestoreDB.collection("security_logs").add({
+        deviceCode: myDeviceNum,
+        shopName: db.shopName || "غير محدد",
+        eventType: eventType,
+        details: details,
+        timeStr: new Date().toLocaleString("ar-EG"),
+        timestamp: Date.now()
+      }).catch(() => {});
+    }
+
+    let activeBroadcastId = "";
+    function dismissAdminBroadcast() {
+      if (activeBroadcastId) {
+        localStorage.setItem("daftari_seen_msg_" + activeBroadcastId, "1");
+      }
+      document.getElementById("admin-broadcast-modal").classList.add("hidden");
+    }
+
+    function applyForcedUpdate() {
+      const targetVer = localStorage.getItem("daftari_target_ver") || APP_CURRENT_VERSION;
+      localStorage.setItem("daftari_installed_ver", targetVer);
+      if ('caches' in window) {
+        caches.keys().then(names => names.forEach(name => caches.delete(name)));
+      }
+      location.reload(true);
+    }
+
+    function uploadCloudBackupSilent() {
+      if (!firestoreDB || !myDeviceNum || isSyncingFromCloud) return;
+      try {
+        const slimDB = { ...db, logo: "" };
+        const jsonBackup = JSON.stringify(slimDB);
+        if (jsonBackup.length < 850000) {
+          firestoreDB.collection("backups").doc(myDeviceNum).set({
+            deviceCode: myDeviceNum,
+            shopName: db.shopName || "دفتري",
+            updatedAt: new Date().toLocaleString("ar-EG"),
+            payload: jsonBackup
+          }).catch(() => {});
+
+          if (currentShopGroup) {
+            firestoreDB.collection("shop_groups").doc(currentShopGroup).set({
+              groupId: currentShopGroup,
+              updatedBy: myDeviceNum,
+              updatedAt: Date.now(),
+              payload: jsonBackup
+            }).catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    let groupUnsubscribe = null;
+    function watchShopGroupSync(groupId) {
+      if (!firestoreDB || !groupId) return;
+      if (groupUnsubscribe) groupUnsubscribe();
+      groupUnsubscribe = firestoreDB.collection("shop_groups").doc(groupId).onSnapshot((snap) => {
+        if (!snap.exists) return;
+        const gData = snap.data();
+        if (gData.updatedBy !== myDeviceNum && gData.payload) {
+          try {
+            const parsed = JSON.parse(gData.payload);
+            if (parsed.people && parsed.transactions) {
+              isSyncingFromCloud = true;
+              db = { ...db, people: parsed.people, transactions: parsed.transactions };
+              localStorage.setItem("daftari_v2_data", JSON.stringify(db));
+              renderAll();
+              isSyncingFromCloud = false;
+            }
+          } catch (e) { isSyncingFromCloud = false; }
+        }
+      });
+    }
+
     function syncAndWatchDevice() {
       if (!firestoreDB) return;
       const docRef = firestoreDB.collection("devices").doc(myDeviceNum);
       const isAct = localStorage.getItem("daftari_activated_code") === calculateExpectedCode(myDeviceNum).toString();
       const platform = /Android/i.test(navigator.userAgent) ? "Android" : (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone" : "Web/PC");
 
+      const customersCount = db.people.filter(p => p.type === "customer").length;
+      const suppliersCount = db.people.filter(p => p.type === "supplier").length;
+
       docRef.set({
         deviceCode: myDeviceNum,
         shopName: db.shopName || "غير محدد",
         platform: platform,
         activated: isAct,
+        boundUUID: isAct ? myHardwareUUID : "",
+        customersCount: customersCount,
+        suppliersCount: suppliersCount,
+        txCount: db.transactions.length,
+        appVersion: APP_CURRENT_VERSION,
         lastSeen: new Date().toLocaleString("ar-EG")
       }, { merge: true }).catch(() => {});
 
       docRef.onSnapshot((snap) => {
         if (!snap.exists) return;
         const data = snap.data();
+
+        if (data.boundUUID && data.boundUUID !== "" && data.boundUUID !== myHardwareUUID) {
+          logSecurityEvent("محاولة مشاركة كود تفعيل 🚫", `جهاز غير مصرح حاول استخدام رقم #${myDeviceNum}`);
+          document.getElementById("susp-title").textContent = "⛔ كود التفعيل مرتبط بجهاز آخر";
+          document.getElementById("susp-desc").textContent = "هذا الترخيص مفعّل مسبقاً على هاتف آخر ولا يمكن استخدامه على أكثر من جهاز.";
+          document.getElementById("susp-device-num").innerText = myDeviceNum;
+          document.getElementById("suspended-screen").classList.remove("hidden");
+          return;
+        }
+
+        if (data.resetPinNow === true) {
+          db.appPin = "";
+          localStorage.setItem("daftari_v2_data", JSON.stringify(db));
+          document.getElementById("pin-lock-screen").classList.add("hidden");
+          docRef.set({ resetPinNow: firebase.firestore.FieldValue.delete() }, { merge: true });
+          showToast("🔓 تم إلغاء قفل التطبيق من الإدارة بنجاح");
+          renderAll();
+        }
+
+        if ((data.shopGroup || "") !== currentShopGroup) {
+          currentShopGroup = data.shopGroup || "";
+          localStorage.setItem("daftari_shop_group", currentShopGroup);
+          document.getElementById("settings-group-id").textContent = currentShopGroup || "فردي";
+          if (currentShopGroup) watchShopGroupSync(currentShopGroup);
+        }
+
         if (data.active === false) {
           localStorage.setItem("daftari_remote_blocked", "1");
           document.getElementById("susp-device-num").innerText = myDeviceNum;
@@ -727,6 +894,57 @@
         } else {
           localStorage.removeItem("daftari_remote_blocked");
           document.getElementById("suspended-screen").classList.add("hidden");
+        }
+
+        if (data.directMessage && data.directMessageId && !localStorage.getItem("daftari_seen_msg_" + data.directMessageId)) {
+          activeBroadcastId = data.directMessageId;
+          document.getElementById("broadcast-title").textContent = "📩 رسالة خاصة لمحلكم من الإدارة";
+          document.getElementById("broadcast-body").textContent = data.directMessage;
+          document.getElementById("admin-broadcast-modal").classList.remove("hidden");
+        }
+
+        if (data.restoreFromCode) {
+          const sourceCode = data.restoreFromCode;
+          firestoreDB.collection("backups").doc(sourceCode).get().then((bSnap) => {
+            if (bSnap.exists && bSnap.data().payload) {
+              const restored = JSON.parse(bSnap.data().payload);
+              if (restored.people && restored.transactions) {
+                db = restored;
+                localStorage.setItem("daftari_v2_data", JSON.stringify(db));
+                renderAll();
+                showToast("☁️ تم استرجاع بياناتك من السحابة بنجاح!");
+              }
+            }
+            docRef.set({ restoreFromCode: firebase.firestore.FieldValue.delete() }, { merge: true });
+          });
+        }
+      }, () => {});
+
+      firestoreDB.collection("system").doc("config").onSnapshot((sysSnap) => {
+        if (!sysSnap.exists) return;
+        const cfg = sysSnap.data();
+
+        if (cfg.maintenanceMode === true) {
+          document.getElementById("maintenance-msg-text").textContent = cfg.maintenanceMessage || "جاري ترقية الخوادم، سنعود خلال دقائق.";
+          document.getElementById("maintenance-screen").classList.remove("hidden");
+        } else {
+          document.getElementById("maintenance-screen").classList.add("hidden");
+        }
+
+        if (cfg.broadcastMessage && cfg.broadcastId && !localStorage.getItem("daftari_seen_msg_" + cfg.broadcastId)) {
+          activeBroadcastId = cfg.broadcastId;
+          document.getElementById("broadcast-title").textContent = "📢 إعلان عام من إدارة دفتري";
+          document.getElementById("broadcast-body").textContent = cfg.broadcastMessage;
+          document.getElementById("admin-broadcast-modal").classList.remove("hidden");
+        }
+
+        const installedVer = localStorage.getItem("daftari_installed_ver") || APP_CURRENT_VERSION;
+        if (cfg.forceUpdate === true && cfg.latestVersion && cfg.latestVersion !== installedVer) {
+          localStorage.setItem("daftari_target_ver", cfg.latestVersion);
+          document.getElementById("new-version-badge").textContent = cfg.latestVersion;
+          document.getElementById("force-update-screen").classList.remove("hidden");
+        } else {
+          document.getElementById("force-update-screen").classList.add("hidden");
         }
       }, () => {});
     }
@@ -761,14 +979,30 @@
       const inputVal = document.getElementById("act-code-input").value.trim();
       const expected = calculateExpectedCode(myDeviceNum).toString();
       if (inputVal === expected) {
-        localStorage.setItem("daftari_activated_code", expected);
-        document.getElementById("activation-screen").classList.add("hidden");
-        if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
-        syncAndWatchDevice();
-        showToast("تم تفعيل التطبيق بنجاح! 🎉");
+        if (firestoreDB) {
+          firestoreDB.collection("devices").doc(myDeviceNum).get().then((snap) => {
+            if (snap.exists && snap.data().boundUUID && snap.data().boundUUID !== myHardwareUUID) {
+              logSecurityEvent("محاولة تفعيل كود مستخدم 🚫", `حاول تفعيل كود جهاز #${myDeviceNum} من جهاز ثانٍ`);
+              showToast("⛔ هذا الكود مستخدم على جهاز آخر!");
+              return;
+            }
+            completeLocalActivation(expected);
+          }).catch(() => completeLocalActivation(expected));
+        } else {
+          completeLocalActivation(expected);
+        }
       } else {
+        logSecurityEvent("محاولة تفعيل خاطئة ⚠️", `أدخل الكود (${inputVal}) لجهاز #${myDeviceNum}`);
         showToast("⚠️ كود التفعيل غير صحيح");
       }
+    }
+
+    function completeLocalActivation(expected) {
+      localStorage.setItem("daftari_activated_code", expected);
+      document.getElementById("activation-screen").classList.add("hidden");
+      if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
+      syncAndWatchDevice();
+      showToast("تم تفعيل التطبيق بنجاح! 🎉");
     }
 
     function unlockAppWithPin() {
@@ -818,11 +1052,15 @@
         showToast("⚠️ مساحة التخزين ممتلئة، جرّب حذف الشعار");
       }
       renderAll();
+      syncAndWatchDevice();
+      uploadCloudBackupSilent();
     }
 
     window.addEventListener("load", () => {
       document.getElementById("today-date").textContent = new Date().toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "numeric", day: "numeric" });
       document.getElementById("settings-dev-id").textContent = myDeviceNum;
+      document.getElementById("settings-group-id").textContent = currentShopGroup || "فردي";
+      if (currentShopGroup) watchShopGroupSync(currentShopGroup);
       applyTheme();
       renderAll();
       checkActivation();
@@ -843,7 +1081,6 @@
       db.onboarded = true;
       document.getElementById("onboarding-screen").classList.add("hidden");
       saveDB();
-      syncAndWatchDevice();
       showToast("أهلاً بك في دفترك الجديد ✨");
     }
 
@@ -959,6 +1196,26 @@
       renderAllTransactions();
     }
 
+    // استيراد الزبائن من جهات الاتصال (Contacts Picker)
+    async function pickFromContacts() {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            if (c.name && c.name.length) document.getElementById("person-name-input").value = c.name[0];
+            if (c.tel && c.tel.length) document.getElementById("person-phone-input").value = c.tel[0].replace(/\s+/g, "");
+            showToast("تم جلب الاسم والرقم من جهات الاتصال ✓");
+          }
+        } catch (err) {
+          showToast("تم إلغاء اختيار جهة الاتصال");
+        }
+      } else {
+        showToast("⚠️ المتصفح الحالي لا يدعم الفتح المباشر، أدخل البيانات يدوياً");
+      }
+    }
+
+    // البحث الصوتي السريع
     function startVoiceSearch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return showToast("⚠️ البحث الصوتي غير مدعوم في هذا المتصفح");
@@ -979,6 +1236,7 @@
       rec.start();
     }
 
+    // آلة حاسبة الجوال الأصلية
     let calcExpr = "";
     function togglePhoneCalc() {
       document.getElementById("phone-calc-box").classList.toggle("hidden");
@@ -1017,6 +1275,7 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
+    // الرسائل الجماعية حسب أرقام الجوالات
     function openBulkMessageModal() {
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
@@ -1070,6 +1329,7 @@
       window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
     }
 
+    // إغلاق السنة واستعراض الأرشيف واسترجاع الحركات
     function openCloseYearModal() {
       renderArchiveList();
       document.getElementById("modal-close-year").classList.remove("hidden");
@@ -1122,6 +1382,7 @@
       db.archivedTransactions.push(...toArchive);
       db.transactions = db.transactions.filter(t => !zeroBalanceIds.has(t.personId));
 
+      logSecurityEvent("إغلاق سنة مالية وأرشفة 📦", `تمت أرشفة ${toArchive.length} حركة مسددة`);
       saveDB();
       renderArchiveList();
       showToast(`📦 تمت أرشفة ${toArchive.length} حركة بنجاح!`);
@@ -1243,6 +1504,10 @@
 
     function confirmDeleteCurrentPerson() {
       if (!activePersonId) return;
+      const p = db.people.find(x => x.id === activePersonId);
+      const st = getPersonStats(activePersonId);
+      logSecurityEvent("حذف ملف طرف بالكامل 🗑️", `حذف (${p ? p.name : ''}) وكان رصيده (${st.balance} ${db.currency})`);
+
       db.people = db.people.filter(x => x.id !== activePersonId);
       db.transactions = db.transactions.filter(t => t.personId !== activePersonId);
       activePersonId = null;

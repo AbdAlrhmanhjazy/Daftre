@@ -317,7 +317,10 @@
     </section>
 
     <section id="tab-reports" class="tab-view hidden">
-      <h2 style="margin-bottom:12px;">التقارير والملخص العام</h2>
+      <div class="section-header" style="margin-bottom:12px;">
+        <h2>التقارير والملخص العام</h2>
+        <button class="btn-primary" style="padding:8px 14px; font-size:12px;" onclick="openGeneralReportStatement()">🖨️ كشف شامل PDF</button>
+      </div>
       <div class="report-grid">
         <div class="rep-box green">
           <span>إجمالي ديون الزبائن (لك)</span>
@@ -544,12 +547,12 @@
   <div id="modal-statement" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:8px;">📄 كشف حساب تفصيلي شامل</h3>
-      <div class="filter-chips">
+      <div class="filter-chips" id="st-filter-bar">
         <button class="chip active" id="st-chip-all" onclick="setStatementPreset('all', this)">الكل (شامل)</button>
         <button class="chip" id="st-chip-7" onclick="setStatementPreset('7', this)">آخر 7 أيام</button>
         <button class="chip" id="st-chip-30" onclick="setStatementPreset('30', this)">آخر 30 يوماً</button>
       </div>
-      <div class="date-range-grid">
+      <div class="date-range-grid" id="st-date-bar">
         <div>
           <label>من تاريخ:</label>
           <input type="date" id="st-date-from" onchange="applyCustomDateRange()" />
@@ -562,7 +565,7 @@
       <div id="printable-statement" class="statement-paper"></div>
       <div class="modal-btns">
         <button class="btn-primary" onclick="printStatement()">🖨️ طباعة / PDF</button>
-        <button class="btn-whatsapp" onclick="sendWhatsAppStatement()">💬 واتساب</button>
+        <button class="btn-whatsapp" id="st-wa-btn" onclick="sendWhatsAppStatement()">💬 واتساب</button>
         <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
       </div>
     </div>
@@ -1133,11 +1136,73 @@
     }
 
     function openStatementModal() {
+      document.getElementById("st-filter-bar").classList.remove("hidden");
+      document.getElementById("st-date-bar").classList.remove("hidden");
+      document.getElementById("st-wa-btn").classList.remove("hidden");
       document.getElementById("st-date-from").value = "";
       document.getElementById("st-date-to").value = "";
       document.querySelectorAll("#modal-statement .chip").forEach(c => c.classList.remove("active"));
       document.getElementById("st-chip-all").classList.add("active");
       renderStatementPaper();
+      document.getElementById("modal-statement").classList.remove("hidden");
+    }
+
+    function openGeneralReportStatement() {
+      document.getElementById("st-filter-bar").classList.add("hidden");
+      document.getElementById("st-date-bar").classList.add("hidden");
+      document.getElementById("st-wa-btn").classList.add("hidden");
+
+      let custTotal = 0, suppTotal = 0;
+      const activePeople = db.people.map(p => ({ ...p, stats: getPersonStats(p.id) })).filter(p => p.stats.balance !== 0);
+
+      activePeople.forEach(p => {
+        if (p.type === "customer") custTotal += p.stats.balance;
+        else suppTotal += p.stats.balance;
+      });
+
+      const net = custTotal - suppTotal;
+      const peopleRows = activePeople.map((p, i) => `
+        <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+          <td style="padding:6px 4px;">${p.name}</td>
+          <td style="padding:6px 4px;">${p.type === 'customer' ? 'زبون (لك)' : 'تاجر (عليك)'}</td>
+          <td style="padding:6px 4px; font-weight:bold; color:${p.type === 'customer' ? '#be123c' : '#1d4ed8'};">${p.stats.balance} ${db.currency}</td>
+        </tr>`).join("");
+
+      document.getElementById("printable-statement").innerHTML = `
+        <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:8px; margin-bottom:10px;">
+          ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
+          <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
+          <div style="font-size:13px; font-weight:bold; margin-top:2px;">التقرير المالي الشامل (الزبائن والتجار)</div>
+          <div style="font-size:11px; color:#475569;">بتاريخ: ${new Date().toLocaleDateString("ar-EG")}</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:12px;">
+          <thead>
+            <tr style="background:#0B876B; color:#fff;">
+              <th style="padding:6px 4px;">الاسم</th>
+              <th style="padding:6px 4px;">التصنيف</th>
+              <th style="padding:6px 4px;">الرصيد</th>
+            </tr>
+          </thead>
+          <tbody>${peopleRows || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد أرصدة نشطة حالياً</td></tr>'}</tbody>
+        </table>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
+          <div style="display:flex; justify-content:space-between;">
+            <span>إجمالي مستحقاتك عند الزبائن (لك):</span>
+            <strong style="color:#be123c;">${custTotal} ${db.currency}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span>إجمالي مستحقات التجار (عليك):</span>
+            <strong style="color:#1d4ed8;">${suppTotal} ${db.currency}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-top:1px dashed #94a3b8; margin-top:4px; padding-top:4px; font-size:13.5px;">
+            <strong>الرصيد الصافي:</strong>
+            <strong style="color:#0f172a;">${net} ${db.currency}</strong>
+          </div>
+        </div>
+        <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
+          تطبيق دفتري لإدارة الديون والحسابات
+        </div>`;
+
       document.getElementById("modal-statement").classList.remove("hidden");
     }
 

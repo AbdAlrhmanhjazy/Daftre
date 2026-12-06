@@ -1918,9 +1918,7 @@
       const el = document.getElementById("printable-statement");
       const btnSave = document.getElementById("btn-export-pdf");
       const btnShare = document.getElementById("btn-share-pdf");
-      const p = statementMode === "person" ? db.people.find(x => x.id === activePersonId) : null;
-      const cleanName = p ? p.name.replace(/\s+/g, "_") : "كشف_شامل";
-      const fileName = `Daftari_${cleanName}_${Date.now()}.pdf`;
+      const fileName = `Daftari_Statement_${Date.now()}.pdf`;
 
       if (typeof html2pdf === "undefined") {
         if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
@@ -1946,7 +1944,6 @@
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         };
 
-        // توليد ملف PDF حقيقي بصيغة Data URI واستخراج الـ Base64 النقي بدون مقدمة
         const pdfDataUri = await html2pdf().set(opt).from(el).outputPdf("datauristring");
         const pureBase64 = pdfDataUri.split(",")[1];
 
@@ -1963,7 +1960,6 @@
           }
         }
 
-        // الحفظ في التنزيلات على الجوال عبر تمرير Base64 النقي (تماماً مثل النسخة الاحتياطية)
         if (window.AndroidApp && window.AndroidApp.saveFile) {
           window.AndroidApp.saveFile(pureBase64, fileName);
           showToast("✅ تم حفظ ملف PDF السليم في التنزيلات!");

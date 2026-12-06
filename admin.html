@@ -104,9 +104,6 @@
     input:checked + .slider.green { background: var(--primary-light); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    .storage-bar-bg { width: 100%; height: 14px; background: #0B1411; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
-    .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0B876B, #14B896); width: 2%; transition: width 0.4s ease; }
-
     .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 10px 4px; background: var(--bg-input); border-radius: 14px; margin-top: 10px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
     .bar-fill { width: 100%; max-width: 38px; background: linear-gradient(180deg, #14B896, #0B876B); border-radius: 8px 8px 0 0; min-height: 6px; transition: height 0.4s ease; }
@@ -141,7 +138,7 @@
 
   <header>
     <div style="display:flex; align-items:center; gap:10px;">
-      <h1>🛡️ مركز قيادة دفتري (v3.3)</h1>
+      <h1>🛡️ مركز قيادة دفتري (v3.4)</h1>
       <span id="conn-status-badge" class="conn-pill">🟢 متصل بالسحابة</span>
     </div>
     <button class="btn btn-ghost" onclick="logoutAdmin()">خروج</button>
@@ -160,7 +157,7 @@
       <button class="tab-btn" onclick="switchAdminTab('crm', this)">🤝 الموزعين وجوالاتهم</button>
       <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
       <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
-      <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والسحابة</button>
+      <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والتحديثات</button>
     </div>
 
     <!-- تبويب 1: الأجهزة والفلترة الذكية -->
@@ -288,23 +285,8 @@
       </div>
     </div>
 
-    <!-- تبويب 5: الصيانة والتحديثات ومراقب السحابة -->
+    <!-- تبويب 5: الصيانة والتحديثات -->
     <div id="sec-system" class="hidden">
-      <div class="panel-card">
-        <h2>
-          <span>☁️ مراقب صحة السحابة وحجم النسخ الاحتياطية (Storage Monitor)</span>
-          <button class="btn btn-danger" onclick="cleanOrphanedBackups()">🧹 تنظيف النسخ اليتيمة والموقوفة</button>
-        </h2>
-        <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#CBD5E1;">
-          <span>المساحة المستخدمة للنسخ: <b id="storage-used-txt" style="color:#2DD4A8;">0 KB</b> / 1,024 MB (مجاني)</span>
-          <span>عدد النسخ السحابية: <b id="storage-count-txt">0</b></span>
-        </div>
-        <div class="storage-bar-bg">
-          <div id="storage-bar-fill" class="storage-bar-fill"></div>
-        </div>
-        <div id="largest-backups-list" style="margin-top:10px;"></div>
-      </div>
-
       <div class="panel-card">
         <h2>🚨 وضع الصيانة العام (Maintenance Mode)</h2>
         <div class="switch-row">
@@ -375,7 +357,6 @@
     let allDevices = [];
     let allSales = [];
     let allSecurityLogs = [];
-    let allBackups = [];
     let allResellers = [];
     let currentDevFilter = "all";
 
@@ -393,6 +374,7 @@
         document.getElementById(`sec-${s}`).classList.add("hidden");
       });
       document.getElementById(`sec-${tab}`).classList.remove("hidden");
+      if (tab === "crm") renderResellers();
     }
 
     function checkAdminLogin() {
@@ -426,7 +408,6 @@
         renderDevices();
         renderResellers();
         populateTargetDropdown();
-        renderStorageMonitor();
       }, () => {
         document.getElementById("conn-status-badge").textContent = "🔴 خطأ في الاتصال";
       });
@@ -450,16 +431,6 @@
         snap.forEach(doc => allSecurityLogs.push({ id: doc.id, ...doc.data() }));
         updateTopStats();
         renderSecurityLogs();
-      });
-
-      db.collection("backups").onSnapshot((snap) => {
-        allBackups = [];
-        snap.forEach(doc => {
-          const data = doc.data();
-          const bytes = new Blob([data.payload || ""]).size;
-          allBackups.push({ id: doc.id, shopName: data.shopName || "غير محدد", updatedAt: data.updatedAt || "-", bytes });
-        });
-        renderStorageMonitor();
       });
 
       db.collection("system").doc("config").onSnapshot((doc) => {
@@ -518,7 +489,6 @@
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
-    // جلب كل أرقام الجوالات التي باعها موزع معين (من بطاقات الأجهزة + سجل مبيعاته)
     function getResellerDeviceCodes(resellerName) {
       const codes = new Set();
       allDevices.forEach(d => {
@@ -574,7 +544,6 @@
       }).join("");
     }
 
-    // إيقاف أو تشغيل كل الجوالات التابعة لموزع محدد دفعة واحدة
     function toggleResellerAllDevices(resellerName, allowActive) {
       const codes = getResellerDeviceCodes(resellerName);
       if (!codes.length) {
@@ -596,7 +565,6 @@
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
-    // نافذة عرض الجوالات الخاصة بموزع محدد للتحكم في كل جوال على حدة
     function openResellerDevicesModal(resellerName) {
       const codes = getResellerDeviceCodes(resellerName);
       document.getElementById("modal-dev-title").textContent = `📱 جوالات الموزّع: ${resellerName} (${codes.length})`;
@@ -824,39 +792,6 @@
           closeDeviceModal();
         })
         .catch(err => showToast("❌ خطأ: " + err.message));
-    }
-
-    /* ==================== مراقب السحابة وتنظيف النسخ ==================== */
-    function renderStorageMonitor() {
-      const totalBytes = allBackups.reduce((sum, b) => sum + b.bytes, 0);
-      const totalKB = (totalBytes / 1024).toFixed(1);
-      const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
-      const pct = Math.min(100, Math.max(1, (totalBytes / (1024 * 1024 * 1024)) * 100));
-
-      document.getElementById("storage-used-txt").textContent = totalBytes > 1048576 ? `${totalMB} MB` : `${totalKB} KB`;
-      document.getElementById("storage-count-txt").textContent = allBackups.length;
-      document.getElementById("storage-bar-fill").style.width = `${pct}%`;
-
-      const sorted = [...allBackups].sort((a, b) => b.bytes - a.bytes).slice(0, 5);
-      const box = document.getElementById("largest-backups-list");
-      box.innerHTML = sorted.length ? sorted.map(b => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:8px 12px; border-radius:10px; margin-bottom:6px; font-size:12px;">
-          <span>📦 <b>${b.shopName}</b> (#${b.id}) • <span style="color:var(--text-muted);">${b.updatedAt}</span></span>
-          <b style="color:#2DD4A8;">${(b.bytes / 1024).toFixed(1)} KB</b>
-        </div>`).join("") : `<p style="font-size:12px; color:var(--text-muted);">لا توجد نسخ احتياطية مرفوعة حالياً.</p>`;
-    }
-
-    function cleanOrphanedBackups() {
-      const validIds = new Set(allDevices.filter(d => d.active !== false).map(d => d.deviceCode || d.id));
-      const orphans = allBackups.filter(b => !validIds.has(b.id));
-
-      if (!orphans.length) {
-        return showToast("✅ السحابة نظيفة تماماً! لا توجد نسخ لأجهزة محذوفة أو موقوفة.");
-      }
-      if (!confirm(`تم العثور على ${orphans.length} نسخة احتياطية لأجهزة محذوفة أو موقوفة. هل تريد حذفها لتوفير المساحة؟`)) return;
-
-      orphans.forEach(o => db.collection("backups").doc(o.id).delete());
-      showToast(`🧹 تم تنظيف وحذف ${orphans.length} نسخة قديمة بنجاح!`);
     }
 
     /* ==================== مولد الأكواد والمبيعات ==================== */

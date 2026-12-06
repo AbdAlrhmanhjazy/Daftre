@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة موزّعي دفتري - استخراج أكواد التفعيل</title>
+  <title>بوابة موزّعي دفتري - صانع الأكواد</title>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -31,32 +31,36 @@
     .badge-title { display: inline-block; background: linear-gradient(135deg, #0B876B, #14B896); padding: 7px 20px; border-radius: 14px; font-weight: bold; font-size: 18px; margin-bottom: 12px; }
 
     header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 16px; color: var(--primary-light); }
+    header h1 { font-size: 15.5px; color: var(--primary-light); }
 
-    .container { max-width: 600px; margin: auto; padding: 16px; }
+    .net-badge { font-size: 11px; padding: 3px 9px; border-radius: 14px; font-weight: bold; }
+    .net-on { background: rgba(20, 184, 150, 0.18); color: #2DD4A8; }
+    .net-off { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+
+    .container { max-width: 540px; margin: auto; padding: 16px; }
 
     .quota-banner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .q-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; text-align: center; }
     .q-card span { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
-    .q-card strong { font-size: 24px; color: #2DD4A8; }
+    .q-card strong { font-size: 26px; color: #2DD4A8; }
     .q-card.gold strong { color: var(--gold); }
 
     .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
-    .panel-card h2 { font-size: 15px; margin-bottom: 12px; color: #E2E8F0; }
+    .panel-card h2 { font-size: 15px; margin-bottom: 10px; color: #E2E8F0; }
 
-    input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 10px; }
+    input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 13px 14px; border-radius: 12px; font-size: 16px; outline: none; margin-bottom: 12px; text-align: center; letter-spacing: 3px; }
 
-    .btn { border: none; padding: 11px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13.5px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn { border: none; padding: 12px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 14px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; width: 100%; }
     .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
 
     .result-code-box { margin-top: 14px; background: #0B1411; border: 1px dashed var(--primary-light); border-radius: 14px; padding: 16px; text-align: center; }
-    .code-display { font-size: 32px; font-weight: bold; color: #2DD4A8; letter-spacing: 6px; margin: 8px 0; display: block; }
+    .code-display { font-size: 34px; font-weight: bold; color: #2DD4A8; letter-spacing: 6px; margin: 8px 0; display: block; }
 
-    .history-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 10px 13px; border-radius: 11px; margin-bottom: 8px; font-size: 12.5px; }
+    .history-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 10px 13px; border-radius: 11px; margin-bottom: 8px; font-size: 13px; }
 
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #14B896; color: #062019; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 13px; z-index: 300; opacity: 0; pointer-events: none; transition: 0.25s; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #14B896; color: #062019; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 13px; z-index: 300; opacity: 0; pointer-events: none; transition: 0.25s; text-align: center; }
     .toast.show { opacity: 1; }
   </style>
 </head>
@@ -68,15 +72,18 @@
     <div class="login-box">
       <div class="badge-title">موزّعي دفتري</div>
       <h2 style="margin-bottom:6px;">🤝 بوابة استخراج الأكواد</h2>
-      <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">أدخل رمز الدخول الخاص بك كموزّع معتمد</p>
-      <input type="password" id="res-pin-input" placeholder="••••••" style="text-align:center; font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') loginReseller()" />
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">أدخل رمز الدخول الخاص بك</p>
+      <input type="password" id="res-pin-input" placeholder="••••••" style="font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') loginReseller()" />
       <button class="btn btn-primary" onclick="loginReseller()">دخول البوابة</button>
     </div>
   </div>
 
   <header>
-    <h1>🤝 أهلاً بك، <span id="res-header-name">الموزّع</span></h1>
-    <button class="btn btn-ghost" style="padding:7px 12px; font-size:12px;" onclick="logoutReseller()">خروج</button>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <h1>🤝 <span id="res-header-name">الموزّع</span></h1>
+      <span id="net-status-pill" class="net-badge net-on">🟢 متصل</span>
+    </div>
+    <button class="btn btn-ghost" style="padding:6px 11px; font-size:12px;" onclick="logoutReseller()">خروج</button>
   </header>
 
   <div class="container">
@@ -84,34 +91,33 @@
       <div class="q-card">
         <span>رصيدك المتبقي</span>
         <strong id="res-rem-quota">0</strong>
-        <span style="font-size:11px; margin-top:2px;">جهاز متاح للتفعيل</span>
+        <span style="font-size:11px; margin-top:2px;">جهاز متاح</span>
       </div>
       <div class="q-card gold">
-        <span>الأجهزة المفعّلة بواسطتك</span>
+        <span>الأكواد المستخرجة</span>
         <strong id="res-total-sold">0</strong>
-        <span style="font-size:11px; margin-top:2px;">عملية تفعيل ناجحة</span>
+        <span style="font-size:11px; margin-top:2px;">عملية تفعيل</span>
       </div>
     </div>
 
     <div class="panel-card">
-      <h2>🔑 استخراج كود تفعيل لزبون جديد</h2>
+      <h2>🔑 استخراج كود تفعيل</h2>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-        أدخل رقم الجهاز الظاهر في شاشة تطبيق الزبون (6 أرقام) واسم محله؛ سيتم خصم 1 من رصيدك تلقائياً.
+        أدخل رقم الجهاز الظاهر لدى الزبون (6 أرقام فقط):
       </p>
 
-      <input type="number" id="client-dev-code" placeholder="رقم جهاز الزبون (6 أرقام)" />
-      <input type="text" id="client-shop-name" placeholder="اسم محل الزبون (إلزامي للتوثيق)" />
-      <button id="issue-btn" class="btn btn-primary" onclick="issueActivationCode()">🚀 استخراج كود التفعيل الآن</button>
+      <input type="number" id="client-dev-code" placeholder="000000" />
+      <button id="issue-btn" class="btn btn-primary" onclick="issueActivationCode()">🚀 استخراج كود التفعيل</button>
 
       <div id="issued-box" class="result-code-box hidden">
-        <span style="font-size:12px; color:var(--text-muted);">كود التفعيل الجاهز للزبون:</span>
+        <span style="font-size:12px; color:var(--text-muted);">كود التفعيل الجاهز:</span>
         <span class="code-display" id="issued-code-val">------</span>
-        <button class="btn btn-ghost" style="width:100%;" onclick="copyIssuedCode()">📋 نسخ الكود لإرساله للزبون</button>
+        <button class="btn btn-ghost" style="width:100%;" onclick="copyIssuedCode()">📋 نسخ الكود</button>
       </div>
     </div>
 
     <div class="panel-card">
-      <h2>🧾 سجل عمليات التفعيل الخاصة بك</h2>
+      <h2>🧾 آخر الأكواد المستخرجة</h2>
       <div id="reseller-history">
         <p style="text-align:center; color:var(--text-muted); font-size:12.5px;">لا توجد عمليات مسجلة بعد</p>
       </div>
@@ -119,6 +125,11 @@
   </div>
 
   <script>
+    // تسجيل Service Worker للعمل بدون إنترنت
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./reseller-sw.js").catch(() => {});
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
       authDomain: "daftari-ccb29.firebaseapp.com",
@@ -133,8 +144,11 @@
     const db = firebase.firestore();
     db.settings({ experimentalForceLongPolling: true, useFetchStreams: false });
 
+    const CACHE_KEY = "daftari_reseller_cache_v1";
+    const QUEUE_KEY = "daftari_reseller_pending_sync";
+
     let currentResellerId = null;
-    let currentResellerData = null;
+    let resellerState = null;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -143,130 +157,222 @@
       setTimeout(() => t.classList.remove("show"), 2800);
     }
 
+    function updateNetBadge() {
+      const badge = document.getElementById("net-status-pill");
+      if (navigator.onLine) {
+        badge.className = "net-badge net-on";
+        badge.textContent = "🟢 متصل";
+        syncPendingQueue();
+      } else {
+        badge.className = "net-badge net-off";
+        badge.textContent = "🟠 وضع بدون نت";
+      }
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+
     function calculateExpectedCode(devNumStr) {
       const num = parseInt(devNumStr, 10);
       if (isNaN(num)) return "";
       return (((num * 7919) + 202697) % 900000 + 100000).toString();
     }
 
+    function saveLocalCache(state) {
+      resellerState = state;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+      renderUI();
+    }
+
+    function renderUI() {
+      if (!resellerState) return;
+      document.getElementById("res-header-name").textContent = resellerState.name;
+      document.getElementById("res-rem-quota").textContent = resellerState.remainingQuota;
+      document.getElementById("res-total-sold").textContent = resellerState.totalSold;
+
+      const hist = resellerState.history || [];
+      const box = document.getElementById("reseller-history");
+      box.innerHTML = hist.length ? hist.map(h => `
+        <div class="history-row">
+          <div>
+            <span>جهاز: <b>#${h.deviceCode}</b></span>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${h.dateStr} ${h.pending ? '⏳' : '✅'}</div>
+          </div>
+          <strong style="color:#2DD4A8; letter-spacing:2px; font-size:15px;">${h.activationCode}</strong>
+        </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); font-size:12.5px;">لا توجد عمليات مسجلة بعد</p>`;
+    }
+
     function loginReseller() {
       const pin = document.getElementById("res-pin-input").value.trim();
       if (!pin) return showToast("⚠️ أدخل رمز الدخول");
 
-      db.collection("resellers").where("pin", "==", pin).get().then((snap) => {
-        if (snap.empty) {
-          return showToast("⚠️ رمز الدخول غير صحيح");
+      // التحقق أولاً من الكاش المحلي في حال عدم وجود نت
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached.pin === pin && cached.active !== false) {
+          currentResellerId = cached.id;
+          resellerState = cached;
+          document.getElementById("reseller-login").classList.add("hidden");
+          renderUI();
+          if (navigator.onLine) attachCloudListener(cached.id);
+          return;
         }
+      }
+
+      if (!navigator.onLine) {
+        return showToast("⚠️ يجب الاتصال بالإنترنت لأول تسجيل دخول فقط");
+      }
+
+      db.collection("resellers").where("pin", "==", pin).get().then((snap) => {
+        if (snap.empty) return showToast("⚠️ رمز الدخول غير صحيح");
         const doc = snap.docs[0];
         const data = doc.data();
-        if (data.active === false) {
-          return showToast("⛔ تم إيقاف حسابك مؤقتاً، تواصل مع الإدارة");
-        }
-        sessionStorage.setItem("daftari_reseller_id", doc.id);
-        startResellerSession(doc.id);
-      }).catch(err => showToast("❌ خطأ في الاتصال: " + err.message));
+        if (data.active === false) return showToast("⛔ تم إيقاف حسابك، تواصل مع الإدارة");
+
+        currentResellerId = doc.id;
+        saveLocalCache({
+          id: doc.id,
+          name: data.name,
+          pin: data.pin,
+          remainingQuota: Number(data.remainingQuota) || 0,
+          totalSold: Number(data.totalSold) || 0,
+          netPricePerCode: Number(data.netPricePerCode) || 0,
+          active: true,
+          history: (resellerState && resellerState.history) || []
+        });
+        document.getElementById("reseller-login").classList.add("hidden");
+        attachCloudListener(doc.id);
+      }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function logoutReseller() {
-      sessionStorage.removeItem("daftari_reseller_id");
+      localStorage.removeItem(CACHE_KEY);
       location.reload();
     }
 
     window.addEventListener("load", () => {
-      const savedId = sessionStorage.getItem("daftari_reseller_id");
-      if (savedId) startResellerSession(savedId);
+      updateNetBadge();
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && cached.id && cached.active !== false) {
+          currentResellerId = cached.id;
+          resellerState = cached;
+          document.getElementById("reseller-login").classList.add("hidden");
+          renderUI();
+          if (navigator.onLine) attachCloudListener(cached.id);
+        }
+      }
     });
 
-    function startResellerSession(resId) {
-      currentResellerId = resId;
-      document.getElementById("reseller-login").classList.add("hidden");
-
+    function attachCloudListener(resId) {
       db.collection("resellers").doc(resId).onSnapshot((doc) => {
         if (!doc.exists || doc.data().active === false) {
           logoutReseller();
           return;
         }
-        currentResellerData = doc.data();
-        document.getElementById("res-header-name").textContent = currentResellerData.name;
-        document.getElementById("res-rem-quota").textContent = currentResellerData.remainingQuota || 0;
-        document.getElementById("res-total-sold").textContent = currentResellerData.totalSold || 0;
-
-        loadResellerHistory(currentResellerData.name);
-      });
-    }
-
-    function loadResellerHistory(resName) {
-      db.collection("sales").where("resellerName", "==", resName).get().then((snap) => {
-        const items = [];
-        snap.forEach(d => items.push(d.data()));
-        items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-        const box = document.getElementById("reseller-history");
-        box.innerHTML = items.length ? items.map(s => `
-          <div class="history-row">
-            <div>
-              <strong>${s.clientName}</strong> <span style="color:var(--text-muted);">(#${s.deviceCode})</span>
-              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">التاريخ: ${s.dateStr}</div>
-            </div>
-            <strong style="color:#2DD4A8; letter-spacing:2px;">${s.activationCode}</strong>
-          </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); font-size:12.5px;">لا توجد عمليات مسجلة بعد</p>`;
+        const pending = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+        if (pending.length > 0) {
+          syncPendingQueue();
+          return;
+        }
+        const data = doc.data();
+        saveLocalCache({
+          ...resellerState,
+          id: doc.id,
+          name: data.name,
+          pin: data.pin,
+          remainingQuota: Number(data.remainingQuota) || 0,
+          totalSold: Number(data.totalSold) || 0,
+          netPricePerCode: Number(data.netPricePerCode) || 0,
+          active: true
+        });
       });
     }
 
     function issueActivationCode() {
-      if (!currentResellerData) return;
-      const quota = Number(currentResellerData.remainingQuota) || 0;
-      if (quota <= 0) {
-        return showToast("⛔ رصيدك انتهى (0 جهاز)! تواصل مع الإدارة لشحن رصيد جديد.");
+      if (!resellerState) return;
+      if (resellerState.remainingQuota <= 0) {
+        return showToast("⛔ رصيدك انتهى (0)! تواصل مع الإدارة لشحن رصيد جديد.");
       }
 
       const devCode = document.getElementById("client-dev-code").value.trim();
-      const shopName = document.getElementById("client-shop-name").value.trim();
-
-      if (devCode.length !== 6) return showToast("⚠️ رقم الجهاز يجب أن يتكون من 6 أرقام");
-      if (!shopName) return showToast("⚠️ اكتب اسم محل الزبون أولاً");
+      if (devCode.length !== 6) return showToast("⚠️ أدخل رقم الجهاز المكون من 6 أرقام");
 
       const actCode = calculateExpectedCode(devCode);
       const now = new Date();
+      const dateStr = now.toLocaleDateString("ar-EG");
       const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-      const btn = document.getElementById("issue-btn");
-      btn.disabled = true;
-      btn.textContent = "⏳ جاري التوليد والخصم...";
+      const record = {
+        deviceCode: devCode,
+        activationCode: actCode,
+        dateStr: dateStr,
+        monthKey: monthKey,
+        timestamp: Date.now(),
+        pending: true
+      };
 
-      // خصم 1 من رصيد الموزع وزيادة مبيعاته
-      db.collection("resellers").doc(currentResellerId).update({
-        remainingQuota: quota - 1,
-        totalSold: (Number(currentResellerData.totalSold) || 0) + 1
-      }).then(() => {
-        // تسجيل العملية في سجل مبيعات الإدارة
-        return db.collection("sales").add({
-          deviceCode: devCode,
-          clientName: shopName,
-          activationCode: actCode,
-          price: Number(currentResellerData.netPricePerCode) || 0,
-          resellerName: currentResellerData.name,
-          dateStr: now.toLocaleDateString("ar-EG"),
-          monthKey: monthKey,
-          timestamp: Date.now()
-        });
-      }).then(() => {
-        // حفظ اسم المحل واسم الموزع في بطاقة الجهاز إن وجدت
-        db.collection("devices").doc(devCode).set({
-          ownerNote: `${shopName} (عبر الموزع: ${currentResellerData.name})`
-        }, { merge: true }).catch(() => {});
-
-        document.getElementById("issued-code-val").textContent = actCode;
-        document.getElementById("issued-box").classList.remove("hidden");
-        document.getElementById("client-dev-code").value = "";
-        document.getElementById("client-shop-name").value = "";
-        showToast("✅ تم استخراج الكود وخصم 1 من رصيدك بنجاح!");
-      }).catch(err => {
-        showToast("❌ حدث خطأ: " + err.message);
-      }).finally(() => {
-        btn.disabled = false;
-        btn.textContent = "🚀 استخراج كود التفعيل الآن";
+      // تحديث الرصيد والسجل محلياً فوراً (يعمل مع نت وبدون نت)
+      const updatedHistory = [record, ...(resellerState.history || [])].slice(0, 30);
+      saveLocalCache({
+        ...resellerState,
+        remainingQuota: resellerState.remainingQuota - 1,
+        totalSold: resellerState.totalSold + 1,
+        history: updatedHistory
       });
+
+      // إضافة لطابور المزامنة السحابية
+      const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      queue.push(record);
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+
+      document.getElementById("issued-code-val").textContent = actCode;
+      document.getElementById("issued-box").classList.remove("hidden");
+      document.getElementById("client-dev-code").value = "";
+
+      if (navigator.onLine) {
+        showToast("✅ تم استخراج الكود وخصم 1 من رصيدك");
+        syncPendingQueue();
+      } else {
+        showToast("✅ تم استخراج الكود (بدون نت) وسيُزامن تلقائياً عند توفر الإنترنت");
+      }
+    }
+
+    let isSyncing = false;
+    async function syncPendingQueue() {
+      if (isSyncing || !navigator.onLine || !currentResellerId || !resellerState) return;
+      const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+      if (!queue.length) return;
+
+      isSyncing = true;
+      try {
+        for (const item of queue) {
+          await db.collection("sales").add({
+            deviceCode: item.deviceCode,
+            clientName: `تفعيل موزع (#${item.deviceCode})`,
+            activationCode: item.activationCode,
+            price: Number(resellerState.netPricePerCode) || 0,
+            resellerName: resellerState.name,
+            dateStr: item.dateStr,
+            monthKey: item.monthKey,
+            timestamp: item.timestamp
+          });
+        }
+
+        await db.collection("resellers").doc(currentResellerId).update({
+          remainingQuota: resellerState.remainingQuota,
+          totalSold: resellerState.totalSold
+        });
+
+        localStorage.removeItem(QUEUE_KEY);
+        const cleanHist = (resellerState.history || []).map(h => ({ ...h, pending: false }));
+        saveLocalCache({ ...resellerState, history: cleanHist });
+      } catch (e) {
+        // سيعيد المحاولة تلقائياً عند استقرار الاتصال
+      } finally {
+        isSyncing = false;
+      }
     }
 
     function copyIssuedCode() {

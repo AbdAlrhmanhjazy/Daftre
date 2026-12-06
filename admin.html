@@ -66,34 +66,32 @@
     .btn-success { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid #10B981; }
     .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
 
-    /* الفلاتر الذكية للأجهزة */
     .filter-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .f-pill { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: bold; transition: 0.15s; }
     .f-pill.active { background: var(--primary); color: #fff; border-color: var(--primary-light); }
     .f-pill span { background: rgba(0,0,0,0.28); padding: 1px 6px; border-radius: 10px; font-size: 10.5px; margin-right: 4px; }
 
-    /* قائمة الأجهزة المضغوطة الذكية */
     .dev-compact-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-input); border: 1px solid var(--border); padding: 11px 14px; border-radius: 14px; margin-bottom: 8px; transition: 0.15s; flex-wrap: wrap; }
     .dev-compact-row:hover { border-color: var(--primary-light); background: #1E2E29; }
     .dev-compact-row.blocked { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.05); }
     .dev-main-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; cursor: pointer; }
     .dev-avatar { width: 38px; height: 38px; border-radius: 11px; background: rgba(20, 184, 150, 0.16); color: #2DD4A8; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; flex-shrink: 0; }
     .dev-metrics { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #CBD5E1; flex-wrap: wrap; }
-    .dev-quick-btns { display: flex; gap: 6px; align-items: center; }
+    .dev-quick-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .tag { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: bold; }
     .tag-ok { background: rgba(16, 185, 129, 0.2); color: #34D399; }
     .tag-wait { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
     .tag-stop { background: rgba(239, 68, 68, 0.2); color: #F87171; }
 
-    /* بطاقات الموزعين */
-    .reseller-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-input); border: 1px solid var(--border); padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; flex-wrap: wrap; }
-    .reseller-row.disabled { border-color: rgba(239, 68, 68, 0.45); opacity: 0.78; }
+    .reseller-card { background: var(--bg-input); border: 1px solid var(--border); padding: 14px; border-radius: 15px; margin-bottom: 10px; }
+    .reseller-card.disabled { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.04); }
+    .reseller-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .reseller-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
 
-    /* نافذة إدارة الجهاز المنبثقة */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(3px); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
     .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
     @media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr; } }
 
@@ -106,7 +104,6 @@
     input:checked + .slider.green { background: var(--primary-light); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    /* مراقب السحابة */
     .storage-bar-bg { width: 100%; height: 14px; background: #0B1411; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
     .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0B876B, #14B896); width: 2%; transition: width 0.4s ease; }
 
@@ -154,13 +151,13 @@
     <div class="stats-grid">
       <div class="stat-card"><span>الأجهزة المسجلة</span><strong id="st-total">0</strong></div>
       <div class="stat-card blue"><span>إجمالي حركات العملاء</span><strong id="st-all-tx">0</strong></div>
-      <div class="stat-card gold"><span>صافي الأرباح (بعد العمولات)</span><strong id="st-revenue">0</strong></div>
+      <div class="stat-card gold"><span>صافي الأرباح</span><strong id="st-revenue">0</strong></div>
       <div class="stat-card danger"><span>تنبيهات الأمان</span><strong id="st-logs-count">0</strong></div>
     </div>
 
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والمزامنة</button>
-      <button class="tab-btn" onclick="switchAdminTab('crm', this)">🤝 الموزعين والأرباح</button>
+      <button class="tab-btn" onclick="switchAdminTab('crm', this)">🤝 الموزعين وجوالاتهم</button>
       <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
       <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
       <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والسحابة</button>
@@ -208,7 +205,7 @@
         </div>
 
         <div class="form-row">
-          <input type="text" id="dev-search" placeholder="🔍 بحث فوري بالاسم، صاحب المحل، الجوال أو رقم الجهاز..." oninput="renderDevices()" />
+          <input type="text" id="dev-search" placeholder="🔍 بحث فوري بالاسم، صاحب المحل، الموزّع أو رقم الجهاز..." oninput="renderDevices()" />
         </div>
 
         <div id="devices-list">
@@ -217,15 +214,19 @@
       </div>
     </div>
 
-    <!-- تبويب 2: الموزعين العشرة والأرباح -->
+    <!-- تبويب 2: الموزعين العشرة والتحكم بجوالات كل موزع -->
     <div id="sec-crm" class="hidden">
       <div class="panel-card">
         <h2>
-          <span>🤝 إدارة الموزّعين وصنّاع الأكواد (<span id="reseller-count-badge">0</span> / 10 موزعين)</span>
-          <button class="btn btn-blue" onclick="copyResellerPortalLink()">🔗 نسخ رابط بوابة الموزعين</button>
+          <span>🤝 إدارة الموزّعين وجوالاتهم (<span id="reseller-count-badge">0</span> / 10 موزعين)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="toggleAllResellers(true)">▶️ تشغيل كل الموزعين</button>
+            <button class="btn btn-danger" onclick="toggleAllResellers(false)">⛔ إيقاف كل الموزعين</button>
+            <button class="btn btn-blue" onclick="copyResellerPortalLink()">🔗 نسخ رابط البوابة</button>
+          </div>
         </h2>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-          أضف حتى 10 موزعين؛ يحصل كل موزع على كلمة مرور خاصة ورصيد محدد من الأجهزة لتوليد الأكواد لزبائنه تلقائياً.
+          لكل موزع أزرار مستقلة للتحكم في حسابه، شحن رصيده، أو إيقاف/تشغيل الجوالات التي باعها دفعة واحدة أو كل جوال على حدة.
         </p>
 
         <div class="form-row">
@@ -342,11 +343,11 @@
     </div>
   </div>
 
-  <!-- نافذة التحكم التفصيلية لكل جهاز -->
+  <!-- نافذة التحكم التفصيلية (للجهاز أو لجوالات موزع محدد) -->
   <div id="device-manage-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDeviceModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
-        <h3 id="modal-dev-title" style="color:#2DD4A8;">إدارة الجهاز</h3>
+        <h3 id="modal-dev-title" style="color:#2DD4A8;">إدارة</h3>
         <button class="btn btn-ghost" onclick="closeDeviceModal()">✕ إغلاق</button>
       </div>
       <div id="modal-dev-body"></div>
@@ -423,6 +424,7 @@
         snap.forEach(doc => allDevices.push({ id: doc.id, ...doc.data() }));
         updateTopStats();
         renderDevices();
+        renderResellers();
         populateTargetDropdown();
         renderStorageMonitor();
       }, () => {
@@ -434,6 +436,7 @@
         snap.forEach(doc => allSales.push({ id: doc.id, ...doc.data() }));
         updateTopStats();
         renderSalesAndChart();
+        renderResellers();
       });
 
       db.collection("resellers").onSnapshot((snap) => {
@@ -479,7 +482,7 @@
       document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
     }
 
-    /* ==================== إدارة الموزعين العشرة (Resellers) ==================== */
+    /* ==================== إدارة الموزعين وجوالاتهم ==================== */
     function copyResellerPortalLink() {
       const base = location.href.replace(/admin\.html.*$/i, "");
       const link = base + "reseller.html";
@@ -515,6 +518,18 @@
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
+    // جلب كل أرقام الجوالات التي باعها موزع معين (من بطاقات الأجهزة + سجل مبيعاته)
+    function getResellerDeviceCodes(resellerName) {
+      const codes = new Set();
+      allDevices.forEach(d => {
+        if (d.resellerName === resellerName) codes.add(d.deviceCode || d.id);
+      });
+      allSales.forEach(s => {
+        if (s.resellerName === resellerName && s.deviceCode) codes.add(s.deviceCode);
+      });
+      return Array.from(codes);
+    }
+
     function renderResellers() {
       document.getElementById("reseller-count-badge").textContent = allResellers.length;
       const box = document.getElementById("resellers-list");
@@ -523,27 +538,127 @@
         return;
       }
 
-      box.innerHTML = allResellers.map(r => `
-        <div class="reseller-row ${r.active === false ? 'disabled' : ''}">
-          <div>
-            <div style="font-weight:bold; font-size:14px; display:flex; align-items:center; gap:8px;">
-              <span>🤝 ${r.name}</span>
-              ${r.active === false ? '<span class="tag tag-stop">⛔ موقوف</span>' : '<span class="tag tag-ok">✅ نشط</span>'}
+      box.innerHTML = allResellers.map(r => {
+        const devCodes = getResellerDeviceCodes(r.name);
+        const activeCount = devCodes.filter(c => {
+          const d = allDevices.find(x => (x.deviceCode || x.id) === c);
+          return !d || d.active !== false;
+        }).length;
+
+        return `
+          <div class="reseller-card ${r.active === false ? 'disabled' : ''}">
+            <div class="reseller-top">
+              <div>
+                <div style="font-weight:bold; font-size:14.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span>🤝 ${r.name}</span>
+                  ${r.active === false ? '<span class="tag tag-stop">⛔ حساب موقوف</span>' : '<span class="tag tag-ok">✅ حساب نشط</span>'}
+                  <span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">📱 جوالاته: ${devCodes.length} (شغّال: ${activeCount})</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">
+                  كلمة الدخول: <b style="color:#FBBF24; letter-spacing:2px;">${r.pin}</b> •
+                  الرصيد المتبقي: <b style="color:#2DD4A8; font-size:14px;">${r.remainingQuota || 0}</b> •
+                  صافي سعرك: <b>${r.netPricePerCode || 0}</b>
+                </div>
+              </div>
             </div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-              كلمة الدخول: <b style="color:#FBBF24; letter-spacing:2px;">${r.pin}</b> •
-              الرصيد المتبقي: <b style="color:#2DD4A8; font-size:14px;">${r.remainingQuota || 0}</b> جهاز •
-              المباع: <b>${r.totalSold || 0}</b> •
-              صافي سعرك للكود: <b>${r.netPricePerCode || 0}</b>
+
+            <div class="reseller-actions">
+              <button class="btn btn-blue" onclick="openResellerDevicesModal('${r.name}')">📱 إدارة جوالاته (${devCodes.length})</button>
+              <button class="btn btn-danger" onclick="toggleResellerAllDevices('${r.name}', false)">⛔ إيقاف كل جوالاته</button>
+              <button class="btn btn-success" onclick="toggleResellerAllDevices('${r.name}', true)">▶️ تشغيل كل جوالاته</button>
+              <button class="btn btn-primary" onclick="topupResellerQuota('${r.id}', '${r.name}', ${r.remainingQuota || 0})">➕ شحن رصيد</button>
+              <button class="btn btn-ghost" onclick="toggleResellerActive('${r.id}', ${r.active === false})">${r.active === false ? '▶️ تشغيل حسابه' : '⏸️ إيقاف حسابه'}</button>
+              <button class="btn btn-ghost" style="color:#F87171;" onclick="deleteReseller('${r.id}', '${r.name}')">🗑️</button>
             </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="topupResellerQuota('${r.id}', '${r.name}', ${r.remainingQuota || 0})">➕ شحن رصيد</button>
-            <button class="btn btn-ghost" onclick="toggleResellerActive('${r.id}', ${r.active === false})">${r.active === false ? '▶️ تفعيل' : '⏸️ إيقاف'}</button>
-            <button class="btn btn-danger" onclick="deleteReseller('${r.id}', '${r.name}')">🗑️</button>
-          </div>
+          </div>`;
+      }).join("");
+    }
+
+    // إيقاف أو تشغيل كل الجوالات التابعة لموزع محدد دفعة واحدة
+    function toggleResellerAllDevices(resellerName, allowActive) {
+      const codes = getResellerDeviceCodes(resellerName);
+      if (!codes.length) {
+        return showToast(`⚠️ لا توجد جوالات مسجلة للموزّع "${resellerName}" بعد`);
+      }
+      const actionWord = allowActive ? "تشغيل" : "إيقاف";
+      if (!confirm(`هل تريد ${actionWord} جميع الجوالات التابعة للموزّع "${resellerName}" وعددها (${codes.length}) جوال؟`)) return;
+
+      Promise.all(codes.map(code =>
+        db.collection("devices").doc(code).set({
+          active: allowActive,
+          resellerName: resellerName
+        }, { merge: true })
+      )).then(() => {
+        showToast(allowActive
+          ? `▶️ تم تشغيل جميع جوالات "${resellerName}" (${codes.length} جوال)`
+          : `⛔ تم إيقاف جميع جوالات "${resellerName}" (${codes.length} جوال)`
+        );
+      }).catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
+    // نافذة عرض الجوالات الخاصة بموزع محدد للتحكم في كل جوال على حدة
+    function openResellerDevicesModal(resellerName) {
+      const codes = getResellerDeviceCodes(resellerName);
+      document.getElementById("modal-dev-title").textContent = `📱 جوالات الموزّع: ${resellerName} (${codes.length})`;
+
+      if (!codes.length) {
+        document.getElementById("modal-dev-body").innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لم يقم هذا الموزّع بتفعيل أي جوال بعد.</p>`;
+        document.getElementById("device-manage-modal").classList.remove("hidden");
+        return;
+      }
+
+      const rowsHtml = codes.map(code => {
+        const d = allDevices.find(x => (x.deviceCode || x.id) === code) || { deviceCode: code, shopName: "لم يفتح التطبيق بعد", active: true };
+        const isBlocked = d.active === false;
+        const actCode = calculateExpectedCode(code);
+
+        return `
+          <div class="dev-compact-row ${isBlocked ? 'blocked' : ''}">
+            <div>
+              <div style="font-weight:bold; font-size:13.5px; display:flex; align-items:center; gap:6px;">
+                <span>جهاز #${code}</span>
+                ${isBlocked ? '<span class="tag tag-stop">⛔ موقوف</span>' : '<span class="tag tag-ok">✅ شغّال</span>'}
+              </div>
+              <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">
+                المحل: <b>${d.shopName || '-'}</b> • الكود: <b style="color:#FBBF24;">${actCode}</b> • الحركات: <b>${d.txCount || 0}</b>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${isBlocked
+                ? `<button class="btn btn-success" onclick="toggleSingleResellerDevice('${code}', '${resellerName}', true)">▶️ تشغيل</button>`
+                : `<button class="btn btn-danger" onclick="toggleSingleResellerDevice('${code}', '${resellerName}', false)">⛔ إيقاف</button>`
+              }
+              <button class="btn btn-ghost" onclick="openDeviceModal('${code}')">⚙️</button>
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("modal-dev-body").innerHTML = `
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-danger" style="flex:1; justify-content:center;" onclick="toggleResellerAllDevices('${resellerName}', false); closeDeviceModal();">⛔ إيقاف الكل (${codes.length})</button>
+          <button class="btn btn-success" style="flex:1; justify-content:center;" onclick="toggleResellerAllDevices('${resellerName}', true); closeDeviceModal();">▶️ تشغيل الكل (${codes.length})</button>
         </div>
-      `).join("");
+        ${rowsHtml}
+      `;
+      document.getElementById("device-manage-modal").classList.remove("hidden");
+    }
+
+    function toggleSingleResellerDevice(devCode, resellerName, allowActive) {
+      db.collection("devices").doc(devCode).set({
+        active: allowActive,
+        resellerName: resellerName
+      }, { merge: true }).then(() => {
+        showToast(allowActive ? `▶️ تم تشغيل الجوال #${devCode}` : `⛔ تم إيقاف الجوال #${devCode}`);
+        setTimeout(() => openResellerDevicesModal(resellerName), 250);
+      });
+    }
+
+    function toggleAllResellers(makeActive) {
+      if (!allResellers.length) return showToast("⚠️ لا يوجد موزعون");
+      const word = makeActive ? "تشغيل" : "إيقاف";
+      if (!confirm(`هل تريد ${word} جميع الموزعين (${allResellers.length}) دفعة واحدة؟`)) return;
+      allResellers.forEach(r => db.collection("resellers").doc(r.id).update({ active: makeActive }));
+      showToast(makeActive ? "▶️ تم تشغيل جميع الموزعين" : "⛔ تم إيقاف جميع الموزعين");
     }
 
     function topupResellerQuota(id, name, current) {
@@ -557,7 +672,7 @@
 
     function toggleResellerActive(id, makeActive) {
       db.collection("resellers").doc(id).update({ active: makeActive })
-        .then(() => showToast(makeActive ? "تم تفعيل الموزع ✅" : "تم إيقاف الموزع مؤقتاً ⏸️"));
+        .then(() => showToast(makeActive ? "تم تفعيل حساب الموزع ✅" : "تم إيقاف حساب الموزع ⏸️"));
     }
 
     function deleteReseller(id, name) {
@@ -593,6 +708,7 @@
 
         return (d.shopName || "").toLowerCase().includes(q) ||
                (d.ownerNote || "").toLowerCase().includes(q) ||
+               (d.resellerName || "").toLowerCase().includes(q) ||
                (d.ownerPhone || "").includes(q) ||
                (d.deviceCode || d.id || "").includes(q);
       });
@@ -628,6 +744,7 @@
               <div>
                 <div style="font-weight:bold; font-size:14px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <span>${displayTitle}</span> ${statusBadge}
+                  ${d.resellerName ? `<span class="tag tag-wait">🤝 ${d.resellerName}</span>` : ''}
                   ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 ${d.shopGroup}</span>` : ''}
                 </div>
                 <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">
@@ -651,8 +768,7 @@
     }
 
     function openDeviceModal(devCode) {
-      const d = allDevices.find(x => (x.deviceCode || x.id) === devCode);
-      if (!d) return;
+      const d = allDevices.find(x => (x.deviceCode || x.id) === devCode) || { deviceCode: devCode };
       const isBlocked = d.active === false;
       const actCode = calculateExpectedCode(devCode);
 
@@ -660,7 +776,7 @@
       document.getElementById("modal-dev-body").innerHTML = `
         <div style="background:var(--bg-input); padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
           <div>اسم التطبيق بالمحل: <b>${d.shopName || '-'}</b> • الإصدار: <b>${d.appVersion || 'v3.3'}</b></div>
-          <div>كود التفعيل: <b style="color:#FBBF24; letter-spacing:2px;">${actCode}</b> • آخر ظهور: <b>${d.lastSeen || '-'}</b></div>
+          <div>كود التفعيل: <b style="color:#FBBF24; letter-spacing:2px;">${actCode}</b> • الموزّع: <b>${d.resellerName || 'الإدارة مباشرة'}</b></div>
           <div>الإحصائيات: <b>${d.customersCount || 0}</b> زبون | <b>${d.suppliersCount || 0}</b> تاجر | <b>${d.txCount || 0}</b> حركة</div>
         </div>
 

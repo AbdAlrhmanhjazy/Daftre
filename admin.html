@@ -87,6 +87,10 @@
     .tag-wait { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
     .tag-stop { background: rgba(239, 68, 68, 0.2); color: #F87171; }
 
+    /* بطاقات الموزعين */
+    .reseller-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-input); border: 1px solid var(--border); padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+    .reseller-row.disabled { border-color: rgba(239, 68, 68, 0.45); opacity: 0.78; }
+
     /* نافذة إدارة الجهاز المنبثقة */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(3px); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
@@ -105,10 +109,6 @@
     /* مراقب السحابة */
     .storage-bar-bg { width: 100%; height: 14px; background: #0B1411; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
     .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0B876B, #14B896); width: 2%; transition: width 0.4s ease; }
-
-    /* بطاقات المسوقين */
-    .aff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
-    .aff-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
 
     .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 10px 4px; background: var(--bg-input); border-radius: 14px; margin-top: 10px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
@@ -160,7 +160,7 @@
 
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والمزامنة</button>
-      <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 المبيعات والمسوقين</button>
+      <button class="tab-btn" onclick="switchAdminTab('crm', this)">🤝 الموزعين والأرباح</button>
       <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
       <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
       <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والسحابة</button>
@@ -169,15 +169,11 @@
     <!-- تبويب 1: الأجهزة والفلترة الذكية -->
     <div id="sec-devices">
       <div class="panel-card">
-        <h2>🔑 استخراج كود تفعيل وتسجيله في المبيعات</h2>
+        <h2>🔑 استخراج كود تفعيل مباشر (من الإدارة)</h2>
         <div class="form-row">
           <input type="number" id="gen-dev-input" placeholder="رقم الجهاز (6 أرقام)" oninput="generateCodeLive()" />
           <input type="text" id="gen-client-name" placeholder="اسم المحل / العميل" />
           <input type="number" id="gen-price-input" placeholder="سعر الاشتراك (مثلاً 50)" />
-        </div>
-        <div class="form-row">
-          <input type="text" id="gen-affiliate-name" placeholder="اسم المسوّق / المندوب (اختياري)" />
-          <input type="number" id="gen-affiliate-pct" placeholder="نسبة عمولة المسوّق % (مثلاً 20)" />
         </div>
         <div id="gen-result-box" class="result-code-box hidden">
           <div>
@@ -221,12 +217,27 @@
       </div>
     </div>
 
-    <!-- تبويب 2: المبيعات ونظام المسوقين (Affiliates) -->
+    <!-- تبويب 2: الموزعين العشرة والأرباح -->
     <div id="sec-crm" class="hidden">
       <div class="panel-card">
-        <h2>🤝 أداء المسوّقين والعمولات (Affiliates)</h2>
-        <div id="affiliates-summary" class="aff-grid">
-          <p style="color:var(--text-muted); font-size:12.5px;">لا توجد مبيعات مسجلة عن طريق مسوّقين بعد.</p>
+        <h2>
+          <span>🤝 إدارة الموزّعين وصنّاع الأكواد (<span id="reseller-count-badge">0</span> / 10 موزعين)</span>
+          <button class="btn btn-blue" onclick="copyResellerPortalLink()">🔗 نسخ رابط بوابة الموزعين</button>
+        </h2>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          أضف حتى 10 موزعين؛ يحصل كل موزع على كلمة مرور خاصة ورصيد محدد من الأجهزة لتوليد الأكواد لزبائنه تلقائياً.
+        </p>
+
+        <div class="form-row">
+          <input type="text" id="res-name" placeholder="اسم الموزّع (مثلاً: موزع خانيونس)" />
+          <input type="text" id="res-pin" placeholder="كلمة مرور دخوله (مثلاً: 1122)" />
+          <input type="number" id="res-quota" placeholder="رصيد الأجهزة المسموح (مثلاً: 15)" />
+          <input type="number" id="res-net-price" placeholder="صافي سعرك للكود (مثلاً: 35)" />
+          <button class="btn btn-primary" onclick="addNewReseller()">➕ إضافة موزع</button>
+        </div>
+
+        <div id="resellers-list" style="margin-top:12px;">
+          <p style="text-align:center; color:var(--text-muted); padding:12px;">لا يوجد موزعون مضافون حالياً</p>
         </div>
       </div>
 
@@ -239,7 +250,7 @@
       </div>
 
       <div class="panel-card">
-        <h2>🧾 سجل مبيعات الأكواد والاشتراكات</h2>
+        <h2>🧾 سجل مبيعات الأكواد (الإدارة + الموزعين)</h2>
         <div id="sales-list">
           <p style="text-align:center; color:var(--text-muted); padding:15px;">لا توجد مبيعات مسجلة بعد</p>
         </div>
@@ -331,7 +342,7 @@
     </div>
   </div>
 
-  <!-- نافذة التحكم التفصيلية لكل جهاز (Modal Drawer) -->
+  <!-- نافذة التحكم التفصيلية لكل جهاز -->
   <div id="device-manage-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDeviceModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
@@ -344,6 +355,7 @@
 
   <script>
     const ADMIN_PASSWORD = "2026";
+    const MAX_RESELLERS = 10;
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -363,6 +375,7 @@
     let allSales = [];
     let allSecurityLogs = [];
     let allBackups = [];
+    let allResellers = [];
     let currentDevFilter = "all";
 
     function showToast(msg) {
@@ -423,6 +436,12 @@
         renderSalesAndChart();
       });
 
+      db.collection("resellers").onSnapshot((snap) => {
+        allResellers = [];
+        snap.forEach(doc => allResellers.push({ id: doc.id, ...doc.data() }));
+        renderResellers();
+      });
+
       db.collection("security_logs").orderBy("timestamp", "desc").limit(50).onSnapshot((snap) => {
         allSecurityLogs = [];
         snap.forEach(doc => allSecurityLogs.push({ id: doc.id, ...doc.data() }));
@@ -452,16 +471,98 @@
 
     function updateTopStats() {
       const totalTx = allDevices.reduce((sum, d) => sum + (Number(d.txCount) || 0), 0);
-      const netRev = allSales.reduce((sum, s) => {
-        const price = Number(s.price) || 0;
-        const comm = Number(s.commissionAmount) || 0;
-        return sum + (price - comm);
-      }, 0);
+      const netRev = allSales.reduce((sum, s) => sum + (Number(s.price) || 0), 0);
 
       document.getElementById("st-total").textContent = allDevices.length;
       document.getElementById("st-all-tx").textContent = totalTx.toLocaleString();
       document.getElementById("st-revenue").textContent = netRev.toLocaleString();
       document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
+    }
+
+    /* ==================== إدارة الموزعين العشرة (Resellers) ==================== */
+    function copyResellerPortalLink() {
+      const base = location.href.replace(/admin\.html.*$/i, "");
+      const link = base + "reseller.html";
+      navigator.clipboard.writeText(link).then(() => showToast("🔗 تم نسخ رابط بوابة الموزعين: " + link));
+    }
+
+    function addNewReseller() {
+      if (allResellers.length >= MAX_RESELLERS) {
+        return showToast(`⚠️ وصلت للحد الأقصى المسموح به (${MAX_RESELLERS} موزعين فقط)!`);
+      }
+      const name = document.getElementById("res-name").value.trim();
+      const pin = document.getElementById("res-pin").value.trim();
+      const quota = parseInt(document.getElementById("res-quota").value, 10) || 0;
+      const netPrice = parseFloat(document.getElementById("res-net-price").value) || 0;
+
+      if (!name || !pin) return showToast("⚠️ أدخل اسم الموزع وكلمة المرور");
+      if (allResellers.some(r => r.pin === pin)) return showToast("⚠️ كلمة المرور هذه مستخدمة لموزع آخر");
+
+      db.collection("resellers").add({
+        name,
+        pin,
+        remainingQuota: quota,
+        totalSold: 0,
+        netPricePerCode: netPrice,
+        active: true,
+        createdAt: Date.now()
+      }).then(() => {
+        showToast(`✅ تم إنشاء حساب الموزع "${name}" برصيد ${quota} جهاز`);
+        document.getElementById("res-name").value = "";
+        document.getElementById("res-pin").value = "";
+        document.getElementById("res-quota").value = "";
+        document.getElementById("res-net-price").value = "";
+      }).catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
+    function renderResellers() {
+      document.getElementById("reseller-count-badge").textContent = allResellers.length;
+      const box = document.getElementById("resellers-list");
+      if (!allResellers.length) {
+        box.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:12px;">لا يوجد موزعون مضافون حالياً (يمكنك إضافة حتى 10 موزعين)</p>`;
+        return;
+      }
+
+      box.innerHTML = allResellers.map(r => `
+        <div class="reseller-row ${r.active === false ? 'disabled' : ''}">
+          <div>
+            <div style="font-weight:bold; font-size:14px; display:flex; align-items:center; gap:8px;">
+              <span>🤝 ${r.name}</span>
+              ${r.active === false ? '<span class="tag tag-stop">⛔ موقوف</span>' : '<span class="tag tag-ok">✅ نشط</span>'}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+              كلمة الدخول: <b style="color:#FBBF24; letter-spacing:2px;">${r.pin}</b> •
+              الرصيد المتبقي: <b style="color:#2DD4A8; font-size:14px;">${r.remainingQuota || 0}</b> جهاز •
+              المباع: <b>${r.totalSold || 0}</b> •
+              صافي سعرك للكود: <b>${r.netPricePerCode || 0}</b>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="topupResellerQuota('${r.id}', '${r.name}', ${r.remainingQuota || 0})">➕ شحن رصيد</button>
+            <button class="btn btn-ghost" onclick="toggleResellerActive('${r.id}', ${r.active === false})">${r.active === false ? '▶️ تفعيل' : '⏸️ إيقاف'}</button>
+            <button class="btn btn-danger" onclick="deleteReseller('${r.id}', '${r.name}')">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function topupResellerQuota(id, name, current) {
+      const addStr = prompt(`كم جهازاً إضافياً تريد شحنه للموزّع "${name}"؟\n(الرصيد الحالي: ${current} جهاز)`);
+      const addNum = parseInt(addStr, 10);
+      if (isNaN(addNum) || addNum <= 0) return;
+      db.collection("resellers").doc(id).update({
+        remainingQuota: current + addNum
+      }).then(() => showToast(`✅ تم شحن +${addNum} جهاز للموزع ${name}`));
+    }
+
+    function toggleResellerActive(id, makeActive) {
+      db.collection("resellers").doc(id).update({ active: makeActive })
+        .then(() => showToast(makeActive ? "تم تفعيل الموزع ✅" : "تم إيقاف الموزع مؤقتاً ⏸️"));
+    }
+
+    function deleteReseller(id, name) {
+      if (!confirm(`هل تريد حذف الموزع "${name}" نهائياً؟`)) return;
+      db.collection("resellers").doc(id).delete().then(() => showToast("تم حذف الموزع"));
     }
 
     /* ==================== إدارة الأجهزة والفلترة الذكية ==================== */
@@ -473,7 +574,6 @@
     }
 
     function renderDevices() {
-      // تحديث عدادات الفلاتر
       document.getElementById("cnt-all").textContent = allDevices.length;
       document.getElementById("cnt-active").textContent = allDevices.filter(d => d.activated && d.active !== false).length;
       document.getElementById("cnt-wait").textContent = allDevices.filter(d => !d.activated && d.active !== false).length;
@@ -643,7 +743,7 @@
       showToast(`🧹 تم تنظيف وحذف ${orphans.length} نسخة قديمة بنجاح!`);
     }
 
-    /* ==================== المبيعات ونظام المسوّقين (Affiliates) ==================== */
+    /* ==================== مولد الأكواد والمبيعات ==================== */
     function calculateExpectedCode(devNumStr) {
       const num = parseInt(devNumStr, 10);
       if (isNaN(num)) return "";
@@ -670,9 +770,6 @@
       const devCode = document.getElementById("gen-dev-input").value.trim();
       const clientName = document.getElementById("gen-client-name").value.trim() || "عميل جديد";
       const price = parseFloat(document.getElementById("gen-price-input").value) || 0;
-      const affiliateName = document.getElementById("gen-affiliate-name").value.trim();
-      const affiliatePct = parseFloat(document.getElementById("gen-affiliate-pct").value) || 0;
-      const commissionAmount = affiliateName ? Math.round((price * (affiliatePct / 100)) * 100) / 100 : 0;
       const actCode = calculateExpectedCode(devCode);
 
       copyGeneratedCode();
@@ -684,54 +781,28 @@
         clientName: clientName,
         activationCode: actCode,
         price: price,
-        affiliateName: affiliateName,
-        affiliatePct: affiliatePct,
-        commissionAmount: commissionAmount,
+        resellerName: "الإدارة مباشرة",
         dateStr: now.toLocaleDateString("ar-EG"),
         monthKey: monthKey,
         timestamp: Date.now()
       }).then(() => {
-        showToast(`✅ تم تسجيل البيع بنجاح (الصافي: ${price - commissionAmount})`);
+        showToast(`✅ تم نسخ الكود وتسجيل ${price} في الأرباح`);
         document.getElementById("gen-dev-input").value = "";
         document.getElementById("gen-client-name").value = "";
         document.getElementById("gen-price-input").value = "";
-        document.getElementById("gen-affiliate-name").value = "";
-        document.getElementById("gen-affiliate-pct").value = "";
         document.getElementById("gen-result-box").classList.add("hidden");
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function renderSalesAndChart() {
-      // 1. حساب أداء المسوّقين
-      const affMap = {};
-      allSales.forEach(s => {
-        if (s.affiliateName) {
-          if (!affMap[s.affiliateName]) affMap[s.affiliateName] = { count: 0, totalSales: 0, totalComm: 0 };
-          affMap[s.affiliateName].count++;
-          affMap[s.affiliateName].totalSales += (Number(s.price) || 0);
-          affMap[s.affiliateName].totalComm += (Number(s.commissionAmount) || 0);
-        }
-      });
-
-      const affKeys = Object.keys(affMap);
-      const affBox = document.getElementById("affiliates-summary");
-      affBox.innerHTML = affKeys.length ? affKeys.map(name => `
-        <div class="aff-card">
-          <div style="font-weight:bold; color:#2DD4A8; font-size:14px; margin-bottom:6px;">🤝 ${name}</div>
-          <div style="font-size:12px; color:#CBD5E1; line-height:1.7;">
-            <div>عدد الاشتراكات: <b>${affMap[name].count}</b></div>
-            <div>إجمالي مبيعاته: <b>${affMap[name].totalSales}</b></div>
-            <div>عمولته المستحقة: <b style="color:#FBBF24;">${affMap[name].totalComm}</b></div>
-          </div>
-        </div>`).join("") : `<p style="color:var(--text-muted); font-size:12.5px;">لا توجد مبيعات مسجلة عن طريق مسوّقين بعد.</p>`;
-
-      // 2. جدول المبيعات
       const container = document.getElementById("sales-list");
       container.innerHTML = allSales.length ? allSales.map(s => `
         <div class="sale-row">
           <div>
             <strong>${s.clientName}</strong> <span style="color:var(--text-muted); font-size:11px;">(#${s.deviceCode})</span>
-            ${s.affiliateName ? `<span class="tag tag-wait" style="margin-right:6px;">🤝 مسوّق: ${s.affiliateName} (عمولة: ${s.commissionAmount || 0})</span>` : ''}
+            <span class="tag ${s.resellerName && s.resellerName !== 'الإدارة مباشرة' ? 'tag-wait' : 'tag-ok'}" style="margin-right:6px;">
+              ${s.resellerName || 'الإدارة مباشرة'}
+            </span>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">الكود: ${s.activationCode} • التاريخ: ${s.dateStr}</div>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
@@ -740,12 +811,10 @@
           </div>
         </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); padding:15px;">لا توجد مبيعات مسجلة بعد</p>`;
 
-      // 3. الرسم البياني الشهري
       const monthly = {};
       allSales.forEach(s => {
         const k = s.monthKey || "2026-12";
-        const net = (Number(s.price) || 0) - (Number(s.commissionAmount) || 0);
-        monthly[k] = (monthly[k] || 0) + net;
+        monthly[k] = (monthly[k] || 0) + (Number(s.price) || 0);
       });
       const keys = Object.keys(monthly).sort().slice(-6);
       const maxVal = Math.max(...keys.map(k => monthly[k]), 1);
@@ -764,10 +833,9 @@
 
     function exportSalesToCSV() {
       if (!allSales.length) return showToast("⚠️ لا توجد مبيعات لتصديرها");
-      let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,المسوّق,العمولة,الصافي,التاريخ\n";
+      let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,المصدر/الموزع,التاريخ\n";
       allSales.forEach(s => {
-        const net = (Number(s.price) || 0) - (Number(s.commissionAmount) || 0);
-        csv += `"${(s.clientName || '').replace(/"/g, '""')}",${s.deviceCode},${s.activationCode},${s.price},"${s.affiliateName || '-'}",${s.commissionAmount || 0},${net},"${s.dateStr}"\n`;
+        csv += `"${(s.clientName || '').replace(/"/g, '""')}",${s.deviceCode},${s.activationCode},${s.price},"${s.resellerName || 'الإدارة'}","${s.dateStr}"\n`;
       });
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");

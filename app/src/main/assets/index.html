@@ -1926,8 +1926,8 @@
         return;
       }
 
-      if (btn) btn.textContent = "⏳ جاري إنشاء PDF...";
-      showToast("⏳ جاري تجهيز ملف الـ PDF...");
+      if (btn) btn.textContent = "⏳ جاري تجهيز PDF...";
+      showToast("⏳ جاري إنشاء وفتح ملف الـ PDF...");
 
       const origMaxH = el.style.maxHeight;
       const origOverflow = el.style.overflowY;
@@ -1943,13 +1943,30 @@
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         };
 
+        const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
+
+        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: fileName
+            });
+            return;
+          } catch (shareErr) {}
+        }
+
         if (window.AndroidApp && window.AndroidApp.saveFile) {
-          const pdfDataUri = await html2pdf().set(opt).from(el).outputPdf("datauristring");
-          window.AndroidApp.saveFile(pdfDataUri, fileName);
-          showToast("✅ تم حفظ ملف الـ PDF في التنزيلات");
+          const reader = new FileReader();
+          reader.onloadend = function () {
+            const cleanDataUrl = reader.result;
+            window.AndroidApp.saveFile(cleanDataUrl, fileName);
+            showToast("✅ تم حفظ الـ PDF في التنزيلات (افتحه من مدير الملفات)");
+          };
+          reader.readAsDataURL(pdfBlob);
         } else {
-          await html2pdf().set(opt).from(el).save();
-          showToast("✅ تم تحميل ملف الـ PDF بنجاح");
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          window.open(blobUrl, "_blank");
         }
       } catch (err) {
         if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
@@ -2213,6 +2230,9 @@
         }
       };
       reader.readAsText(file);
+    }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     function closeModals() { document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.add("hidden")); }

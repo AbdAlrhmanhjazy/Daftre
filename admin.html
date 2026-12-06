@@ -34,7 +34,7 @@
     header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
     header h1 { font-size: 17px; color: var(--primary-light); }
 
-    .container { max-width: 960px; margin: auto; padding: 16px; }
+    .container { max-width: 1020px; margin: auto; padding: 16px; }
 
     .admin-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
     .tab-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; transition: 0.15s; }
@@ -54,7 +54,7 @@
 
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     input, select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px 13px; border-radius: 11px; font-size: 13.5px; outline: none; }
-    .form-row input, .form-row select { flex: 1; min-width: 140px; }
+    .form-row input, .form-row select { flex: 1; min-width: 130px; }
     textarea { width: 100%; resize: vertical; min-height: 70px; margin-bottom: 10px; }
 
     .btn { border: none; padding: 8px 12px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.15s; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
@@ -66,6 +66,33 @@
     .btn-success { background: rgba(16, 185, 129, 0.18); color: #34D399; border: 1px solid #10B981; }
     .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
 
+    /* الفلاتر الذكية للأجهزة */
+    .filter-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-pill { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: bold; transition: 0.15s; }
+    .f-pill.active { background: var(--primary); color: #fff; border-color: var(--primary-light); }
+    .f-pill span { background: rgba(0,0,0,0.28); padding: 1px 6px; border-radius: 10px; font-size: 10.5px; margin-right: 4px; }
+
+    /* قائمة الأجهزة المضغوطة الذكية */
+    .dev-compact-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg-input); border: 1px solid var(--border); padding: 11px 14px; border-radius: 14px; margin-bottom: 8px; transition: 0.15s; flex-wrap: wrap; }
+    .dev-compact-row:hover { border-color: var(--primary-light); background: #1E2E29; }
+    .dev-compact-row.blocked { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.05); }
+    .dev-main-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; cursor: pointer; }
+    .dev-avatar { width: 38px; height: 38px; border-radius: 11px; background: rgba(20, 184, 150, 0.16); color: #2DD4A8; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; flex-shrink: 0; }
+    .dev-metrics { display: flex; align-items: center; gap: 12px; font-size: 12px; color: #CBD5E1; flex-wrap: wrap; }
+    .dev-quick-btns { display: flex; gap: 6px; align-items: center; }
+
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 8px; font-weight: bold; }
+    .tag-ok { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+    .tag-wait { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+    .tag-stop { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+
+    /* نافذة إدارة الجهاز المنبثقة */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(3px); z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .modal-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    @media (max-width: 500px) { .modal-grid-2 { grid-template-columns: 1fr; } }
+
     .switch-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border); margin-bottom: 10px; }
     .toggle-switch { position: relative; width: 50px; height: 26px; }
     .toggle-switch input { opacity: 0; width: 0; height: 0; }
@@ -75,24 +102,13 @@
     input:checked + .slider.green { background: var(--primary-light); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    .device-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px; }
-    .device-card.blocked { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.04); }
-    .dev-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-    .dev-title { font-size: 16px; font-weight: bold; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .tag { font-size: 11px; padding: 3px 8px; border-radius: 8px; font-weight: bold; }
-    .tag-ok { background: rgba(16, 185, 129, 0.2); color: #34D399; }
-    .tag-wait { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
-    .tag-stop { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+    /* مراقب السحابة */
+    .storage-bar-bg { width: 100%; height: 14px; background: #0B1411; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+    .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #0B876B, #14B896); width: 2%; transition: width 0.4s ease; }
 
-    .crm-meta-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; margin: 10px 0; background: var(--bg-input); padding: 8px; border-radius: 12px; }
-    @media (max-width: 650px) { .crm-meta-grid { grid-template-columns: 1fr; } }
-    .crm-meta-grid input { padding: 7px 10px; font-size: 12px; background: var(--bg-card); }
-
-    .usage-pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-    .u-pill { background: var(--bg-input); border: 1px solid var(--border); padding: 5px 10px; border-radius: 9px; font-size: 11.5px; color: #CBD5E1; }
-    .u-pill b { color: #2DD4A8; }
-
-    .dev-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+    /* بطاقات المسوقين */
+    .aff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .aff-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
 
     .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 10px 4px; background: var(--bg-input); border-radius: 14px; margin-top: 10px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
@@ -100,7 +116,7 @@
     .bar-val { font-size: 10px; color: #2DD4A8; margin-bottom: 4px; font-weight: bold; }
     .bar-lbl { font-size: 10px; color: var(--text-muted); margin-top: 5px; }
 
-    .sale-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; }
+    .sale-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; flex-wrap: wrap; gap: 6px; }
     .log-row { background: var(--bg-input); border-right: 3px solid var(--gold); padding: 11px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 12.5px; }
     .log-row.danger { border-right-color: var(--danger); }
     .result-code-box { margin-top: 10px; background: #0B1411; border: 1px dashed var(--primary-light); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -136,34 +152,39 @@
 
   <div class="container">
     <div class="stats-grid">
-      <div class="stat-card"><span>الأجهزة النشطة</span><strong id="st-total">0</strong></div>
+      <div class="stat-card"><span>الأجهزة المسجلة</span><strong id="st-total">0</strong></div>
       <div class="stat-card blue"><span>إجمالي حركات العملاء</span><strong id="st-all-tx">0</strong></div>
-      <div class="stat-card gold"><span>إجمالي الأرباح</span><strong id="st-revenue">0</strong></div>
+      <div class="stat-card gold"><span>صافي الأرباح (بعد العمولات)</span><strong id="st-revenue">0</strong></div>
       <div class="stat-card danger"><span>تنبيهات الأمان</span><strong id="st-logs-count">0</strong></div>
     </div>
 
     <div class="admin-tabs">
       <button class="tab-btn active" onclick="switchAdminTab('devices', this)">📱 الأجهزة والمزامنة</button>
+      <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 المبيعات والمسوقين</button>
       <button class="tab-btn" onclick="switchAdminTab('broadcast', this)">📢 الإشعارات الموجهة</button>
-      <button class="tab-btn" onclick="switchAdminTab('crm', this)">💰 المبيعات والأرباح</button>
       <button class="tab-btn" onclick="switchAdminTab('security', this)">🛡️ سجل التدقيق والأمان</button>
-      <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والتحديثات</button>
+      <button class="tab-btn" onclick="switchAdminTab('system', this)">⚙️ الصيانة والسحابة</button>
     </div>
 
+    <!-- تبويب 1: الأجهزة والفلترة الذكية -->
     <div id="sec-devices">
       <div class="panel-card">
-        <h2>🔑 استخراج كود تفعيل وتسجيله في الأرباح</h2>
+        <h2>🔑 استخراج كود تفعيل وتسجيله في المبيعات</h2>
         <div class="form-row">
           <input type="number" id="gen-dev-input" placeholder="رقم الجهاز (6 أرقام)" oninput="generateCodeLive()" />
           <input type="text" id="gen-client-name" placeholder="اسم المحل / العميل" />
           <input type="number" id="gen-price-input" placeholder="سعر الاشتراك (مثلاً 50)" />
+        </div>
+        <div class="form-row">
+          <input type="text" id="gen-affiliate-name" placeholder="اسم المسوّق / المندوب (اختياري)" />
+          <input type="number" id="gen-affiliate-pct" placeholder="نسبة عمولة المسوّق % (مثلاً 20)" />
         </div>
         <div id="gen-result-box" class="result-code-box hidden">
           <div>
             <span style="font-size:11px; color:var(--text-muted); display:block;">كود التفعيل الخاص بهذا الجهاز:</span>
             <span class="code-display" id="gen-code-output">------</span>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-ghost" onclick="copyGeneratedCode()">📋 نسخ الكود</button>
             <button class="btn btn-primary" onclick="recordSaleFromGenerator()">💾 نسخ + تسجيل في الأرباح</button>
           </div>
@@ -171,33 +192,44 @@
       </div>
 
       <div class="panel-card">
-        <h2>📊 الأجهزة المسجلة، الملاحظات، وربط أجهزة الشركاء</h2>
-        <div class="form-row">
-          <input type="text" id="dev-search" placeholder="🔍 ابحث باسم المحل، صاحب المحل، رقم الجوال أو الجهاز..." oninput="renderDevices()" />
+        <h2>📊 إدارة الأجهزة والعملاء</h2>
+        
+        <div class="filter-toolbar">
+          <div class="filter-pills" id="dev-status-pills">
+            <button class="f-pill active" onclick="setDevFilter('all', this)">الكل <span id="cnt-all">0</span></button>
+            <button class="f-pill" onclick="setDevFilter('active', this)">✅ مفعّل <span id="cnt-active">0</span></button>
+            <button class="f-pill" onclick="setDevFilter('wait', this)">⏳ بانتظار التفعيل <span id="cnt-wait">0</span></button>
+            <button class="f-pill" onclick="setDevFilter('blocked', this)">⛔ موقوف <span id="cnt-blocked">0</span></button>
+            <button class="f-pill" onclick="setDevFilter('android', this)">📱 أندرويد <span id="cnt-android">0</span></button>
+            <button class="f-pill" onclick="setDevFilter('other', this)">🍏 آيفون/ويب <span id="cnt-other">0</span></button>
+          </div>
+
+          <select id="dev-sort-select" onchange="renderDevices()" style="padding:7px 12px; font-size:12px;">
+            <option value="tx_desc">ترتيب: الأكثر حركات ونشاطاً</option>
+            <option value="recent">ترتيب: الأحدث ظهوراً</option>
+            <option value="alpha">ترتيب: أبجدي حسب الاسم</option>
+          </select>
         </div>
+
+        <div class="form-row">
+          <input type="text" id="dev-search" placeholder="🔍 بحث فوري بالاسم، صاحب المحل، الجوال أو رقم الجهاز..." oninput="renderDevices()" />
+        </div>
+
         <div id="devices-list">
           <p style="text-align:center; color:var(--text-muted); padding:20px;">جاري الاتصال بقاعدة البيانات...</p>
         </div>
       </div>
     </div>
 
-    <div id="sec-broadcast" class="hidden">
+    <!-- تبويب 2: المبيعات ونظام المسوقين (Affiliates) -->
+    <div id="sec-crm" class="hidden">
       <div class="panel-card">
-        <h2>📢 إرسال إشعار منبثق (Popup) داخل التطبيق</h2>
-        <div class="form-row">
-          <select id="msg-target-select">
-            <option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>
-          </select>
-        </div>
-        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة هنا..."></textarea>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="sendTargetedNotification()">🚀 إرسال الإشعار الآن</button>
-          <button class="btn btn-danger" onclick="clearGlobalBroadcast()">🗑️ إيقاف الإعلان العام الحالي</button>
+        <h2>🤝 أداء المسوّقين والعمولات (Affiliates)</h2>
+        <div id="affiliates-summary" class="aff-grid">
+          <p style="color:var(--text-muted); font-size:12.5px;">لا توجد مبيعات مسجلة عن طريق مسوّقين بعد.</p>
         </div>
       </div>
-    </div>
 
-    <div id="sec-crm" class="hidden">
       <div class="panel-card">
         <h2>
           <span>📈 نمو الأرباح الشهرية</span>
@@ -214,6 +246,24 @@
       </div>
     </div>
 
+    <!-- تبويب 3: الإشعارات الموجهة -->
+    <div id="sec-broadcast" class="hidden">
+      <div class="panel-card">
+        <h2>📢 إرسال إشعار منبثق (Popup) داخل التطبيق</h2>
+        <div class="form-row">
+          <select id="msg-target-select">
+            <option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>
+          </select>
+        </div>
+        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة هنا..."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="sendTargetedNotification()">🚀 إرسال الإشعار الآن</button>
+          <button class="btn btn-danger" onclick="clearGlobalBroadcast()">🗑️ إيقاف الإعلان العام الحالي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- تبويب 4: سجل التدقيق والأمان -->
     <div id="sec-security" class="hidden">
       <div class="panel-card">
         <h2>
@@ -226,7 +276,23 @@
       </div>
     </div>
 
+    <!-- تبويب 5: الصيانة والتحديثات ومراقب السحابة -->
     <div id="sec-system" class="hidden">
+      <div class="panel-card">
+        <h2>
+          <span>☁️ مراقب صحة السحابة وحجم النسخ الاحتياطية (Storage Monitor)</span>
+          <button class="btn btn-danger" onclick="cleanOrphanedBackups()">🧹 تنظيف النسخ اليتيمة والموقوفة</button>
+        </h2>
+        <div style="display:flex; justify-content:space-between; font-size:12.5px; color:#CBD5E1;">
+          <span>المساحة المستخدمة للنسخ: <b id="storage-used-txt" style="color:#2DD4A8;">0 KB</b> / 1,024 MB (مجاني)</span>
+          <span>عدد النسخ السحابية: <b id="storage-count-txt">0</b></span>
+        </div>
+        <div class="storage-bar-bg">
+          <div id="storage-bar-fill" class="storage-bar-fill"></div>
+        </div>
+        <div id="largest-backups-list" style="margin-top:10px;"></div>
+      </div>
+
       <div class="panel-card">
         <h2>🚨 وضع الصيانة العام (Maintenance Mode)</h2>
         <div class="switch-row">
@@ -265,6 +331,17 @@
     </div>
   </div>
 
+  <!-- نافذة التحكم التفصيلية لكل جهاز (Modal Drawer) -->
+  <div id="device-manage-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDeviceModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <h3 id="modal-dev-title" style="color:#2DD4A8;">إدارة الجهاز</h3>
+        <button class="btn btn-ghost" onclick="closeDeviceModal()">✕ إغلاق</button>
+      </div>
+      <div id="modal-dev-body"></div>
+    </div>
+  </div>
+
   <script>
     const ADMIN_PASSWORD = "2026";
 
@@ -280,12 +357,13 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    // إجبار الاتصال عبر HTTP Long Polling لتفادي حظر QUIC في الشبكات
     db.settings({ experimentalForceLongPolling: true, useFetchStreams: false });
 
     let allDevices = [];
     let allSales = [];
     let allSecurityLogs = [];
+    let allBackups = [];
+    let currentDevFilter = "all";
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -333,7 +411,8 @@
         updateTopStats();
         renderDevices();
         populateTargetDropdown();
-      }, (err) => {
+        renderStorageMonitor();
+      }, () => {
         document.getElementById("conn-status-badge").textContent = "🔴 خطأ في الاتصال";
       });
 
@@ -351,6 +430,16 @@
         renderSecurityLogs();
       });
 
+      db.collection("backups").onSnapshot((snap) => {
+        allBackups = [];
+        snap.forEach(doc => {
+          const data = doc.data();
+          const bytes = new Blob([data.payload || ""]).size;
+          allBackups.push({ id: doc.id, shopName: data.shopName || "غير محدد", updatedAt: data.updatedAt || "-", bytes });
+        });
+        renderStorageMonitor();
+      });
+
       db.collection("system").doc("config").onSnapshot((doc) => {
         if (!doc.exists) return;
         const cfg = doc.data();
@@ -363,14 +452,337 @@
 
     function updateTopStats() {
       const totalTx = allDevices.reduce((sum, d) => sum + (Number(d.txCount) || 0), 0);
-      const totalRev = allSales.reduce((sum, s) => sum + (Number(s.price) || 0), 0);
+      const netRev = allSales.reduce((sum, s) => {
+        const price = Number(s.price) || 0;
+        const comm = Number(s.commissionAmount) || 0;
+        return sum + (price - comm);
+      }, 0);
 
       document.getElementById("st-total").textContent = allDevices.length;
       document.getElementById("st-all-tx").textContent = totalTx.toLocaleString();
-      document.getElementById("st-revenue").textContent = totalRev.toLocaleString();
+      document.getElementById("st-revenue").textContent = netRev.toLocaleString();
       document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
     }
 
+    /* ==================== إدارة الأجهزة والفلترة الذكية ==================== */
+    function setDevFilter(filter, btn) {
+      currentDevFilter = filter;
+      document.querySelectorAll("#dev-status-pills .f-pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      renderDevices();
+    }
+
+    function renderDevices() {
+      // تحديث عدادات الفلاتر
+      document.getElementById("cnt-all").textContent = allDevices.length;
+      document.getElementById("cnt-active").textContent = allDevices.filter(d => d.activated && d.active !== false).length;
+      document.getElementById("cnt-wait").textContent = allDevices.filter(d => !d.activated && d.active !== false).length;
+      document.getElementById("cnt-blocked").textContent = allDevices.filter(d => d.active === false).length;
+      document.getElementById("cnt-android").textContent = allDevices.filter(d => (d.platform || "").toLowerCase() === "android").length;
+      document.getElementById("cnt-other").textContent = allDevices.filter(d => (d.platform || "").toLowerCase() !== "android").length;
+
+      const q = document.getElementById("dev-search").value.trim().toLowerCase();
+      const sortBy = document.getElementById("dev-sort-select").value;
+
+      let list = allDevices.filter(d => {
+        if (currentDevFilter === "active" && (!d.activated || d.active === false)) return false;
+        if (currentDevFilter === "wait" && (d.activated || d.active === false)) return false;
+        if (currentDevFilter === "blocked" && d.active !== false) return false;
+        if (currentDevFilter === "android" && (d.platform || "").toLowerCase() !== "android") return false;
+        if (currentDevFilter === "other" && (d.platform || "").toLowerCase() === "android") return false;
+
+        return (d.shopName || "").toLowerCase().includes(q) ||
+               (d.ownerNote || "").toLowerCase().includes(q) ||
+               (d.ownerPhone || "").includes(q) ||
+               (d.deviceCode || d.id || "").includes(q);
+      });
+
+      if (sortBy === "tx_desc") {
+        list.sort((a, b) => (Number(b.txCount) || 0) - (Number(a.txCount) || 0));
+      } else if (sortBy === "alpha") {
+        list.sort((a, b) => (a.ownerNote || a.shopName || "").localeCompare(b.ownerNote || b.shopName || "", "ar"));
+      } else {
+        list.sort((a, b) => (b.lastSeen || "").localeCompare(a.lastSeen || ""));
+      }
+
+      const container = document.getElementById("devices-list");
+      if (!list.length) {
+        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد أجهزة مطابقة للفلتر الحالي</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(d => {
+        const devCode = d.deviceCode || d.id;
+        const isBlocked = d.active === false;
+        const actCode = calculateExpectedCode(devCode);
+        const displayTitle = d.ownerNote ? `${d.ownerNote} (${d.shopName || 'دفتري'})` : (d.shopName || 'محل بدون اسم');
+        const statusBadge = isBlocked
+          ? `<span class="tag tag-stop">⛔ موقوف</span>`
+          : (d.activated ? `<span class="tag tag-ok">✅ مفعّل</span>` : `<span class="tag tag-wait">⏳ غير مفعّل</span>`);
+        const waPhone = (d.ownerPhone || "").replace(/^0/, "970").replace(/\D/g, "");
+
+        return `
+          <div class="dev-compact-row ${isBlocked ? 'blocked' : ''}">
+            <div class="dev-main-info" onclick="openDeviceModal('${devCode}')">
+              <div class="dev-avatar">${(displayTitle || 'د').charAt(0)}</div>
+              <div>
+                <div style="font-weight:bold; font-size:14px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span>${displayTitle}</span> ${statusBadge}
+                  ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 ${d.shopGroup}</span>` : ''}
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">
+                  جهاز: <b style="color:#2DD4A8;">#${devCode}</b> • كود: <b style="color:#FBBF24;">${actCode}</b> • ${d.platform || '-'}
+                </div>
+              </div>
+            </div>
+
+            <div class="dev-metrics">
+              <span>👥 <b>${d.customersCount || 0}</b></span>
+              <span>🧾 <b>${d.txCount || 0}</b> حركة</span>
+            </div>
+
+            <div class="dev-quick-btns">
+              ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-success" title="واتساب">💬</a>` : ''}
+              <button class="btn btn-ghost" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')" title="نسخ الكود">🔑</button>
+              <button class="btn btn-primary" onclick="openDeviceModal('${devCode}')">⚙️ إدارة</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function openDeviceModal(devCode) {
+      const d = allDevices.find(x => (x.deviceCode || x.id) === devCode);
+      if (!d) return;
+      const isBlocked = d.active === false;
+      const actCode = calculateExpectedCode(devCode);
+
+      document.getElementById("modal-dev-title").textContent = `⚙️ إدارة الجهاز #${devCode}`;
+      document.getElementById("modal-dev-body").innerHTML = `
+        <div style="background:var(--bg-input); padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
+          <div>اسم التطبيق بالمحل: <b>${d.shopName || '-'}</b> • الإصدار: <b>${d.appVersion || 'v3.3'}</b></div>
+          <div>كود التفعيل: <b style="color:#FBBF24; letter-spacing:2px;">${actCode}</b> • آخر ظهور: <b>${d.lastSeen || '-'}</b></div>
+          <div>الإحصائيات: <b>${d.customersCount || 0}</b> زبون | <b>${d.suppliersCount || 0}</b> تاجر | <b>${d.txCount || 0}</b> حركة</div>
+        </div>
+
+        <label style="font-size:12px; color:var(--text-muted);">اسم صاحب المحل / ملاحظة إدارية:</label>
+        <input type="text" id="modal-note-${devCode}" value="${d.ownerNote || ''}" placeholder="مثال: سوبرماركت الأمل - أبو محمد" style="width:100%; margin:4px 0 10px;" />
+
+        <div class="modal-grid-2">
+          <div>
+            <label style="font-size:12px; color:var(--text-muted);">رقم واتساب الزبون:</label>
+            <input type="tel" id="modal-phone-${devCode}" value="${d.ownerPhone || ''}" placeholder="0599..." style="width:100%; margin-top:4px;" />
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-muted);">رمز ربط الشركاء (اختياري):</label>
+            <input type="text" id="modal-group-${devCode}" value="${d.shopGroup || ''}" placeholder="مثال: SHOP1" style="width:100%; margin-top:4px;" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px; margin-bottom:12px;" onclick="saveDeviceFromModal('${devCode}')">💾 حفظ التعديلات</button>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; border-top:1px dashed var(--border); padding-top:12px;">
+          <button class="btn btn-gold" style="justify-content:center;" onclick="remoteResetClientPin('${devCode}')">🔓 فك قفل PIN</button>
+          <button class="btn btn-blue" style="justify-content:center;" onclick="downloadClientCloudBackup('${devCode}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
+          <button class="btn btn-ghost" style="justify-content:center;" onclick="pushCloudRestoreToDevice('${devCode}')">☁️ استرجاع من جهاز قديم</button>
+          ${isBlocked
+            ? `<button class="btn btn-success" style="justify-content:center;" onclick="toggleDeviceBlock('${devCode}', true); closeDeviceModal();">▶️ إعادة تشغيل الجهاز</button>`
+            : `<button class="btn btn-danger" style="justify-content:center;" onclick="toggleDeviceBlock('${devCode}', false); closeDeviceModal();">⛔ إيقاف الجهاز</button>`
+          }
+        </div>
+        <button class="btn btn-ghost" style="width:100%; justify-content:center; color:#F87171; margin-top:8px;" onclick="deleteDevice('${devCode}'); closeDeviceModal();">🗑️ حذف سجل الجهاز نهائياً</button>
+      `;
+      document.getElementById("device-manage-modal").classList.remove("hidden");
+    }
+
+    function closeDeviceModal() {
+      document.getElementById("device-manage-modal").classList.add("hidden");
+    }
+
+    function saveDeviceFromModal(devCode) {
+      const ownerNote = document.getElementById(`modal-note-${devCode}`).value.trim();
+      const ownerPhone = document.getElementById(`modal-phone-${devCode}`).value.trim();
+      const shopGroup = document.getElementById(`modal-group-${devCode}`).value.trim();
+      db.collection("devices").doc(devCode).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
+        .then(() => {
+          showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`);
+          closeDeviceModal();
+        })
+        .catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
+    /* ==================== مراقب السحابة وتنظيف النسخ ==================== */
+    function renderStorageMonitor() {
+      const totalBytes = allBackups.reduce((sum, b) => sum + b.bytes, 0);
+      const totalKB = (totalBytes / 1024).toFixed(1);
+      const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
+      const pct = Math.min(100, Math.max(1, (totalBytes / (1024 * 1024 * 1024)) * 100));
+
+      document.getElementById("storage-used-txt").textContent = totalBytes > 1048576 ? `${totalMB} MB` : `${totalKB} KB`;
+      document.getElementById("storage-count-txt").textContent = allBackups.length;
+      document.getElementById("storage-bar-fill").style.width = `${pct}%`;
+
+      const sorted = [...allBackups].sort((a, b) => b.bytes - a.bytes).slice(0, 5);
+      const box = document.getElementById("largest-backups-list");
+      box.innerHTML = sorted.length ? sorted.map(b => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-input); padding:8px 12px; border-radius:10px; margin-bottom:6px; font-size:12px;">
+          <span>📦 <b>${b.shopName}</b> (#${b.id}) • <span style="color:var(--text-muted);">${b.updatedAt}</span></span>
+          <b style="color:#2DD4A8;">${(b.bytes / 1024).toFixed(1)} KB</b>
+        </div>`).join("") : `<p style="font-size:12px; color:var(--text-muted);">لا توجد نسخ احتياطية مرفوعة حالياً.</p>`;
+    }
+
+    function cleanOrphanedBackups() {
+      const validIds = new Set(allDevices.filter(d => d.active !== false).map(d => d.deviceCode || d.id));
+      const orphans = allBackups.filter(b => !validIds.has(b.id));
+
+      if (!orphans.length) {
+        return showToast("✅ السحابة نظيفة تماماً! لا توجد نسخ لأجهزة محذوفة أو موقوفة.");
+      }
+      if (!confirm(`تم العثور على ${orphans.length} نسخة احتياطية لأجهزة محذوفة أو موقوفة. هل تريد حذفها لتوفير المساحة؟`)) return;
+
+      orphans.forEach(o => db.collection("backups").doc(o.id).delete());
+      showToast(`🧹 تم تنظيف وحذف ${orphans.length} نسخة قديمة بنجاح!`);
+    }
+
+    /* ==================== المبيعات ونظام المسوّقين (Affiliates) ==================== */
+    function calculateExpectedCode(devNumStr) {
+      const num = parseInt(devNumStr, 10);
+      if (isNaN(num)) return "";
+      return (((num * 7919) + 202697) % 900000 + 100000).toString();
+    }
+
+    function generateCodeLive() {
+      const val = document.getElementById("gen-dev-input").value.trim();
+      const box = document.getElementById("gen-result-box");
+      if (val.length === 6) {
+        document.getElementById("gen-code-output").textContent = calculateExpectedCode(val);
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById("gen-code-output").textContent;
+      navigator.clipboard.writeText(code).then(() => showToast("تم نسخ كود التفعيل: " + code));
+    }
+
+    function recordSaleFromGenerator() {
+      const devCode = document.getElementById("gen-dev-input").value.trim();
+      const clientName = document.getElementById("gen-client-name").value.trim() || "عميل جديد";
+      const price = parseFloat(document.getElementById("gen-price-input").value) || 0;
+      const affiliateName = document.getElementById("gen-affiliate-name").value.trim();
+      const affiliatePct = parseFloat(document.getElementById("gen-affiliate-pct").value) || 0;
+      const commissionAmount = affiliateName ? Math.round((price * (affiliatePct / 100)) * 100) / 100 : 0;
+      const actCode = calculateExpectedCode(devCode);
+
+      copyGeneratedCode();
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+      db.collection("sales").add({
+        deviceCode: devCode,
+        clientName: clientName,
+        activationCode: actCode,
+        price: price,
+        affiliateName: affiliateName,
+        affiliatePct: affiliatePct,
+        commissionAmount: commissionAmount,
+        dateStr: now.toLocaleDateString("ar-EG"),
+        monthKey: monthKey,
+        timestamp: Date.now()
+      }).then(() => {
+        showToast(`✅ تم تسجيل البيع بنجاح (الصافي: ${price - commissionAmount})`);
+        document.getElementById("gen-dev-input").value = "";
+        document.getElementById("gen-client-name").value = "";
+        document.getElementById("gen-price-input").value = "";
+        document.getElementById("gen-affiliate-name").value = "";
+        document.getElementById("gen-affiliate-pct").value = "";
+        document.getElementById("gen-result-box").classList.add("hidden");
+      }).catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
+    function renderSalesAndChart() {
+      // 1. حساب أداء المسوّقين
+      const affMap = {};
+      allSales.forEach(s => {
+        if (s.affiliateName) {
+          if (!affMap[s.affiliateName]) affMap[s.affiliateName] = { count: 0, totalSales: 0, totalComm: 0 };
+          affMap[s.affiliateName].count++;
+          affMap[s.affiliateName].totalSales += (Number(s.price) || 0);
+          affMap[s.affiliateName].totalComm += (Number(s.commissionAmount) || 0);
+        }
+      });
+
+      const affKeys = Object.keys(affMap);
+      const affBox = document.getElementById("affiliates-summary");
+      affBox.innerHTML = affKeys.length ? affKeys.map(name => `
+        <div class="aff-card">
+          <div style="font-weight:bold; color:#2DD4A8; font-size:14px; margin-bottom:6px;">🤝 ${name}</div>
+          <div style="font-size:12px; color:#CBD5E1; line-height:1.7;">
+            <div>عدد الاشتراكات: <b>${affMap[name].count}</b></div>
+            <div>إجمالي مبيعاته: <b>${affMap[name].totalSales}</b></div>
+            <div>عمولته المستحقة: <b style="color:#FBBF24;">${affMap[name].totalComm}</b></div>
+          </div>
+        </div>`).join("") : `<p style="color:var(--text-muted); font-size:12.5px;">لا توجد مبيعات مسجلة عن طريق مسوّقين بعد.</p>`;
+
+      // 2. جدول المبيعات
+      const container = document.getElementById("sales-list");
+      container.innerHTML = allSales.length ? allSales.map(s => `
+        <div class="sale-row">
+          <div>
+            <strong>${s.clientName}</strong> <span style="color:var(--text-muted); font-size:11px;">(#${s.deviceCode})</span>
+            ${s.affiliateName ? `<span class="tag tag-wait" style="margin-right:6px;">🤝 مسوّق: ${s.affiliateName} (عمولة: ${s.commissionAmount || 0})</span>` : ''}
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">الكود: ${s.activationCode} • التاريخ: ${s.dateStr}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="color:#2DD4A8; font-size:15px;">+${s.price}</strong>
+            <button class="btn btn-ghost" style="padding:5px 8px; color:#F87171;" onclick="deleteSale('${s.id}')">✕</button>
+          </div>
+        </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); padding:15px;">لا توجد مبيعات مسجلة بعد</p>`;
+
+      // 3. الرسم البياني الشهري
+      const monthly = {};
+      allSales.forEach(s => {
+        const k = s.monthKey || "2026-12";
+        const net = (Number(s.price) || 0) - (Number(s.commissionAmount) || 0);
+        monthly[k] = (monthly[k] || 0) + net;
+      });
+      const keys = Object.keys(monthly).sort().slice(-6);
+      const maxVal = Math.max(...keys.map(k => monthly[k]), 1);
+      const chartBox = document.getElementById("profit-chart");
+
+      chartBox.innerHTML = keys.length ? keys.map(k => {
+        const pct = Math.round((monthly[k] / maxVal) * 100);
+        return `
+          <div class="bar-col">
+            <span class="bar-val">${monthly[k]}</span>
+            <div class="bar-fill" style="height:${Math.max(pct, 8)}%;"></div>
+            <span class="bar-lbl">${k}</span>
+          </div>`;
+      }).join("") : `<p style="margin:auto; color:var(--text-muted); font-size:12px;">سيظهر الرسم البياني تلقائياً عند تسجيل أول عملية بيع</p>`;
+    }
+
+    function exportSalesToCSV() {
+      if (!allSales.length) return showToast("⚠️ لا توجد مبيعات لتصديرها");
+      let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,المسوّق,العمولة,الصافي,التاريخ\n";
+      allSales.forEach(s => {
+        const net = (Number(s.price) || 0) - (Number(s.commissionAmount) || 0);
+        csv += `"${(s.clientName || '').replace(/"/g, '""')}",${s.deviceCode},${s.activationCode},${s.price},"${s.affiliateName || '-'}",${s.commissionAmount || 0},${net},"${s.dateStr}"\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Daftari_Profits_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      showToast("✅ تم تنزيل ملف Excel / CSV بنجاح");
+    }
+
+    function deleteSale(id) {
+      if (!confirm("حذف هذا السجل من الأرباح؟")) return;
+      db.collection("sales").doc(id).delete().then(() => showToast("تم الحذف"));
+    }
+
+    /* ==================== الإشعارات والأمان والنظام ==================== */
     function populateTargetDropdown() {
       const sel = document.getElementById("msg-target-select");
       const currentVal = sel.value;
@@ -440,143 +852,6 @@
       showToast("تم مسح سجل التدقيق");
     }
 
-    function exportSalesToCSV() {
-      if (!allSales.length) return showToast("⚠️ لا توجد مبيعات لتصديرها");
-      let csv = "\uFEFFاسم العميل,رقم الجهاز,كود التفعيل,السعر,التاريخ\n";
-      allSales.forEach(s => {
-        csv += `"${(s.clientName || '').replace(/"/g, '""')}",${s.deviceCode},${s.activationCode},${s.price},"${s.dateStr}"\n`;
-      });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `Daftari_Profits_${new Date().toISOString().split("T")[0]}.csv`;
-      a.click();
-      showToast("✅ تم تنزيل ملف Excel / CSV بنجاح");
-    }
-
-    function calculateExpectedCode(devNumStr) {
-      const num = parseInt(devNumStr, 10);
-      if (isNaN(num)) return "";
-      return (((num * 7919) + 202697) % 900000 + 100000).toString();
-    }
-
-    function generateCodeLive() {
-      const val = document.getElementById("gen-dev-input").value.trim();
-      const box = document.getElementById("gen-result-box");
-      if (val.length === 6) {
-        document.getElementById("gen-code-output").textContent = calculateExpectedCode(val);
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
-      }
-    }
-
-    function copyGeneratedCode() {
-      const code = document.getElementById("gen-code-output").textContent;
-      navigator.clipboard.writeText(code).then(() => showToast("تم نسخ كود التفعيل: " + code));
-    }
-
-    function recordSaleFromGenerator() {
-      const devCode = document.getElementById("gen-dev-input").value.trim();
-      const clientName = document.getElementById("gen-client-name").value.trim() || "عميل جديد";
-      const price = parseFloat(document.getElementById("gen-price-input").value) || 0;
-      const actCode = calculateExpectedCode(devCode);
-
-      copyGeneratedCode();
-      const now = new Date();
-      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-
-      db.collection("sales").add({
-        deviceCode: devCode,
-        clientName: clientName,
-        activationCode: actCode,
-        price: price,
-        dateStr: now.toLocaleDateString("ar-EG"),
-        monthKey: monthKey,
-        timestamp: Date.now()
-      }).then(() => {
-        showToast(`✅ تم نسخ الكود وتسجيل ${price} في الأرباح`);
-        document.getElementById("gen-dev-input").value = "";
-        document.getElementById("gen-client-name").value = "";
-        document.getElementById("gen-price-input").value = "";
-        document.getElementById("gen-result-box").classList.add("hidden");
-      }).catch(err => showToast("❌ خطأ: " + err.message));
-    }
-
-    function renderDevices() {
-      const q = document.getElementById("dev-search").value.trim().toLowerCase();
-      const list = allDevices.filter(d =>
-        (d.shopName || "").toLowerCase().includes(q) ||
-        (d.ownerNote || "").toLowerCase().includes(q) ||
-        (d.ownerPhone || "").includes(q) ||
-        (d.deviceCode || d.id || "").includes(q)
-      );
-      const container = document.getElementById("devices-list");
-
-      if (!list.length) {
-        container.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد أجهزة مطابقة</p>`;
-        return;
-      }
-
-      container.innerHTML = list.map(d => {
-        const devCode = d.deviceCode || d.id;
-        const isBlocked = d.active === false;
-        const actCode = calculateExpectedCode(devCode);
-        const statusBadge = isBlocked
-          ? `<span class="tag tag-stop">⛔ موقوف</span>`
-          : (d.activated ? `<span class="tag tag-ok">✅ مفعّل</span>` : `<span class="tag tag-wait">⏳ غير مفعّل</span>`);
-        const waPhone = (d.ownerPhone || "").replace(/^0/, "970").replace(/\D/g, "");
-
-        return `
-          <div class="device-card ${isBlocked ? 'blocked' : ''}">
-            <div class="dev-header">
-              <div>
-                <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge} ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 مجموعة: ${d.shopGroup}</span>` : ''}</div>
-                <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.3'})
-                </div>
-              </div>
-              <span style="font-size:11px; color:var(--text-muted);">آخر ظهور: ${d.lastSeen || '-'}</span>
-            </div>
-
-            <div class="crm-meta-grid">
-              <input type="text" id="note-${devCode}" value="${d.ownerNote || ''}" placeholder="اسم صاحب المحل / ملاحظة..." />
-              <input type="tel" id="phone-${devCode}" value="${d.ownerPhone || ''}" placeholder="رقم واتساب الزبون..." />
-              <input type="text" id="group-${devCode}" value="${d.shopGroup || ''}" placeholder="رمز ربط الأجهزة (اختياري)" />
-              <button class="btn btn-primary" onclick="saveDeviceCRM('${devCode}')">💾 حفظ</button>
-            </div>
-
-            <div class="usage-pills">
-              <span class="u-pill">👥 الزبائن: <b>${d.customersCount || 0}</b></span>
-              <span class="u-pill">🚚 التجار: <b>${d.suppliersCount || 0}</b></span>
-              <span class="u-pill">🧾 الحركات المسجلة: <b>${d.txCount || 0}</b></span>
-            </div>
-
-            <div class="dev-actions">
-              <button class="btn btn-ghost" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">🔑 نسخ الكود</button>
-              ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-success">💬 واتساب الزبون</a>` : ''}
-              <button class="btn btn-gold" onclick="remoteResetClientPin('${devCode}')">🔓 فك قفل PIN</button>
-              <button class="btn btn-blue" onclick="downloadClientCloudBackup('${devCode}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
-              <button class="btn btn-ghost" onclick="pushCloudRestoreToDevice('${devCode}')">☁️ استرجاع من جهاز قديم</button>
-              ${isBlocked
-                ? `<button class="btn btn-success" onclick="toggleDeviceBlock('${devCode}', true)">▶️ تشغيل</button>`
-                : `<button class="btn btn-danger" onclick="toggleDeviceBlock('${devCode}', false)">⛔ إيقاف</button>`
-              }
-              <button class="btn btn-ghost" style="color:#F87171;" onclick="deleteDevice('${devCode}')">🗑️</button>
-            </div>
-          </div>`;
-      }).join("");
-    }
-
-    function saveDeviceCRM(devCode) {
-      const ownerNote = document.getElementById(`note-${devCode}`).value.trim();
-      const ownerPhone = document.getElementById(`phone-${devCode}`).value.trim();
-      const shopGroup = document.getElementById(`group-${devCode}`).value.trim();
-      db.collection("devices").doc(devCode).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
-        .then(() => showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`))
-        .catch(err => showToast("❌ خطأ: " + err.message));
-    }
-
     function remoteResetClientPin(devCode) {
       if (!confirm(`هل تريد إلغاء قفل كلمة السر (PIN) عن بُعد للجهاز #${devCode}؟`)) return;
       db.collection("devices").doc(devCode).set({ resetPinNow: true }, { merge: true })
@@ -605,45 +880,6 @@
       db.collection("devices").doc(targetDevCode).set({ restoreFromCode: oldCode.trim() }, { merge: true })
         .then(() => showToast(`☁️ تم إرسال أمر الاستعادة السحابية للجهاز #${targetDevCode}`))
         .catch(err => showToast("❌ خطأ: " + err.message));
-    }
-
-    function renderSalesAndChart() {
-      const container = document.getElementById("sales-list");
-      container.innerHTML = allSales.length ? allSales.map(s => `
-        <div class="sale-row">
-          <div>
-            <strong>${s.clientName}</strong> <span style="color:var(--text-muted); font-size:11px;">(#${s.deviceCode})</span>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">الكود: ${s.activationCode} • التاريخ: ${s.dateStr}</div>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <strong style="color:#2DD4A8; font-size:15px;">+${s.price}</strong>
-            <button class="btn btn-ghost" style="padding:5px 8px; color:#F87171;" onclick="deleteSale('${s.id}')">✕</button>
-          </div>
-        </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); padding:15px;">لا توجد مبيعات مسجلة بعد</p>`;
-
-      const monthly = {};
-      allSales.forEach(s => {
-        const k = s.monthKey || "2026-12";
-        monthly[k] = (monthly[k] || 0) + (Number(s.price) || 0);
-      });
-      const keys = Object.keys(monthly).sort().slice(-6);
-      const maxVal = Math.max(...keys.map(k => monthly[k]), 1);
-      const chartBox = document.getElementById("profit-chart");
-
-      chartBox.innerHTML = keys.length ? keys.map(k => {
-        const pct = Math.round((monthly[k] / maxVal) * 100);
-        return `
-          <div class="bar-col">
-            <span class="bar-val">${monthly[k]}</span>
-            <div class="bar-fill" style="height:${Math.max(pct, 8)}%;"></div>
-            <span class="bar-lbl">${k}</span>
-          </div>`;
-      }).join("") : `<p style="margin:auto; color:var(--text-muted); font-size:12px;">سيظهر الرسم البياني تلقائياً عند تسجيل أول عملية بيع</p>`;
-    }
-
-    function deleteSale(id) {
-      if (!confirm("حذف هذا السجل من الأرباح؟")) return;
-      db.collection("sales").doc(id).delete().then(() => showToast("تم الحذف"));
     }
 
     function saveSystemConfig() {

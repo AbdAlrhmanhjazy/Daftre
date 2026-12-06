@@ -125,7 +125,6 @@
   </div>
 
   <script>
-    // تسجيل Service Worker للعمل بدون إنترنت
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./reseller-sw.js").catch(() => {});
     }
@@ -205,7 +204,6 @@
       const pin = document.getElementById("res-pin-input").value.trim();
       if (!pin) return showToast("⚠️ أدخل رمز الدخول");
 
-      // التحقق أولاً من الكاش المحلي في حال عدم وجود نت
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
@@ -313,7 +311,6 @@
         pending: true
       };
 
-      // تحديث الرصيد والسجل محلياً فوراً (يعمل مع نت وبدون نت)
       const updatedHistory = [record, ...(resellerState.history || [])].slice(0, 30);
       saveLocalCache({
         ...resellerState,
@@ -322,7 +319,6 @@
         history: updatedHistory
       });
 
-      // إضافة لطابور المزامنة السحابية
       const queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
       queue.push(record);
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
@@ -358,6 +354,12 @@
             monthKey: item.monthKey,
             timestamp: item.timestamp
           });
+
+          // ربط رقم الجوال باسم الموزع في قاعدة الأجهزة للتحكم المباشر
+          await db.collection("devices").doc(item.deviceCode).set({
+            deviceCode: item.deviceCode,
+            resellerName: resellerState.name
+          }, { merge: true });
         }
 
         await db.collection("resellers").doc(currentResellerId).update({
@@ -369,7 +371,7 @@
         const cleanHist = (resellerState.history || []).map(h => ({ ...h, pending: false }));
         saveLocalCache({ ...resellerState, history: cleanHist });
       } catch (e) {
-        // سيعيد المحاولة تلقائياً عند استقرار الاتصال
+        // يعيد المحاولة تلقائياً عند استقرار الإنترنت
       } finally {
         isSyncing = false;
       }

@@ -170,8 +170,8 @@
     .btn-danger { background: #DC2626; color: #fff; border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 14px; }
     .btn-warn { background: #D97706; color: #fff; border: none; padding: 9px 11px; border-radius: 11px; cursor: pointer; font-weight: bold; font-size: 12px; }
     .full-w { width: 100%; }
-    .modal-btns { display: flex; gap: 8px; margin-top: 8px; }
-    .modal-btns button { flex: 1; }
+    .modal-btns { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .modal-btns button { flex: 1; min-width: 90px; }
     .action-row-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: right; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 13px; border-radius: 13px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
     .report-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .rep-box { padding: 14px; border-radius: 15px; color: #fff; }
@@ -682,8 +682,9 @@
       </div>
       <div id="printable-statement" class="statement-paper"></div>
       <div class="modal-btns">
-        <button class="btn-primary" id="btn-export-pdf" onclick="printStatement()">📄 حفظ PDF</button>
-        <button class="btn-whatsapp" id="st-wa-btn" onclick="sendWhatsAppStatement()">💬 واتساب</button>
+        <button class="btn-primary" id="btn-export-pdf" onclick="printStatement('save')">📄 حفظ PDF</button>
+        <button class="btn-warn" id="btn-share-pdf" onclick="printStatement('share')">📤 مشاركة PDF</button>
+        <button class="btn-whatsapp" id="st-wa-btn" onclick="sendWhatsAppStatement()">💬 واتساب نصي</button>
         <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
       </div>
     </div>
@@ -1913,12 +1914,13 @@
         </div>`;
     }
 
-    async function printStatement() {
+    async function printStatement(actionMode = "save") {
       const el = document.getElementById("printable-statement");
-      const btn = document.getElementById("btn-export-pdf");
+      const btnSave = document.getElementById("btn-export-pdf");
+      const btnShare = document.getElementById("btn-share-pdf");
       const p = statementMode === "person" ? db.people.find(x => x.id === activePersonId) : null;
       const cleanName = p ? p.name.replace(/\s+/g, "_") : "كشف_شامل";
-      const fileName = `كشف_${cleanName}_${new Date().toISOString().split("T")[0]}.pdf`;
+      const fileName = `Daftari_${cleanName}_${Date.now()}.pdf`;
 
       if (typeof html2pdf === "undefined") {
         if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
@@ -1926,8 +1928,9 @@
         return;
       }
 
-      if (btn) btn.textContent = "⏳ جاري تجهيز PDF...";
-      showToast("⏳ جاري إنشاء وفتح ملف الـ PDF...");
+      if (btnSave) btnSave.textContent = "⏳ جاري التجهيز...";
+      if (btnShare) btnShare.textContent = "⏳ جاري التجهيز...";
+      showToast("⏳ جاري إنشاء ملف PDF سليم...");
 
       const origMaxH = el.style.maxHeight;
       const origOverflow = el.style.overflowY;
@@ -1943,38 +1946,38 @@
           jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
         };
 
-        const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
+        // توليد ملف PDF حقيقي بصيغة Data URI واستخراج الـ Base64 النقي بدون مقدمة
+        const pdfDataUri = await html2pdf().set(opt).from(el).outputPdf("datauristring");
+        const pureBase64 = pdfDataUri.split(",")[1];
 
-        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
-        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-          try {
-            await navigator.share({
-              files: [pdfFile],
-              title: fileName
-            });
+        if (actionMode === "share") {
+          if (window.AndroidApp && window.AndroidApp.shareBackupFile) {
+            window.AndroidApp.shareBackupFile(pureBase64, fileName);
             return;
-          } catch (shareErr) {}
+          }
+          const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
+          const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({ files: [pdfFile], title: fileName });
+            return;
+          }
         }
 
+        // الحفظ في التنزيلات على الجوال عبر تمرير Base64 النقي (تماماً مثل النسخة الاحتياطية)
         if (window.AndroidApp && window.AndroidApp.saveFile) {
-          const reader = new FileReader();
-          reader.onloadend = function () {
-            const cleanDataUrl = reader.result;
-            window.AndroidApp.saveFile(cleanDataUrl, fileName);
-            showToast("✅ تم حفظ الـ PDF في التنزيلات (افتحه من مدير الملفات)");
-          };
-          reader.readAsDataURL(pdfBlob);
+          window.AndroidApp.saveFile(pureBase64, fileName);
+          showToast("✅ تم حفظ ملف PDF السليم في التنزيلات!");
         } else {
-          const blobUrl = URL.createObjectURL(pdfBlob);
-          window.open(blobUrl, "_blank");
+          await html2pdf().set(opt).from(el).save();
+          showToast("✅ تم تنزيل ملف PDF بنجاح!");
         }
       } catch (err) {
-        if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
-        else window.print();
+        showToast("⚠️ تعذر التوليد: " + err.message);
       } finally {
         el.style.maxHeight = origMaxH;
         el.style.overflowY = origOverflow;
-        if (btn) btn.textContent = "📄 حفظ PDF";
+        if (btnSave) btnSave.textContent = "📄 حفظ PDF";
+        if (btnShare) btnShare.textContent = "📤 مشاركة PDF";
       }
     }
 
@@ -2049,7 +2052,8 @@
     function savePhotoCard() {
       const fileName = `kashf_${Date.now()}.png`;
       if (window.AndroidApp && window.AndroidApp.saveFile) {
-        window.AndroidApp.saveFile(lastCardDataUrl, fileName);
+        const pureBase64 = lastCardDataUrl.split(",")[1];
+        window.AndroidApp.saveFile(pureBase64, fileName);
       } else {
         const a = document.createElement("a");
         a.href = lastCardDataUrl;
@@ -2231,6 +2235,7 @@
       };
       reader.readAsText(file);
     }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }

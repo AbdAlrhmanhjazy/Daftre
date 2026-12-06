@@ -106,6 +106,8 @@
     .result-code-box { margin-top: 10px; background: #0B1411; border: 1px dashed var(--primary-light); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
     .code-display { font-size: 26px; font-weight: bold; color: #2DD4A8; letter-spacing: 5px; }
 
+    .conn-pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(20, 184, 150, 0.15); color: #2DD4A8; border: 1px solid rgba(20, 184, 150, 0.4); }
+
     .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #14B896; color: #062019; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 13px; z-index: 300; opacity: 0; pointer-events: none; transition: 0.25s; }
     .toast.show { opacity: 1; }
   </style>
@@ -125,7 +127,10 @@
   </div>
 
   <header>
-    <h1>🛡️ مركز قيادة دفتري (v3.2)</h1>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <h1>🛡️ مركز قيادة دفتري (v3.3)</h1>
+      <span id="conn-status-badge" class="conn-pill">🟢 متصل بالسحابة</span>
+    </div>
     <button class="btn btn-ghost" onclick="logoutAdmin()">خروج</button>
   </header>
 
@@ -235,8 +240,8 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-maint-msg" placeholder="رسالة الصيانة" />
-          <button class="btn btn-gold" onclick="saveSystemConfig()">حفظ الرسالة</button>
+          <input type="text" id="cfg-maint-msg" value="جاري ترقية الخوادم، سنعود خلال دقائق." placeholder="رسالة الصيانة" />
+          <button class="btn btn-gold" onclick="saveSystemConfig()">💾 حفظ الرسالة</button>
         </div>
       </div>
 
@@ -253,8 +258,8 @@
           </label>
         </div>
         <div class="form-row">
-          <input type="text" id="cfg-latest-ver" placeholder="رقم الإصدار الجديد (مثلاً: v3.2)" />
-          <button class="btn btn-primary" onclick="saveSystemConfig()">بث التحديث الآن</button>
+          <input type="text" id="cfg-latest-ver" value="v3.3" placeholder="رقم الإصدار الجديد (مثلاً: v3.3)" />
+          <button class="btn btn-primary" onclick="saveSystemConfig()">🚀 بث التحديث الآن</button>
         </div>
       </div>
     </div>
@@ -275,6 +280,8 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    // إجبار الاتصال عبر HTTP Long Polling لتفادي حظر QUIC في الشبكات
+    db.settings({ experimentalForceLongPolling: true, useFetchStreams: false });
 
     let allDevices = [];
     let allSales = [];
@@ -284,7 +291,7 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      setTimeout(() => t.classList.remove("show"), 2800);
     }
 
     function switchAdminTab(tab, btn) {
@@ -326,6 +333,8 @@
         updateTopStats();
         renderDevices();
         populateTargetDropdown();
+      }, (err) => {
+        document.getElementById("conn-status-badge").textContent = "🔴 خطأ في الاتصال";
       });
 
       db.collection("sales").orderBy("timestamp", "desc").onSnapshot((snap) => {
@@ -346,9 +355,9 @@
         if (!doc.exists) return;
         const cfg = doc.data();
         document.getElementById("cfg-maint-toggle").checked = !!cfg.maintenanceMode;
-        document.getElementById("cfg-maint-msg").value = cfg.maintenanceMessage || "";
+        if (cfg.maintenanceMessage) document.getElementById("cfg-maint-msg").value = cfg.maintenanceMessage;
         document.getElementById("cfg-update-toggle").checked = !!cfg.forceUpdate;
-        document.getElementById("cfg-latest-ver").value = cfg.latestVersion || "";
+        if (cfg.latestVersion) document.getElementById("cfg-latest-ver").value = cfg.latestVersion;
       });
     }
 
@@ -386,7 +395,7 @@
         }, { merge: true }).then(() => {
           showToast("📢 تم بث الإشعار لجميع العملاء بنجاح!");
           document.getElementById("msg-content-input").value = "";
-        });
+        }).catch(err => showToast("❌ فشل الإرسال: " + err.message));
       } else {
         db.collection("devices").doc(target).set({
           directMessage: msg,
@@ -394,7 +403,7 @@
         }, { merge: true }).then(() => {
           showToast(`📩 تم إرسال الرسالة الخاصة للجهاز #${target}`);
           document.getElementById("msg-content-input").value = "";
-        });
+        }).catch(err => showToast("❌ فشل الإرسال: " + err.message));
       }
     }
 
@@ -402,7 +411,8 @@
       db.collection("system").doc("config").set({
         broadcastMessage: "",
         broadcastId: ""
-      }, { merge: true }).then(() => showToast("تم إيقاف الإعلان العام"));
+      }, { merge: true }).then(() => showToast("تم إيقاف الإعلان العام"))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function renderSecurityLogs() {
@@ -490,7 +500,7 @@
         document.getElementById("gen-client-name").value = "";
         document.getElementById("gen-price-input").value = "";
         document.getElementById("gen-result-box").classList.add("hidden");
-      });
+      }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function renderDevices() {
@@ -523,7 +533,7 @@
               <div>
                 <div class="dev-title">${d.shopName || 'محل بدون اسم'} ${statusBadge} ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 مجموعة: ${d.shopGroup}</span>` : ''}</div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.2'})
+                  رقم الجهاز: <b style="color:#2DD4A8; letter-spacing:2px;">${devCode}</b> • كود التفعيل: <b style="color:#FBBF24;">${actCode}</b> • النظام: <b>${d.platform || '-'}</b> (${d.appVersion || 'v3.3'})
                 </div>
               </div>
               <span style="font-size:11px; color:var(--text-muted);">آخر ظهور: ${d.lastSeen || '-'}</span>
@@ -563,13 +573,15 @@
       const ownerPhone = document.getElementById(`phone-${devCode}`).value.trim();
       const shopGroup = document.getElementById(`group-${devCode}`).value.trim();
       db.collection("devices").doc(devCode).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
-        .then(() => showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`));
+        .then(() => showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function remoteResetClientPin(devCode) {
       if (!confirm(`هل تريد إلغاء قفل كلمة السر (PIN) عن بُعد للجهاز #${devCode}؟`)) return;
       db.collection("devices").doc(devCode).set({ resetPinNow: true }, { merge: true })
-        .then(() => showToast(`🔓 تم إرسال أمر فك قفل الـ PIN للجهاز #${devCode}`));
+        .then(() => showToast(`🔓 تم إرسال أمر فك قفل الـ PIN للجهاز #${devCode}`))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function downloadClientCloudBackup(devCode, shopName) {
@@ -591,7 +603,8 @@
       const oldCode = prompt(`أدخل رقم الجهاز القديم (6 أرقام) المراد نقل بياناته إلى الجهاز #${targetDevCode}:`);
       if (!oldCode || oldCode.trim().length !== 6) return;
       db.collection("devices").doc(targetDevCode).set({ restoreFromCode: oldCode.trim() }, { merge: true })
-        .then(() => showToast(`☁️ تم إرسال أمر الاستعادة السحابية للجهاز #${targetDevCode}`));
+        .then(() => showToast(`☁️ تم إرسال أمر الاستعادة السحابية للجهاز #${targetDevCode}`))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function renderSalesAndChart() {
@@ -637,14 +650,18 @@
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.2";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.3";
 
+      showToast("⏳ جاري حفظ وبث الإعدادات...");
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,
         maintenanceMessage: maintMsg,
         forceUpdate: forceUpd,
-        latestVersion: latestVer
-      }, { merge: true }).then(() => showToast("✅ تم تحديث إعدادات النظام وبثها لجميع الأجهزة"));
+        latestVersion: latestVer,
+        updatedAt: Date.now()
+      }, { merge: true })
+      .then(() => showToast("✅ تم تحديث إعدادات النظام وبثها لجميع الأجهزة بنجاح!"))
+      .catch(err => showToast("❌ تعذر الحفظ: " + err.message));
     }
 
     function copyText(txt, msg) {
@@ -653,7 +670,8 @@
 
     function toggleDeviceBlock(devCode, allowActive) {
       db.collection("devices").doc(devCode).set({ active: allowActive }, { merge: true })
-        .then(() => showToast(allowActive ? "تم تشغيل الجهاز ✅" : "تم إيقاف الجهاز ⛔"));
+        .then(() => showToast(allowActive ? "تم تشغيل الجهاز ✅" : "تم إيقاف الجهاز ⛔"))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function deleteDevice(devCode) {

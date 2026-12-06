@@ -1309,6 +1309,12 @@
       }
     }
 
+    function buildSmsUrl(phone, msg) {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const sep = isIOS ? "&" : "?";
+      return `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
+    }
+
     function sendBulkCustomerWA(personId) {
       const p = db.people.find(x => x.id === personId);
       const st = getPersonStats(personId);
@@ -1323,7 +1329,7 @@
       const st = getPersonStats(personId);
       if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل");
       const msg = `مرحباً ${p.name}، تحية طيبة من ${db.shopName}. الرصيد المستحق لديكم هو ${st.balance} ${db.currency}.`;
-      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+      window.location.href = buildSmsUrl(p.phone, msg);
     }
 
     function openCloseYearModal() {
@@ -2095,7 +2101,7 @@
       const st = getPersonStats(activePersonId);
       if (!p.phone) return showToast("⚠️ يرجى إضافة رقم جوال أولاً");
       const msg = `مرحباً ${p.name}، الرصيد المستحق لديكم لدى ${db.shopName} هو ${st.balance} ${db.currency}.`;
-      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+      window.location.href = buildSmsUrl(p.phone, msg);
     }
 
     function renderAllTransactions() {

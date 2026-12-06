@@ -13,6 +13,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
@@ -367,7 +368,7 @@
         <h2>التقارير والملخص العام</h2>
         <div style="display:flex; gap:6px;">
           <button class="btn-warn" onclick="openBulkMessageModal()">📣 رسائل جماعية</button>
-          <button class="btn-primary" style="padding:8px 12px; font-size:12px;" onclick="openGeneralReportStatement()">🖨️ كشف شامل PDF</button>
+          <button class="btn-primary" style="padding:8px 12px; font-size:12px;" onclick="openGeneralReportStatement()">📄 كشف شامل PDF</button>
         </div>
       </div>
       <div class="report-grid">
@@ -681,7 +682,7 @@
       </div>
       <div id="printable-statement" class="statement-paper"></div>
       <div class="modal-btns">
-        <button class="btn-primary" onclick="printStatement()">🖨️ طباعة / PDF</button>
+        <button class="btn-primary" id="btn-export-pdf" onclick="printStatement()">📄 حفظ PDF</button>
         <button class="btn-whatsapp" id="st-wa-btn" onclick="sendWhatsAppStatement()">💬 واتساب</button>
         <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
       </div>
@@ -1187,7 +1188,6 @@
       renderAllTransactions();
     }
 
-    // استيراد من جهات الاتصال مع نافذة السماح
     async function pickFromContacts() {
       if (window.AndroidApp && window.AndroidApp.openContactsWithPermission) {
         window.AndroidApp.openContactsWithPermission();
@@ -1210,7 +1210,6 @@
       }
     }
 
-    // البحث الصوتي مع نافذة السماح للميكروفون
     function startVoiceSearch() {
       if (window.AndroidApp && window.AndroidApp.startVoiceSearchWithPermission) {
         window.AndroidApp.startVoiceSearchWithPermission();
@@ -1691,52 +1690,74 @@
       const fromDate = document.getElementById("st-date-from").value;
       const toDate = document.getElementById("st-date-to").value;
 
-      let periodLabel = "تقرير مالي شامل لجميع الفترات";
+      let periodLabel = "كشف حساب بنكي شامل لجميع الحركات";
       if (fromDate && toDate) periodLabel = `من تاريخ: ${fromDate} إلى تاريخ: ${toDate}`;
       else if (fromDate) periodLabel = `من تاريخ: ${fromDate} حتى اليوم`;
       else if (toDate) periodLabel = `حتى تاريخ: ${toDate}`;
 
+      let allTxs = [...db.transactions].sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.id.localeCompare(b.id);
+      });
+
+      if (fromDate) allTxs = allTxs.filter(t => t.date >= fromDate);
+      if (toDate) allTxs = allTxs.filter(t => t.date <= toDate);
+
+      let runningBalance = 0;
+
+      const txRows = allTxs.map((t, i) => {
+        const p = db.people.find(x => x.id === t.personId);
+        const pName = p ? p.name : "طرف محذوف";
+        const isCust = !p || p.type === "customer";
+        const amt = Number(t.amount);
+
+        let delta = 0;
+        let typeLabel = "";
+        if (isCust) {
+          if (t.type === "debt") { delta = amt; typeLabel = "دين (لك)"; }
+          else { delta = -amt; typeLabel = t.type === "return" ? "مرتجع" : "دفعة سداد"; }
+        } else {
+          if (t.type === "debt") { delta = -amt; typeLabel = "بضاعة (عليك)"; }
+          else { delta = amt; typeLabel = t.type === "return" ? "مرتجع للتاجر" : "سداد لتاجر"; }
+        }
+        runningBalance += delta;
+        const isLast = i === allTxs.length - 1;
+
+        return `
+          <tr style="border-bottom:1px solid #cbd5e1; background:${isLast ? '#ecfdf5' : (i % 2 === 0 ? '#ffffff' : '#f8fafc')};">
+            <td style="padding:6px 4px; font-weight:bold;">${pName}</td>
+            <td style="padding:6px 4px;">${typeLabel} ${t.note ? '<br><span style="color:#64748b;font-size:10px;">' + t.note + '</span>' : ''}</td>
+            <td style="padding:6px 4px; font-weight:bold; color:${delta >= 0 ? '#be123c' : '#047857'}; direction:ltr; text-align:right;">${delta >= 0 ? '+' : ''}${delta} ${db.currency}</td>
+            <td style="padding:6px 4px; white-space:nowrap; font-size:10.5px; color:#334155;">${t.date}</td>
+            <td style="padding:6px 4px; font-weight:800; background:#f1f5f9; color:#0f172a; direction:ltr; text-align:right;">${runningBalance} ${db.currency}</td>
+          </tr>`;
+      }).join("");
+
       let custTotal = 0, suppTotal = 0;
-      const peopleSummary = db.people.map(p => {
-        let txs = db.transactions.filter(t => t.personId === p.id);
-        if (fromDate) txs = txs.filter(t => t.date >= fromDate);
-        if (toDate) txs = txs.filter(t => t.date <= toDate);
-
-        let debt = 0, paid = 0;
-        txs.forEach(t => {
-          if (t.type === "debt") debt += Number(t.amount);
-          else paid += Number(t.amount);
-        });
-        const bal = debt - paid;
-        if (p.type === "customer") custTotal += bal;
-        else suppTotal += bal;
-        return { ...p, bal, txCount: txs.length };
-      }).filter(p => p.bal !== 0 || p.txCount > 0);
-
-      const net = custTotal - suppTotal;
-      const peopleRows = peopleSummary.map((p, i) => `
-        <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-          <td style="padding:6px 4px;">${p.name}</td>
-          <td style="padding:6px 4px;">${p.type === 'customer' ? 'زبون (لك)' : 'تاجر (عليك)'}</td>
-          <td style="padding:6px 4px; font-weight:bold; color:${p.type === 'customer' ? '#be123c' : '#1d4ed8'};">${p.bal} ${db.currency}</td>
-        </tr>`).join("");
+      db.people.forEach(p => {
+        const st = getPersonStats(p.id);
+        if (p.type === "customer") custTotal += st.balance;
+        else suppTotal += st.balance;
+      });
 
       document.getElementById("printable-statement").innerHTML = `
         <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:8px; margin-bottom:10px;">
           ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
           <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
-          <div style="font-size:13px; font-weight:bold; margin-top:2px;">التقرير المالي الشامل (الزبائن والتجار)</div>
+          <div style="font-size:13px; font-weight:bold; margin-top:2px;">كشف حركات مالي تفصيلي (نظام الرصيد التراكمي)</div>
           <div style="font-size:11px; color:#475569;">${periodLabel}</div>
         </div>
-        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:12px;">
+        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:11px;">
           <thead>
             <tr style="background:#0B876B; color:#fff;">
               <th style="padding:6px 4px;">الاسم</th>
-              <th style="padding:6px 4px;">التصنيف</th>
-              <th style="padding:6px 4px;">الرصيد خلال الفترة</th>
+              <th style="padding:6px 4px;">البيان</th>
+              <th style="padding:6px 4px;">المبلغ</th>
+              <th style="padding:6px 4px;">التاريخ</th>
+              <th style="padding:6px 4px; background:#065f46;">الرصيد</th>
             </tr>
           </thead>
-          <tbody>${peopleRows || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>'}</tbody>
+          <tbody>${txRows || '<tr><td colspan="5" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>'}</tbody>
         </table>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
           <div style="display:flex; justify-content:space-between;">
@@ -1748,12 +1769,12 @@
             <strong style="color:#1d4ed8;">${suppTotal} ${db.currency}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; border-top:1px dashed #94a3b8; margin-top:4px; padding-top:4px; font-size:13.5px;">
-            <strong>الرصيد الصافي:</strong>
-            <strong style="color:#0f172a;">${net} ${db.currency}</strong>
+            <strong>الرصيد الصافي النهائي:</strong>
+            <strong style="color:#0f172a;">${custTotal - suppTotal} ${db.currency}</strong>
           </div>
         </div>
         <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
-          تاريخ الطباعة: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
+          تاريخ الإصدار: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
         </div>`;
     }
 
@@ -1782,7 +1803,10 @@
     }
 
     function getFilteredStatementTxs() {
-      let txs = db.transactions.filter(t => t.personId === activePersonId);
+      let txs = db.transactions.filter(t => t.personId === activePersonId).sort((a, b) => {
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return a.id.localeCompare(b.id);
+      });
       const fromDate = document.getElementById("st-date-from").value;
       const toDate = document.getElementById("st-date-to").value;
 
@@ -1795,48 +1819,80 @@
       const p = db.people.find(x => x.id === activePersonId);
       if (!p) return;
       const st = getPersonStats(activePersonId);
-      const txs = getFilteredStatementTxs();
       const fromDate = document.getElementById("st-date-from").value;
       const toDate = document.getElementById("st-date-to").value;
 
-      let periodLabel = "كشف شامل لجميع الحركات";
+      const allPersonTxs = db.transactions
+        .filter(t => t.personId === activePersonId)
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return a.id.localeCompare(b.id);
+        });
+
+      let openingBalance = 0;
+      const filteredTxs = [];
+
+      allPersonTxs.forEach(t => {
+        const delta = t.type === "debt" ? Number(t.amount) : -Number(t.amount);
+        if (fromDate && t.date < fromDate) {
+          openingBalance += delta;
+        } else if (!toDate || t.date <= toDate) {
+          filteredTxs.push(t);
+        }
+      });
+
+      let periodLabel = "كشف حساب بنكي شامل لجميع الحركات";
       if (fromDate && toDate) periodLabel = `من تاريخ: ${fromDate} إلى تاريخ: ${toDate}`;
       else if (fromDate) periodLabel = `من تاريخ: ${fromDate} حتى اليوم`;
       else if (toDate) periodLabel = `حتى تاريخ: ${toDate}`;
 
+      let runningBal = openingBalance;
       let periodDebt = 0, periodPaid = 0;
-      txs.forEach(t => {
-        if (t.type === "debt") periodDebt += Number(t.amount);
-        else periodPaid += Number(t.amount);
-      });
 
-      const rows = txs.map((t, index) => `
-        <tr style="border-bottom:1px solid #e2e8f0; background:${index % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-          <td style="padding:6px 4px;">${t.date}</td>
-          <td style="padding:6px 4px;">${t.type === 'debt' ? (p.type === 'customer' ? 'دين' : 'بضاعة') : (t.type === 'return' ? 'مرتجع' : 'دفعة')} ${t.note ? '(' + t.note + ')' : ''}</td>
-          <td style="padding:6px 4px; font-weight:bold; color:${t.type === 'debt' ? '#be123c' : '#047857'};">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</td>
-        </tr>`).join("");
+      const openingRow = fromDate ? `
+        <tr style="border-bottom:1px solid #cbd5e1; background:#f1f5f9; font-weight:bold;">
+          <td style="padding:6px 4px;">رصيد مدوّر سابق</td>
+          <td style="padding:6px 4px;">-</td>
+          <td style="padding:6px 4px; white-space:nowrap;">${fromDate}</td>
+          <td style="padding:6px 4px; direction:ltr; text-align:right;">${openingBalance} ${db.currency}</td>
+        </tr>` : "";
+
+      const rows = filteredTxs.map((t, index) => {
+        const amt = Number(t.amount);
+        if (t.type === "debt") { periodDebt += amt; runningBal += amt; }
+        else { periodPaid += amt; runningBal -= amt; }
+        const isLast = index === filteredTxs.length - 1;
+
+        return `
+          <tr style="border-bottom:1px solid #cbd5e1; background:${isLast ? '#ecfdf5' : (index % 2 === 0 ? '#ffffff' : '#f8fafc')};">
+            <td style="padding:6px 4px;">${t.type === 'debt' ? (p.type === 'customer' ? 'دين' : 'بضاعة') : (t.type === 'return' ? 'مرتجع' : 'دفعة')} ${t.note ? '(' + t.note + ')' : ''}</td>
+            <td style="padding:6px 4px; font-weight:bold; color:${t.type === 'debt' ? '#be123c' : '#047857'}; direction:ltr; text-align:right;">${t.type === 'debt' ? '+' : '-'}${amt} ${db.currency}</td>
+            <td style="padding:6px 4px; white-space:nowrap; font-size:10.5px; color:#334155;">${t.date}</td>
+            <td style="padding:6px 4px; font-weight:800; background:#f1f5f9; color:#0f172a; direction:ltr; text-align:right;">${runningBal} ${db.currency}</td>
+          </tr>`;
+      }).join("");
 
       document.getElementById("printable-statement").innerHTML = `
         <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:8px; margin-bottom:10px;">
           ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
           <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
-          <div style="font-size:12px; font-weight:bold; margin-top:2px;">كشف حساب تفصيلي</div>
+          <div style="font-size:12px; font-weight:bold; margin-top:2px;">كشف حساب تفصيلي (رصيد تراكمي)</div>
           <div style="font-size:11px; color:#475569; margin-top:2px;">${periodLabel}</div>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px; background:#f1f5f9; padding:7px 10px; border-radius:6px;">
           <span><strong>الطرف:</strong> ${p.name}</span>
           <span><strong>الجوال:</strong> ${p.phone || '-'}</span>
         </div>
-        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:12px;">
+        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:11.5px;">
           <thead>
             <tr style="background:#0B876B; color:#fff;">
-              <th style="padding:6px 4px;">التاريخ</th>
               <th style="padding:6px 4px;">البيان</th>
               <th style="padding:6px 4px;">المبلغ</th>
+              <th style="padding:6px 4px;">التاريخ</th>
+              <th style="padding:6px 4px; background:#065f46;">الرصيد</th>
             </tr>
           </thead>
-          <tbody>${rows || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>'}</tbody>
+          <tbody>${openingRow}${rows || (!openingRow ? '<tr><td colspan="4" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>' : '')}</tbody>
         </table>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
           <div style="display:flex; justify-content:space-between;">
@@ -1848,20 +1904,60 @@
             <strong style="color:#047857;">${periodPaid} ${db.currency}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; border-top:1px dashed #94a3b8; margin-top:4px; padding-top:4px; font-size:13.5px;">
-            <strong>الرصيد الإجمالي المتبقي:</strong>
+            <strong>الرصيد الإجمالي النهائي:</strong>
             <strong style="color:#0f172a;">${st.balance} ${db.currency}</strong>
           </div>
         </div>
         <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
-          تاريخ الطباعة: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
+          تاريخ الإصدار: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
         </div>`;
     }
 
-    function printStatement() {
-      if (window.AndroidApp && window.AndroidApp.printPage) {
-        window.AndroidApp.printPage();
-      } else {
-        window.print();
+    async function printStatement() {
+      const el = document.getElementById("printable-statement");
+      const btn = document.getElementById("btn-export-pdf");
+      const p = statementMode === "person" ? db.people.find(x => x.id === activePersonId) : null;
+      const cleanName = p ? p.name.replace(/\s+/g, "_") : "كشف_شامل";
+      const fileName = `كشف_${cleanName}_${new Date().toISOString().split("T")[0]}.pdf`;
+
+      if (typeof html2pdf === "undefined") {
+        if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
+        else window.print();
+        return;
+      }
+
+      if (btn) btn.textContent = "⏳ جاري إنشاء PDF...";
+      showToast("⏳ جاري تجهيز ملف الـ PDF...");
+
+      const origMaxH = el.style.maxHeight;
+      const origOverflow = el.style.overflowY;
+      el.style.maxHeight = "none";
+      el.style.overflowY = "visible";
+
+      try {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: fileName,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+
+        if (window.AndroidApp && window.AndroidApp.saveFile) {
+          const pdfDataUri = await html2pdf().set(opt).from(el).outputPdf("datauristring");
+          window.AndroidApp.saveFile(pdfDataUri, fileName);
+          showToast("✅ تم حفظ ملف الـ PDF في التنزيلات");
+        } else {
+          await html2pdf().set(opt).from(el).save();
+          showToast("✅ تم تحميل ملف الـ PDF بنجاح");
+        }
+      } catch (err) {
+        if (window.AndroidApp && window.AndroidApp.printPage) window.AndroidApp.printPage();
+        else window.print();
+      } finally {
+        el.style.maxHeight = origMaxH;
+        el.style.overflowY = origOverflow;
+        if (btn) btn.textContent = "📄 حفظ PDF";
       }
     }
 
@@ -1968,7 +2064,11 @@
       else if (toDate) periodTxt = `\nالفترة: حتى ${toDate}`;
 
       const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
-      const lines = txs.map(t => `• ${t.date}: ${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency} (${t.note || '-'})`).join("\n");
+      let bal = 0;
+      const lines = txs.map(t => {
+        bal += (t.type === 'debt' ? Number(t.amount) : -Number(t.amount));
+        return `• ${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency} (${t.note || '-'}) | ${t.date} | الرصيد: ${bal} ${db.currency}`;
+      }).join("\n");
       const msg = `*كشف حساب - ${db.shopName}*\nالاسم: ${p.name}${periodTxt}\n\nالحركات:\n${lines || 'لا توجد حركات في هذه الفترة'}\n\n*الرصيد المتبقي: ${st.balance} ${db.currency}*`;
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }

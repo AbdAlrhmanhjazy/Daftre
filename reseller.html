@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة موزّعي دفتري - استخراج أكواد التفعيل</title>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #0A100E;
+      --bg-card: #131D1A;
+      --bg-input: #1B2824;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --primary: #0B876B;
+      --primary-light: #14B896;
+      --gold: #F59E0B;
+      --danger: #EF4444;
+      --border: #23342F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding-bottom: 40px; }
+    .hidden { display: none !important; }
+
+    .login-overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #132A23, #0A100E 75%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .login-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; width: 100%; max-width: 370px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+    .badge-title { display: inline-block; background: linear-gradient(135deg, #0B876B, #14B896); padding: 7px 20px; border-radius: 14px; font-weight: bold; font-size: 18px; margin-bottom: 12px; }
+
+    header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; color: var(--primary-light); }
+
+    .container { max-width: 600px; margin: auto; padding: 16px; }
+
+    .quota-banner { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .q-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; text-align: center; }
+    .q-card span { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .q-card strong { font-size: 24px; color: #2DD4A8; }
+    .q-card.gold strong { color: var(--gold); }
+
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .panel-card h2 { font-size: 15px; margin-bottom: 12px; color: #E2E8F0; }
+
+    input { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 10px; }
+
+    .btn { border: none; padding: 11px 16px; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 13.5px; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; width: 100%; }
+    .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
+
+    .result-code-box { margin-top: 14px; background: #0B1411; border: 1px dashed var(--primary-light); border-radius: 14px; padding: 16px; text-align: center; }
+    .code-display { font-size: 32px; font-weight: bold; color: #2DD4A8; letter-spacing: 6px; margin: 8px 0; display: block; }
+
+    .history-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 10px 13px; border-radius: 11px; margin-bottom: 8px; font-size: 12.5px; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #14B896; color: #062019; padding: 10px 20px; border-radius: 20px; font-weight: bold; font-size: 13px; z-index: 300; opacity: 0; pointer-events: none; transition: 0.25s; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="reseller-login" class="login-overlay">
+    <div class="login-box">
+      <div class="badge-title">موزّعي دفتري</div>
+      <h2 style="margin-bottom:6px;">🤝 بوابة استخراج الأكواد</h2>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">أدخل رمز الدخول الخاص بك كموزّع معتمد</p>
+      <input type="password" id="res-pin-input" placeholder="••••••" style="text-align:center; font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') loginReseller()" />
+      <button class="btn btn-primary" onclick="loginReseller()">دخول البوابة</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>🤝 أهلاً بك، <span id="res-header-name">الموزّع</span></h1>
+    <button class="btn btn-ghost" style="padding:7px 12px; font-size:12px;" onclick="logoutReseller()">خروج</button>
+  </header>
+
+  <div class="container">
+    <div class="quota-banner">
+      <div class="q-card">
+        <span>رصيدك المتبقي</span>
+        <strong id="res-rem-quota">0</strong>
+        <span style="font-size:11px; margin-top:2px;">جهاز متاح للتفعيل</span>
+      </div>
+      <div class="q-card gold">
+        <span>الأجهزة المفعّلة بواسطتك</span>
+        <strong id="res-total-sold">0</strong>
+        <span style="font-size:11px; margin-top:2px;">عملية تفعيل ناجحة</span>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>🔑 استخراج كود تفعيل لزبون جديد</h2>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+        أدخل رقم الجهاز الظاهر في شاشة تطبيق الزبون (6 أرقام) واسم محله؛ سيتم خصم 1 من رصيدك تلقائياً.
+      </p>
+
+      <input type="number" id="client-dev-code" placeholder="رقم جهاز الزبون (6 أرقام)" />
+      <input type="text" id="client-shop-name" placeholder="اسم محل الزبون (إلزامي للتوثيق)" />
+      <button id="issue-btn" class="btn btn-primary" onclick="issueActivationCode()">🚀 استخراج كود التفعيل الآن</button>
+
+      <div id="issued-box" class="result-code-box hidden">
+        <span style="font-size:12px; color:var(--text-muted);">كود التفعيل الجاهز للزبون:</span>
+        <span class="code-display" id="issued-code-val">------</span>
+        <button class="btn btn-ghost" style="width:100%;" onclick="copyIssuedCode()">📋 نسخ الكود لإرساله للزبون</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h2>🧾 سجل عمليات التفعيل الخاصة بك</h2>
+      <div id="reseller-history">
+        <p style="text-align:center; color:var(--text-muted); font-size:12.5px;">لا توجد عمليات مسجلة بعد</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
+      authDomain: "daftari-ccb29.firebaseapp.com",
+      projectId: "daftari-ccb29",
+      storageBucket: "daftari-ccb29.firebasestorage.app",
+      messagingSenderId: "296017353619",
+      appId: "1:296017353619:web:c969c19b812c62db73e666",
+      measurementId: "G-2H48XSP80V"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    db.settings({ experimentalForceLongPolling: true, useFetchStreams: false });
+
+    let currentResellerId = null;
+    let currentResellerData = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function calculateExpectedCode(devNumStr) {
+      const num = parseInt(devNumStr, 10);
+      if (isNaN(num)) return "";
+      return (((num * 7919) + 202697) % 900000 + 100000).toString();
+    }
+
+    function loginReseller() {
+      const pin = document.getElementById("res-pin-input").value.trim();
+      if (!pin) return showToast("⚠️ أدخل رمز الدخول");
+
+      db.collection("resellers").where("pin", "==", pin).get().then((snap) => {
+        if (snap.empty) {
+          return showToast("⚠️ رمز الدخول غير صحيح");
+        }
+        const doc = snap.docs[0];
+        const data = doc.data();
+        if (data.active === false) {
+          return showToast("⛔ تم إيقاف حسابك مؤقتاً، تواصل مع الإدارة");
+        }
+        sessionStorage.setItem("daftari_reseller_id", doc.id);
+        startResellerSession(doc.id);
+      }).catch(err => showToast("❌ خطأ في الاتصال: " + err.message));
+    }
+
+    function logoutReseller() {
+      sessionStorage.removeItem("daftari_reseller_id");
+      location.reload();
+    }
+
+    window.addEventListener("load", () => {
+      const savedId = sessionStorage.getItem("daftari_reseller_id");
+      if (savedId) startResellerSession(savedId);
+    });
+
+    function startResellerSession(resId) {
+      currentResellerId = resId;
+      document.getElementById("reseller-login").classList.add("hidden");
+
+      db.collection("resellers").doc(resId).onSnapshot((doc) => {
+        if (!doc.exists || doc.data().active === false) {
+          logoutReseller();
+          return;
+        }
+        currentResellerData = doc.data();
+        document.getElementById("res-header-name").textContent = currentResellerData.name;
+        document.getElementById("res-rem-quota").textContent = currentResellerData.remainingQuota || 0;
+        document.getElementById("res-total-sold").textContent = currentResellerData.totalSold || 0;
+
+        loadResellerHistory(currentResellerData.name);
+      });
+    }
+
+    function loadResellerHistory(resName) {
+      db.collection("sales").where("resellerName", "==", resName).get().then((snap) => {
+        const items = [];
+        snap.forEach(d => items.push(d.data()));
+        items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        const box = document.getElementById("reseller-history");
+        box.innerHTML = items.length ? items.map(s => `
+          <div class="history-row">
+            <div>
+              <strong>${s.clientName}</strong> <span style="color:var(--text-muted);">(#${s.deviceCode})</span>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">التاريخ: ${s.dateStr}</div>
+            </div>
+            <strong style="color:#2DD4A8; letter-spacing:2px;">${s.activationCode}</strong>
+          </div>`).join("") : `<p style="text-align:center; color:var(--text-muted); font-size:12.5px;">لا توجد عمليات مسجلة بعد</p>`;
+      });
+    }
+
+    function issueActivationCode() {
+      if (!currentResellerData) return;
+      const quota = Number(currentResellerData.remainingQuota) || 0;
+      if (quota <= 0) {
+        return showToast("⛔ رصيدك انتهى (0 جهاز)! تواصل مع الإدارة لشحن رصيد جديد.");
+      }
+
+      const devCode = document.getElementById("client-dev-code").value.trim();
+      const shopName = document.getElementById("client-shop-name").value.trim();
+
+      if (devCode.length !== 6) return showToast("⚠️ رقم الجهاز يجب أن يتكون من 6 أرقام");
+      if (!shopName) return showToast("⚠️ اكتب اسم محل الزبون أولاً");
+
+      const actCode = calculateExpectedCode(devCode);
+      const now = new Date();
+      const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+      const btn = document.getElementById("issue-btn");
+      btn.disabled = true;
+      btn.textContent = "⏳ جاري التوليد والخصم...";
+
+      // خصم 1 من رصيد الموزع وزيادة مبيعاته
+      db.collection("resellers").doc(currentResellerId).update({
+        remainingQuota: quota - 1,
+        totalSold: (Number(currentResellerData.totalSold) || 0) + 1
+      }).then(() => {
+        // تسجيل العملية في سجل مبيعات الإدارة
+        return db.collection("sales").add({
+          deviceCode: devCode,
+          clientName: shopName,
+          activationCode: actCode,
+          price: Number(currentResellerData.netPricePerCode) || 0,
+          resellerName: currentResellerData.name,
+          dateStr: now.toLocaleDateString("ar-EG"),
+          monthKey: monthKey,
+          timestamp: Date.now()
+        });
+      }).then(() => {
+        // حفظ اسم المحل واسم الموزع في بطاقة الجهاز إن وجدت
+        db.collection("devices").doc(devCode).set({
+          ownerNote: `${shopName} (عبر الموزع: ${currentResellerData.name})`
+        }, { merge: true }).catch(() => {});
+
+        document.getElementById("issued-code-val").textContent = actCode;
+        document.getElementById("issued-box").classList.remove("hidden");
+        document.getElementById("client-dev-code").value = "";
+        document.getElementById("client-shop-name").value = "";
+        showToast("✅ تم استخراج الكود وخصم 1 من رصيدك بنجاح!");
+      }).catch(err => {
+        showToast("❌ حدث خطأ: " + err.message);
+      }).finally(() => {
+        btn.disabled = false;
+        btn.textContent = "🚀 استخراج كود التفعيل الآن";
+      });
+    }
+
+    function copyIssuedCode() {
+      const code = document.getElementById("issued-code-val").textContent;
+      navigator.clipboard.writeText(code).then(() => showToast("📋 تم نسخ الكود: " + code));
+    }
+  </script>
+</body>
+</html>

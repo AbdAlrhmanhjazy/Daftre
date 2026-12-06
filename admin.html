@@ -223,7 +223,7 @@
           </div>
         </h2>
         <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
-          لكل موزع أزرار مستقلة للتحكم في حسابه، شحن رصيده، أو إيقاف/تشغيل الجوالات التي باعها دفعة واحدة أو كل جوال على حدة.
+          لكل موزع أزرار مستقلة للتحكم في حسابه، شحن رصيده، أو إيقاف/تشغيل/حذف الجوالات التي باعها وتختفي تلقائياً من عنده.
         </p>
 
         <div class="form-row">
@@ -359,6 +359,7 @@
     let allSecurityLogs = [];
     let allResellers = [];
     let currentDevFilter = "all";
+    let activeResellerModalName = "";
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -408,6 +409,9 @@
         renderDevices();
         renderResellers();
         populateTargetDropdown();
+        if (activeResellerModalName && !document.getElementById("device-manage-modal").classList.contains("hidden")) {
+          openResellerDevicesModal(activeResellerModalName);
+        }
       }, () => {
         document.getElementById("conn-status-badge").textContent = "🔴 خطأ في الاتصال";
       });
@@ -418,6 +422,9 @@
         updateTopStats();
         renderSalesAndChart();
         renderResellers();
+        if (activeResellerModalName && !document.getElementById("device-manage-modal").classList.contains("hidden")) {
+          openResellerDevicesModal(activeResellerModalName);
+        }
       });
 
       db.collection("resellers").onSnapshot((snap) => {
@@ -492,10 +499,14 @@
     function getResellerDeviceCodes(resellerName) {
       const codes = new Set();
       allDevices.forEach(d => {
-        if (d.resellerName === resellerName) codes.add(d.deviceCode || d.id);
+        if (d.resellerName === resellerName && d.deleted !== true) {
+          codes.add(String(d.deviceCode || d.id));
+        }
       });
       allSales.forEach(s => {
-        if (s.resellerName === resellerName && s.deviceCode) codes.add(s.deviceCode);
+        if (s.resellerName === resellerName && s.deviceCode && s.deleted !== true) {
+          codes.add(String(s.deviceCode));
+        }
       });
       return Array.from(codes);
     }
@@ -511,7 +522,7 @@
       box.innerHTML = allResellers.map(r => {
         const devCodes = getResellerDeviceCodes(r.name);
         const activeCount = devCodes.filter(c => {
-          const d = allDevices.find(x => (x.deviceCode || x.id) === c);
+          const d = allDevices.find(x => String(x.deviceCode || x.id) === c);
           return !d || d.active !== false;
         }).length;
 
@@ -553,7 +564,7 @@
       if (!confirm(`هل تريد ${actionWord} جميع الجوالات التابعة للموزّع "${resellerName}" وعددها (${codes.length}) جوال؟`)) return;
 
       Promise.all(codes.map(code =>
-        db.collection("devices").doc(code).set({
+        db.collection("devices").doc(String(code)).set({
           active: allowActive,
           resellerName: resellerName
         }, { merge: true })
@@ -566,17 +577,18 @@
     }
 
     function openResellerDevicesModal(resellerName) {
+      activeResellerModalName = resellerName;
       const codes = getResellerDeviceCodes(resellerName);
       document.getElementById("modal-dev-title").textContent = `📱 جوالات الموزّع: ${resellerName} (${codes.length})`;
 
       if (!codes.length) {
-        document.getElementById("modal-dev-body").innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لم يقم هذا الموزّع بتفعيل أي جوال بعد.</p>`;
+        document.getElementById("modal-dev-body").innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد جوالات مسجلة لهذا الموزّع حالياً.</p>`;
         document.getElementById("device-manage-modal").classList.remove("hidden");
         return;
       }
 
       const rowsHtml = codes.map(code => {
-        const d = allDevices.find(x => (x.deviceCode || x.id) === code) || { deviceCode: code, shopName: "لم يفتح التطبيق بعد", active: true };
+        const d = allDevices.find(x => String(x.deviceCode || x.id) === String(code)) || { deviceCode: code, shopName: "لم يفتح التطبيق بعد", active: true };
         const isBlocked = d.active === false;
         const actCode = calculateExpectedCode(code);
 
@@ -597,6 +609,7 @@
                 : `<button class="btn btn-danger" onclick="toggleSingleResellerDevice('${code}', '${resellerName}', false)">⛔ إيقاف</button>`
               }
               <button class="btn btn-ghost" onclick="openDeviceModal('${code}')">⚙️</button>
+              <button class="btn btn-ghost" style="color:#F87171;" onclick="deleteDevice('${code}', '${resellerName}')" title="حذف نهائي من الإدارة والموزع">🗑️</button>
             </div>
           </div>`;
       }).join("");
@@ -612,12 +625,11 @@
     }
 
     function toggleSingleResellerDevice(devCode, resellerName, allowActive) {
-      db.collection("devices").doc(devCode).set({
+      db.collection("devices").doc(String(devCode)).set({
         active: allowActive,
         resellerName: resellerName
       }, { merge: true }).then(() => {
         showToast(allowActive ? `▶️ تم تشغيل الجوال #${devCode}` : `⛔ تم إيقاف الجوال #${devCode}`);
-        setTimeout(() => openResellerDevicesModal(resellerName), 250);
       });
     }
 
@@ -678,7 +690,7 @@
                (d.ownerNote || "").toLowerCase().includes(q) ||
                (d.resellerName || "").toLowerCase().includes(q) ||
                (d.ownerPhone || "").includes(q) ||
-               (d.deviceCode || d.id || "").includes(q);
+               String(d.deviceCode || d.id || "").includes(q);
       });
 
       if (sortBy === "tx_desc") {
@@ -696,7 +708,7 @@
       }
 
       container.innerHTML = list.map(d => {
-        const devCode = d.deviceCode || d.id;
+        const devCode = String(d.deviceCode || d.id);
         const isBlocked = d.active === false;
         const actCode = calculateExpectedCode(devCode);
         const displayTitle = d.ownerNote ? `${d.ownerNote} (${d.shopName || 'دفتري'})` : (d.shopName || 'محل بدون اسم');
@@ -736,11 +748,13 @@
     }
 
     function openDeviceModal(devCode) {
-      const d = allDevices.find(x => (x.deviceCode || x.id) === devCode) || { deviceCode: devCode };
+      activeResellerModalName = "";
+      const codeStr = String(devCode);
+      const d = allDevices.find(x => String(x.deviceCode || x.id) === codeStr) || { deviceCode: codeStr };
       const isBlocked = d.active === false;
-      const actCode = calculateExpectedCode(devCode);
+      const actCode = calculateExpectedCode(codeStr);
 
-      document.getElementById("modal-dev-title").textContent = `⚙️ إدارة الجهاز #${devCode}`;
+      document.getElementById("modal-dev-title").textContent = `⚙️ إدارة الجهاز #${codeStr}`;
       document.getElementById("modal-dev-body").innerHTML = `
         <div style="background:var(--bg-input); padding:10px 12px; border-radius:12px; margin-bottom:12px; font-size:12.5px; line-height:1.7;">
           <div>اسم التطبيق بالمحل: <b>${d.shopName || '-'}</b> • الإصدار: <b>${d.appVersion || 'v3.3'}</b></div>
@@ -749,36 +763,37 @@
         </div>
 
         <label style="font-size:12px; color:var(--text-muted);">اسم صاحب المحل / ملاحظة إدارية:</label>
-        <input type="text" id="modal-note-${devCode}" value="${d.ownerNote || ''}" placeholder="مثال: سوبرماركت الأمل - أبو محمد" style="width:100%; margin:4px 0 10px;" />
+        <input type="text" id="modal-note-${codeStr}" value="${d.ownerNote || ''}" placeholder="مثال: سوبرماركت الأمل - أبو محمد" style="width:100%; margin:4px 0 10px;" />
 
         <div class="modal-grid-2">
           <div>
             <label style="font-size:12px; color:var(--text-muted);">رقم واتساب الزبون:</label>
-            <input type="tel" id="modal-phone-${devCode}" value="${d.ownerPhone || ''}" placeholder="0599..." style="width:100%; margin-top:4px;" />
+            <input type="tel" id="modal-phone-${codeStr}" value="${d.ownerPhone || ''}" placeholder="0599..." style="width:100%; margin-top:4px;" />
           </div>
           <div>
             <label style="font-size:12px; color:var(--text-muted);">رمز ربط الشركاء (اختياري):</label>
-            <input type="text" id="modal-group-${devCode}" value="${d.shopGroup || ''}" placeholder="مثال: SHOP1" style="width:100%; margin-top:4px;" />
+            <input type="text" id="modal-group-${codeStr}" value="${d.shopGroup || ''}" placeholder="مثال: SHOP1" style="width:100%; margin-top:4px;" />
           </div>
         </div>
 
-        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px; margin-bottom:12px;" onclick="saveDeviceFromModal('${devCode}')">💾 حفظ التعديلات</button>
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px; margin-bottom:12px;" onclick="saveDeviceFromModal('${codeStr}')">💾 حفظ التعديلات</button>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; border-top:1px dashed var(--border); padding-top:12px;">
-          <button class="btn btn-gold" style="justify-content:center;" onclick="remoteResetClientPin('${devCode}')">🔓 فك قفل PIN</button>
-          <button class="btn btn-blue" style="justify-content:center;" onclick="downloadClientCloudBackup('${devCode}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
-          <button class="btn btn-ghost" style="justify-content:center;" onclick="pushCloudRestoreToDevice('${devCode}')">☁️ استرجاع من جهاز قديم</button>
+          <button class="btn btn-gold" style="justify-content:center;" onclick="remoteResetClientPin('${codeStr}')">🔓 فك قفل PIN</button>
+          <button class="btn btn-blue" style="justify-content:center;" onclick="downloadClientCloudBackup('${codeStr}', '${d.shopName || 'client'}')">📥 تنزيل نسخة العميل</button>
+          <button class="btn btn-ghost" style="justify-content:center;" onclick="pushCloudRestoreToDevice('${codeStr}')">☁️ استرجاع من جهاز قديم</button>
           ${isBlocked
-            ? `<button class="btn btn-success" style="justify-content:center;" onclick="toggleDeviceBlock('${devCode}', true); closeDeviceModal();">▶️ إعادة تشغيل الجهاز</button>`
-            : `<button class="btn btn-danger" style="justify-content:center;" onclick="toggleDeviceBlock('${devCode}', false); closeDeviceModal();">⛔ إيقاف الجهاز</button>`
+            ? `<button class="btn btn-success" style="justify-content:center;" onclick="toggleDeviceBlock('${codeStr}', true); closeDeviceModal();">▶️ إعادة تشغيل الجهاز</button>`
+            : `<button class="btn btn-danger" style="justify-content:center;" onclick="toggleDeviceBlock('${codeStr}', false); closeDeviceModal();">⛔ إيقاف الجهاز</button>`
           }
         </div>
-        <button class="btn btn-ghost" style="width:100%; justify-content:center; color:#F87171; margin-top:8px;" onclick="deleteDevice('${devCode}'); closeDeviceModal();">🗑️ حذف سجل الجهاز نهائياً</button>
+        <button class="btn btn-ghost" style="width:100%; justify-content:center; color:#F87171; margin-top:8px;" onclick="deleteDevice('${codeStr}')">🗑️ حذف سجل الجهاز نهائياً (من الإدارة والموزع)</button>
       `;
       document.getElementById("device-manage-modal").classList.remove("hidden");
     }
 
     function closeDeviceModal() {
+      activeResellerModalName = "";
       document.getElementById("device-manage-modal").classList.add("hidden");
     }
 
@@ -786,7 +801,7 @@
       const ownerNote = document.getElementById(`modal-note-${devCode}`).value.trim();
       const ownerPhone = document.getElementById(`modal-phone-${devCode}`).value.trim();
       const shopGroup = document.getElementById(`modal-group-${devCode}`).value.trim();
-      db.collection("devices").doc(devCode).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
+      db.collection("devices").doc(String(devCode)).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
         .then(() => {
           showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`);
           closeDeviceModal();
@@ -928,7 +943,7 @@
           document.getElementById("msg-content-input").value = "";
         }).catch(err => showToast("❌ فشل الإرسال: " + err.message));
       } else {
-        db.collection("devices").doc(target).set({
+        db.collection("devices").doc(String(target)).set({
           directMessage: msg,
           directMessageId: msgId
         }, { merge: true }).then(() => {
@@ -973,13 +988,13 @@
 
     function remoteResetClientPin(devCode) {
       if (!confirm(`هل تريد إلغاء قفل كلمة السر (PIN) عن بُعد للجهاز #${devCode}؟`)) return;
-      db.collection("devices").doc(devCode).set({ resetPinNow: true }, { merge: true })
+      db.collection("devices").doc(String(devCode)).set({ resetPinNow: true }, { merge: true })
         .then(() => showToast(`🔓 تم إرسال أمر فك قفل الـ PIN للجهاز #${devCode}`))
         .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function downloadClientCloudBackup(devCode, shopName) {
-      db.collection("backups").doc(devCode).get().then((doc) => {
+      db.collection("backups").doc(String(devCode)).get().then((doc) => {
         if (!doc.exists || !doc.data().payload) {
           showToast("⚠️ لا توجد نسخة سحابية مرفوعة لهذا الجهاز بعد");
           return;
@@ -996,7 +1011,7 @@
     function pushCloudRestoreToDevice(targetDevCode) {
       const oldCode = prompt(`أدخل رقم الجهاز القديم (6 أرقام) المراد نقل بياناته إلى الجهاز #${targetDevCode}:`);
       if (!oldCode || oldCode.trim().length !== 6) return;
-      db.collection("devices").doc(targetDevCode).set({ restoreFromCode: oldCode.trim() }, { merge: true })
+      db.collection("devices").doc(String(targetDevCode)).set({ restoreFromCode: oldCode.trim() }, { merge: true })
         .then(() => showToast(`☁️ تم إرسال أمر الاستعادة السحابية للجهاز #${targetDevCode}`))
         .catch(err => showToast("❌ خطأ: " + err.message));
     }
@@ -1024,14 +1039,61 @@
     }
 
     function toggleDeviceBlock(devCode, allowActive) {
-      db.collection("devices").doc(devCode).set({ active: allowActive }, { merge: true })
+      db.collection("devices").doc(String(devCode)).set({ active: allowActive }, { merge: true })
         .then(() => showToast(allowActive ? "تم تشغيل الجهاز ✅" : "تم إيقاف الجهاز ⛔"))
         .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
-    function deleteDevice(devCode) {
-      if (!confirm("هل تريد حذف سجل هذا الجهاز؟")) return;
-      db.collection("devices").doc(devCode).delete().then(() => showToast("تم حذف الجهاز 🗑️"));
+    async function deleteDevice(devCode, keepResellerModal = "") {
+      const codeStr = String(devCode).trim();
+      if (!confirm(`هل تريد حذف سجل الجهاز #${codeStr} نهائياً من الإدارة ومن قائمة الموزّع؟`)) return;
+
+      showToast("⏳ جاري الحذف من الإدارة والموزّع...");
+
+      try {
+        const tasks = [];
+
+        // 1. حذف المستند المباشر في devices
+        tasks.push(db.collection("devices").doc(codeStr).delete().catch(() => {}));
+
+        // 2. حذف أي مستندات مطابقة لرقم الجهاز في devices (في حال كان id مختلفاً)
+        allDevices.forEach(d => {
+          if (String(d.deviceCode) === codeStr || String(d.id) === codeStr) {
+            tasks.push(db.collection("devices").doc(String(d.id)).delete().catch(() => {}));
+          }
+        });
+
+        // 3. حذف سجل البيع المرتبط بالجهاز من sales حتى يختفي تلقائياً من قائمة جوالات الموزع
+        allSales.forEach(s => {
+          if (String(s.deviceCode) === codeStr) {
+            tasks.push(db.collection("sales").doc(String(s.id)).delete().catch(() => {}));
+          }
+        });
+
+        // 4. حذف النسخة الاحتياطية السحابية للجهاز إن وجدت
+        tasks.push(db.collection("backups").doc(codeStr).delete().catch(() => {}));
+
+        await Promise.all(tasks);
+
+        // تحديث القائمة المحلية فوراً
+        allDevices = allDevices.filter(d => String(d.deviceCode) !== codeStr && String(d.id) !== codeStr);
+        allSales = allSales.filter(s => String(s.deviceCode) !== codeStr);
+
+        updateTopStats();
+        renderDevices();
+        renderSalesAndChart();
+        renderResellers();
+
+        if (keepResellerModal) {
+          openResellerDevicesModal(keepResellerModal);
+        } else {
+          closeDeviceModal();
+        }
+
+        showToast(`✅ تم حذف الجهاز #${codeStr} نهائياً من الإدارة ومن عند الموزّع!`);
+      } catch (err) {
+        showToast("❌ تعذر الحذف: " + err.message);
+      }
     }
   </script>
 </body>

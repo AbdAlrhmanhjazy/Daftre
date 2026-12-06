@@ -73,7 +73,7 @@
       <div class="badge-title">موزّعي دفتري</div>
       <h2 style="margin-bottom:6px;">🤝 بوابة استخراج الأكواد</h2>
       <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">أدخل رمز الدخول الخاص بك</p>
-      <input type="password" id="res-pin-input" placeholder="••••••" style="font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') loginReseller()" />
+      <input type="text" inputmode="numeric" id="res-pin-input" placeholder="••••••" style="font-size:22px; letter-spacing:6px;" onkeyup="if(event.key==='Enter') loginReseller()" />
       <button class="btn btn-primary" onclick="loginReseller()">دخول البوابة</button>
     </div>
   </div>
@@ -106,7 +106,7 @@
         أدخل رقم الجهاز الظاهر لدى الزبون (6 أرقام فقط):
       </p>
 
-      <input type="number" id="client-dev-code" placeholder="000000" />
+      <input type="text" inputmode="numeric" id="client-dev-code" placeholder="000000" />
       <button id="issue-btn" class="btn btn-primary" onclick="issueActivationCode()">🚀 استخراج كود التفعيل</button>
 
       <div id="issued-box" class="result-code-box hidden">
@@ -150,6 +150,13 @@
     let resellerState = null;
     let salesUnsubscribe = null;
 
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .trim();
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
@@ -172,7 +179,7 @@
     window.addEventListener("offline", updateNetBadge);
 
     function calculateExpectedCode(devNumStr) {
-      const num = parseInt(devNumStr, 10);
+      const num = parseInt(normalizeDigits(devNumStr), 10);
       if (isNaN(num)) return "";
       return (((num * 7919) + 202697) % 900000 + 100000).toString();
     }
@@ -202,46 +209,63 @@
     }
 
     function loginReseller() {
-      const pin = document.getElementById("res-pin-input").value.trim();
+      const pin = normalizeDigits(document.getElementById("res-pin-input").value);
       if (!pin) return showToast("⚠️ أدخل رمز الدخول");
 
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached.pin === pin && cached.active !== false) {
-          currentResellerId = cached.id;
-          resellerState = cached;
-          document.getElementById("reseller-login").classList.add("hidden");
-          renderUI();
-          if (navigator.onLine) attachCloudListener(cached.id, cached.name);
-          return;
+        try {
+          const cached = JSON.parse(cachedRaw);
+          if (normalizeDigits(cached.pin) === pin && cached.active !== false) {
+            currentResellerId = cached.id;
+            resellerState = cached;
+            document.getElementById("reseller-login").classList.add("hidden");
+            renderUI();
+            if (navigator.onLine) attachCloudListener(cached.id, cached.name);
+            return;
+          }
+        } catch (e) {
+          localStorage.removeItem(CACHE_KEY);
         }
       }
 
       if (!navigator.onLine) {
-        return showToast("⚠️ يجب الاتصال بالإنترنت لأول تسجيل دخول فقط");
+        return showToast("⚠️ يجب الاتصال بالإنترنت لتسجيل الدخول");
       }
 
-      db.collection("resellers").where("pin", "==", pin).get().then((snap) => {
-        if (snap.empty) return showToast("⚠️ رمز الدخول غير صحيح");
-        const doc = snap.docs[0];
-        const data = doc.data();
+      showToast("⏳ جاري التحقق من الرمز...");
+
+      db.collection("resellers").get().then((snap) => {
+        if (snap.empty) return showToast("⚠️ لا يوجد موزعون مسجلون في النظام");
+
+        let matchedDoc = null;
+        snap.forEach((doc) => {
+          const d = doc.data();
+          if (normalizeDigits(d.pin) === pin) {
+            matchedDoc = doc;
+          }
+        });
+
+        if (!matchedDoc) return showToast("⚠️ رمز الدخول غير صحيح");
+
+        const data = matchedDoc.data();
         if (data.active === false) return showToast("⛔ تم إيقاف حسابك، تواصل مع الإدارة");
 
-        currentResellerId = doc.id;
+        currentResellerId = matchedDoc.id;
         saveLocalCache({
-          id: doc.id,
+          id: matchedDoc.id,
           name: data.name,
-          pin: data.pin,
+          pin: normalizeDigits(data.pin),
           remainingQuota: Number(data.remainingQuota) || 0,
           totalSold: Number(data.totalSold) || 0,
           netPricePerCode: Number(data.netPricePerCode) || 0,
           active: true,
-          history: (resellerState && resellerState.history) || []
+          history: []
         });
         document.getElementById("reseller-login").classList.add("hidden");
-        attachCloudListener(doc.id, data.name);
-      }).catch(err => showToast("❌ خطأ: " + err.message));
+        attachCloudListener(matchedDoc.id, data.name);
+        showToast("✅ أهلاً بك يا " + data.name);
+      }).catch(err => showToast("❌ خطأ في الاتصال: " + err.message));
     }
 
     function logoutReseller() {
@@ -254,13 +278,17 @@
       updateNetBadge();
       const cachedRaw = localStorage.getItem(CACHE_KEY);
       if (cachedRaw) {
-        const cached = JSON.parse(cachedRaw);
-        if (cached && cached.id && cached.active !== false) {
-          currentResellerId = cached.id;
-          resellerState = cached;
-          document.getElementById("reseller-login").classList.add("hidden");
-          renderUI();
-          if (navigator.onLine) attachCloudListener(cached.id, cached.name);
+        try {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.id && cached.active !== false) {
+            currentResellerId = cached.id;
+            resellerState = cached;
+            document.getElementById("reseller-login").classList.add("hidden");
+            renderUI();
+            if (navigator.onLine) attachCloudListener(cached.id, cached.name);
+          }
+        } catch (e) {
+          localStorage.removeItem(CACHE_KEY);
         }
       }
     });
@@ -281,7 +309,7 @@
           ...resellerState,
           id: doc.id,
           name: data.name,
-          pin: data.pin,
+          pin: normalizeDigits(data.pin),
           remainingQuota: Number(data.remainingQuota) || 0,
           totalSold: Number(data.totalSold) || 0,
           netPricePerCode: Number(data.netPricePerCode) || 0,
@@ -289,7 +317,6 @@
         });
       });
 
-      // مستمع حي لسجل مبيعات هذا الموزع: أي جهاز تحذفه الإدارة يختفي تلقائياً من هنا
       const targetName = resellerName || (resellerState && resellerState.name);
       if (targetName) {
         if (salesUnsubscribe) salesUnsubscribe();
@@ -329,7 +356,7 @@
         return showToast("⛔ رصيدك انتهى (0)! تواصل مع الإدارة لشحن رصيد جديد.");
       }
 
-      const devCode = document.getElementById("client-dev-code").value.trim();
+      const devCode = normalizeDigits(document.getElementById("client-dev-code").value);
       if (devCode.length !== 6) return showToast("⚠️ أدخل رقم الجهاز المكون من 6 أرقام");
 
       const actCode = calculateExpectedCode(devCode);
@@ -390,7 +417,6 @@
             timestamp: item.timestamp
           });
 
-          // ربط رقم الجوال باسم الموزع في قاعدة الأجهزة للتحكم المباشر
           await db.collection("devices").doc(String(item.deviceCode)).set({
             deviceCode: String(item.deviceCode),
             resellerName: resellerState.name
@@ -406,7 +432,6 @@
         const cleanHist = (resellerState.history || []).map(h => ({ ...h, pending: false }));
         saveLocalCache({ ...resellerState, history: cleanHist });
       } catch (e) {
-        // يعيد المحاولة تلقائياً عند استقرار الإنترنت
       } finally {
         isSyncing = false;
       }

@@ -148,6 +148,7 @@
 
     let currentResellerId = null;
     let resellerState = null;
+    let salesUnsubscribe = null;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -212,7 +213,7 @@
           resellerState = cached;
           document.getElementById("reseller-login").classList.add("hidden");
           renderUI();
-          if (navigator.onLine) attachCloudListener(cached.id);
+          if (navigator.onLine) attachCloudListener(cached.id, cached.name);
           return;
         }
       }
@@ -239,11 +240,12 @@
           history: (resellerState && resellerState.history) || []
         });
         document.getElementById("reseller-login").classList.add("hidden");
-        attachCloudListener(doc.id);
+        attachCloudListener(doc.id, data.name);
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function logoutReseller() {
+      if (salesUnsubscribe) salesUnsubscribe();
       localStorage.removeItem(CACHE_KEY);
       location.reload();
     }
@@ -258,12 +260,12 @@
           resellerState = cached;
           document.getElementById("reseller-login").classList.add("hidden");
           renderUI();
-          if (navigator.onLine) attachCloudListener(cached.id);
+          if (navigator.onLine) attachCloudListener(cached.id, cached.name);
         }
       }
     });
 
-    function attachCloudListener(resId) {
+    function attachCloudListener(resId, resellerName) {
       db.collection("resellers").doc(resId).onSnapshot((doc) => {
         if (!doc.exists || doc.data().active === false) {
           logoutReseller();
@@ -286,6 +288,39 @@
           active: true
         });
       });
+
+      // مستمع حي لسجل مبيعات هذا الموزع: أي جهاز تحذفه الإدارة يختفي تلقائياً من هنا
+      const targetName = resellerName || (resellerState && resellerState.name);
+      if (targetName) {
+        if (salesUnsubscribe) salesUnsubscribe();
+        salesUnsubscribe = db.collection("sales")
+          .where("resellerName", "==", targetName)
+          .onSnapshot((snap) => {
+            const pendingQueue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+            if (pendingQueue.length > 0) return;
+
+            const cloudHistory = [];
+            snap.forEach((doc) => {
+              const s = doc.data();
+              if (s.deleted !== true) {
+                cloudHistory.push({
+                  deviceCode: String(s.deviceCode || ""),
+                  activationCode: s.activationCode || calculateExpectedCode(s.deviceCode),
+                  dateStr: s.dateStr || "",
+                  timestamp: s.timestamp || 0,
+                  pending: false
+                });
+              }
+            });
+
+            cloudHistory.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            saveLocalCache({
+              ...resellerState,
+              history: cloudHistory.slice(0, 30)
+            });
+          });
+      }
     }
 
     function issueActivationCode() {
@@ -345,7 +380,7 @@
       try {
         for (const item of queue) {
           await db.collection("sales").add({
-            deviceCode: item.deviceCode,
+            deviceCode: String(item.deviceCode),
             clientName: `تفعيل موزع (#${item.deviceCode})`,
             activationCode: item.activationCode,
             price: Number(resellerState.netPricePerCode) || 0,
@@ -356,8 +391,8 @@
           });
 
           // ربط رقم الجوال باسم الموزع في قاعدة الأجهزة للتحكم المباشر
-          await db.collection("devices").doc(item.deviceCode).set({
-            deviceCode: item.deviceCode,
+          await db.collection("devices").doc(String(item.deviceCode)).set({
+            deviceCode: String(item.deviceCode),
             resellerName: resellerState.name
           }, { merge: true });
         }

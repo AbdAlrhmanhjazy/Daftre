@@ -530,7 +530,7 @@
     </button>
   </nav>
 
-  <!-- نافذة الرسائل الجماعية الفردية لكل زبون بمبلغ دينه -->
+  <!-- نافذة الرسائل الجماعية الفردية لكل زبون بمبلغ دينه مع زر التالي -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير الفردية للزبائن</h3>
@@ -542,9 +542,11 @@
         <button type="button" class="btn-danger" style="font-size:12px; padding:10px;" onclick="stopBulkSending()">⏹️ إيقاف</button>
       </div>
 
+      <div id="bulk-queue-runner" class="hidden" style="background:var(--bg-input); border:1px solid var(--primary-light); border-radius:14px; padding:12px; margin-bottom:10px;"></div>
+
       <input type="text" id="bulk-search-input" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="renderBulkMessageList()" style="margin-top:0;" />
       <div id="bulk-msg-list" style="max-height:48vh; overflow-y:auto;"></div>
-      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="stopBulkSending(); closeModals();">إغلاق</button>
+      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="stopBulkSending(true); closeModals();">إغلاق</button>
     </div>
   </div>
 
@@ -1327,21 +1329,21 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
-    /* ==================== الرسائل الجماعية الفردية لكل زبون بمبلغ دينه ==================== */
-    let bulkTimers = [];
+    /* ==================== الرسائل الجماعية الفردية المتسلسلة (مع زر التالي) ==================== */
+    let bulkQueueList = [];
+    let bulkCurrentIndex = 0;
+    let bulkChannelMode = "wa";
 
     function formatExactCustomerDebtMsg(name, balance) {
       return `مرحباً ${name}، تحية طيبة من ${db.shopName}. الرصيد المستحق لديكم هو ${balance} ${db.currency}.`;
     }
 
-    function clearBulkTimers() {
-      bulkTimers.forEach(id => clearTimeout(id));
-      bulkTimers = [];
-    }
-
-    function stopBulkSending() {
-      clearBulkTimers();
-      showToast("⏹️ تم إيقاف الإرسال الجماعي");
+    function stopBulkSending(silent = false) {
+      bulkQueueList = [];
+      bulkCurrentIndex = 0;
+      const bar = document.getElementById("bulk-queue-runner");
+      if (bar) bar.classList.add("hidden");
+      if (!silent) showToast("⏹️ تم إيقاف قائمة الإرسال الجماعي");
     }
 
     function getDebtorCustomersWithPhone() {
@@ -1353,6 +1355,7 @@
     }
 
     function openBulkMessageModal() {
+      stopBulkSending(true);
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
       document.getElementById("modal-bulk-msg").classList.remove("hidden");
@@ -1390,37 +1393,75 @@
       return `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
     }
 
-    function sendBulkAllSMS() {
+    function startSequentialBulk(mode) {
       const list = getDebtorCustomersWithPhone();
       if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
-      clearBulkTimers();
+      bulkQueueList = list;
+      bulkCurrentIndex = 0;
+      bulkChannelMode = mode;
+      renderBulkQueueRunner();
+    }
 
-      showToast(`✉️ إرسال رسائل SMS فردية لـ (${list.length}) زبون...`);
-      list.forEach((p, idx) => {
-        const timerId = setTimeout(() => {
-          const msg = formatExactCustomerDebtMsg(p.name, p.stats.balance);
-          window.location.href = buildSmsUrl(p.phone.replace(/\s+/g, ""), msg);
-        }, idx * 1400);
-        bulkTimers.push(timerId);
-      });
+    function renderBulkQueueRunner() {
+      const runner = document.getElementById("bulk-queue-runner");
+      if (!runner) return;
+
+      if (!bulkQueueList.length || bulkCurrentIndex >= bulkQueueList.length) {
+        runner.classList.add("hidden");
+        if (bulkQueueList.length > 0 && bulkCurrentIndex >= bulkQueueList.length) {
+          showToast("✅ تم إنهاء إرسال الرسائل لجميع الزبائن!");
+          bulkQueueList = [];
+          bulkCurrentIndex = 0;
+        }
+        return;
+      }
+
+      const item = bulkQueueList[bulkCurrentIndex];
+      const msgText = formatExactCustomerDebtMsg(item.name, item.stats.balance);
+      const chLabel = bulkChannelMode === "wa" ? "💬 واتساب" : "✉️ SMS";
+
+      runner.classList.remove("hidden");
+      runner.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
+          <strong style="color:#2DD4A8;">إرسال فردي (${bulkCurrentIndex + 1} من ${bulkQueueList.length}) • ${chLabel}</strong>
+          <button type="button" class="btn-danger" style="padding:4px 10px; font-size:11px;" onclick="stopBulkSending()">⏹️ إيقاف</button>
+        </div>
+        <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">${item.name} — <span style="color:#E11D48;">${item.stats.balance} ${db.currency}</span></div>
+        <div style="font-size:11.5px; color:var(--text-muted); background:rgba(0,0,0,0.25); padding:8px; border-radius:9px; margin-bottom:8px; line-height:1.5;">${msgText}</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-primary" style="flex:2; padding:10px; font-size:12.5px;" onclick="dispatchCurrentBulkItem()">🚀 إرسال الآن لـ ${item.name}</button>
+          <button type="button" class="btn-outline" style="flex:1; padding:10px; font-size:12px;" onclick="skipOrNextBulkItem()">⏭️ التالي</button>
+        </div>
+      `;
+    }
+
+    function dispatchCurrentBulkItem() {
+      const item = bulkQueueList[bulkCurrentIndex];
+      if (!item) return;
+      const msg = formatExactCustomerDebtMsg(item.name, item.stats.balance);
+
+      if (bulkChannelMode === "wa") {
+        const cleanPhone = item.phone.replace(/^0/, "970").replace(/\D/g, "");
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        window.location.href = buildSmsUrl(item.phone.replace(/\s+/g, ""), msg);
+      }
+
+      bulkCurrentIndex++;
+      renderBulkQueueRunner();
+    }
+
+    function skipOrNextBulkItem() {
+      bulkCurrentIndex++;
+      renderBulkQueueRunner();
+    }
+
+    function sendBulkAllSMS() {
+      startSequentialBulk("sms");
     }
 
     function sendBulkAllWhatsApp() {
-      const list = getDebtorCustomersWithPhone();
-      if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
-      clearBulkTimers();
-
-      if (!confirm(`سيتم إرسال رسالة فردية عبر واتساب لكل زبون باسمه ومبلغ دينه (${list.length} زبائن). هل تريد المتابعة؟`)) return;
-
-      list.forEach((p, idx) => {
-        const timerId = setTimeout(() => {
-          const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
-          const msg = formatExactCustomerDebtMsg(p.name, p.stats.balance);
-          showToast(`💬 رسالة (${idx + 1} / ${list.length}) إلى ${p.name}`);
-          window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
-        }, idx * 1500);
-        bulkTimers.push(timerId);
-      });
+      startSequentialBulk("wa");
     }
 
     function sendBulkCustomerWA(personId) {

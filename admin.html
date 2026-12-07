@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>لوحة إدارة دفتري - مركز القيادة</title>
+  <title>لوحة إدارة دفتري - مركز القيادة والرادار الحي</title>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -27,33 +27,40 @@
     body { background: var(--bg-main); color: var(--text-main); padding-bottom: 85px; }
     .hidden { display: none !important; }
 
-    /* شاشة الدخول */
     .login-overlay { position: fixed; inset: 0; background: radial-gradient(circle at top, #132A23, #0A100E 75%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
     .login-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 30px 24px; width: 100%; max-width: 370px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
     .badge-title { display: inline-block; background: linear-gradient(135deg, #0B876B, #14B896); padding: 8px 22px; border-radius: 14px; font-weight: bold; font-size: 18px; margin-bottom: 14px; }
 
-    /* الشريط العلوي */
-    header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40; }
-    header h1 { font-size: 16px; color: var(--primary-light); font-weight: 800; }
+    header { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40; }
+    header h1 { font-size: 15.5px; color: var(--primary-light); font-weight: 800; }
     .conn-pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: rgba(20, 184, 150, 0.14); color: #2DD4A8; border: 1px solid rgba(20, 184, 150, 0.35); }
 
-    /* الحاوية الرئيسية */
-    .container { max-width: 960px; margin: auto; padding: 16px; }
+    .container { max-width: 960px; margin: auto; padding: 14px; }
 
-    /* شريط التنقل المنظم (4 أقسام رئيسية) */
-    .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+    /* غرفة العمليات والرادار الحي */
+    .radar-panel { background: linear-gradient(135deg, #0E1F1A, #132520); border: 1px solid rgba(20, 184, 150, 0.45); border-radius: 18px; padding: 13px 15px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+    .radar-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .radar-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: bold; color: #2DD4A8; }
+    .pulse-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: radarPulse 1.5s infinite; }
+    @keyframes radarPulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+    .radar-feed { display: flex; flex-direction: column; gap: 6px; max-height: 145px; overflow-y: auto; }
+    .radar-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(0,0,0,0.28); border-right: 3px solid var(--primary-light); padding: 7px 10px; border-radius: 9px; font-size: 12px; }
+    .radar-item.sale { border-right-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
+    .radar-item.new-dev { border-right-color: var(--blue); }
+
+    /* شريط الأقسام الأربعة */
+    .nav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
     .nav-card-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 12px 6px; border-radius: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: bold; transition: 0.18s; }
     .nav-card-btn .nav-ico { font-size: 20px; }
-    .nav-card-btn.active { background: linear-gradient(135deg, rgba(11,135,107,0.28), rgba(20,184,150,0.18)); color: #fff; border-color: var(--primary-light); box-shadow: 0 6px 18px rgba(11,135,107,0.2); }
+    .nav-card-btn.active { background: linear-gradient(135deg, rgba(11,135,107,0.28), rgba(20,184,150,0.18)); color: #fff; border-color: var(--primary-light); }
 
     @media (max-width: 640px) {
       .nav-grid { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; border-radius: 0; background: var(--bg-card); border-top: 1px solid var(--border); padding: 8px 10px; z-index: 50; gap: 6px; }
       .nav-card-btn { border: none; background: transparent; padding: 6px 4px; border-radius: 12px; font-size: 11px; }
-      .nav-card-btn.active { background: rgba(20,184,150,0.16); color: #2DD4A8; box-shadow: none; }
+      .nav-card-btn.active { background: rgba(20,184,150,0.16); color: #2DD4A8; }
     }
 
-    /* بطاقات الإحصائيات */
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 640px) { .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; } }
     .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px; text-align: center; }
     .stat-card span { font-size: 11.5px; color: var(--text-muted); display: block; margin-bottom: 6px; }
@@ -62,19 +69,15 @@
     .stat-card.blue strong { color: var(--blue); }
     .stat-card.danger strong { color: var(--danger); }
 
-    /* البطاقات والأقسام */
-    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 18px; }
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 16px; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .panel-header h2 { font-size: 15.5px; color: #F1F5F9; display: flex; align-items: center; gap: 6px; }
 
-    /* الحقول والأزرار */
     .grid-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
     .grid-inputs-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    @media (max-width: 640px) {
-      .grid-inputs, .grid-inputs-2 { grid-template-columns: 1fr; gap: 8px; }
-    }
+    @media (max-width: 640px) { .grid-inputs, .grid-inputs-2 { grid-template-columns: 1fr; gap: 8px; } }
 
-    input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; transition: border-color 0.15s; }
+    input, select, textarea { width: 100%; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--primary-light); }
     textarea { resize: vertical; min-height: 85px; margin-bottom: 12px; }
 
@@ -88,14 +91,12 @@
     .btn-ghost { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
     .full-w { width: 100%; }
 
-    /* الفلاتر الأفقية المريحة */
     .filter-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
     .filter-scroll::-webkit-scrollbar { display: none; }
     .f-pill { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); padding: 7px 13px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: bold; white-space: nowrap; }
     .f-pill.active { background: var(--primary); color: #fff; border-color: var(--primary-light); }
     .f-pill span { background: rgba(0,0,0,0.3); padding: 1px 6px; border-radius: 10px; font-size: 10.5px; margin-right: 4px; }
 
-    /* بطاقة الجهاز المبسطة والنظيفة (Accordion / Clean Row) */
     .dev-clean-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-input); border: 1px solid var(--border); padding: 13px 14px; border-radius: 15px; margin-bottom: 10px; cursor: pointer; transition: 0.15s; }
     .dev-clean-card:hover { border-color: var(--primary-light); }
     .dev-clean-card.blocked { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.05); }
@@ -103,24 +104,22 @@
     .dev-avatar { width: 40px; height: 40px; border-radius: 12px; background: rgba(20, 184, 150, 0.16); color: #2DD4A8; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; flex-shrink: 0; }
     .dev-title-line { font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
     .dev-sub-line { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .dev-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .tag { font-size: 10.5px; padding: 2px 8px; border-radius: 8px; font-weight: bold; }
     .tag-ok { background: rgba(16, 185, 129, 0.18); color: #34D399; }
     .tag-wait { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
     .tag-stop { background: rgba(239, 68, 68, 0.18); color: #F87171; }
+    .tag-vip { background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(217,119,6,0.2)); color: #FCD34D; border: 1px solid rgba(245,158,11,0.5); }
 
-    /* بطاقات الموزعين */
     .reseller-card { background: var(--bg-input); border: 1px solid var(--border); padding: 15px; border-radius: 16px; margin-bottom: 12px; }
+    .reseller-card.top-star { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 6px 20px rgba(245, 158, 11, 0.08); }
     .reseller-card.disabled { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.04); }
     .reseller-btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
     @media (max-width: 520px) { .reseller-btn-grid { grid-template-columns: repeat(2, 1fr); } }
 
-    /* النوافذ المنبثقة */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(3px); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 14px; }
     .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 22px; padding: 20px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.75); }
 
-    /* مفاتيح التبديل */
     .switch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-input); padding: 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
     .toggle-switch { position: relative; width: 50px; height: 26px; flex-shrink: 0; }
     .toggle-switch input { opacity: 0; width: 0; height: 0; }
@@ -130,7 +129,6 @@
     input:checked + .slider.green { background: var(--primary-light); }
     input:checked + .slider:before { transform: translateX(24px); }
 
-    /* الرسم البياني والمبيعات */
     .chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 14px 10px 4px; background: var(--bg-input); border-radius: 14px; margin-top: 10px; }
     .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
     .bar-fill { width: 100%; max-width: 36px; background: linear-gradient(180deg, #14B896, #0B876B); border-radius: 8px 8px 0 0; min-height: 6px; }
@@ -151,7 +149,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- شاشة تسجيل دخول المدير -->
   <div id="admin-login" class="login-overlay">
     <div class="login-box">
       <div class="badge-title">إدارة دفتري</div>
@@ -162,17 +159,36 @@
     </div>
   </div>
 
-  <!-- الشريط العلوي -->
   <header>
     <div style="display:flex; align-items:center; gap:8px;">
       <h1>🛡️ قيادة دفتري</h1>
       <span id="conn-status-badge" class="conn-pill">🟢 متصل</span>
     </div>
-    <button class="btn btn-ghost" style="padding:7px 12px;" onclick="logoutAdmin()">خروج</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button id="sound-toggle-btn" class="btn btn-ghost" style="padding:7px 10px;" onclick="toggleRadarSound()" title="صوت التنبيهات الحية">🔔 الصوت: شغّال</button>
+      <button class="btn btn-ghost" style="padding:7px 11px;" onclick="logoutAdmin()">خروج</button>
+    </div>
   </header>
 
   <div class="container">
-    <!-- الإحصائيات السريعة -->
+    <!-- غرفة العمليات الحية والرادار اللحظي -->
+    <div class="radar-panel">
+      <div class="radar-top">
+        <div class="radar-title">
+          <span class="pulse-dot"></span>
+          <span>📡 غرفة العمليات والرادار الحي (Live Feed)</span>
+        </div>
+        <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="testRadarPing()">🔊 تجربة التنبيه</button>
+      </div>
+      <div id="live-radar-feed" class="radar-feed">
+        <div class="radar-item">
+          <span>🟢 الرادار جاهز لمراقبة دخول المحلات، الحركات الجديدة، ومبيعات الموزعين لحظياً...</span>
+          <span style="color:var(--text-muted); font-size:10.5px;">الآن</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- الإحصائيات -->
     <div class="stats-grid">
       <div class="stat-card"><span>الأجهزة المسجلة</span><strong id="st-total">0</strong></div>
       <div class="stat-card blue"><span>حركات العملاء</span><strong id="st-all-tx">0</strong></div>
@@ -180,15 +196,15 @@
       <div class="stat-card danger"><span>تنبيهات الأمان</span><strong id="st-logs-count">0</strong></div>
     </div>
 
-    <!-- شريط الأقسام الأربعة الرئيسية -->
+    <!-- شريط الأقسام الأربعة -->
     <nav class="nav-grid">
       <button class="nav-card-btn active" onclick="switchAdminTab('devices', this)">
         <span class="nav-ico">📱</span>
-        <span>الأجهزة</span>
+        <span>الأجهزة والفروع</span>
       </button>
       <button class="nav-card-btn" onclick="switchAdminTab('crm', this)">
         <span class="nav-ico">🤝</span>
-        <span>الموزعين</span>
+        <span>الموزعين والهدايا</span>
       </button>
       <button class="nav-card-btn" onclick="switchAdminTab('comms', this)">
         <span class="nav-ico">📢</span>
@@ -196,11 +212,11 @@
       </button>
       <button class="nav-card-btn" onclick="switchAdminTab('system', this)">
         <span class="nav-ico">⚙️</span>
-        <span>النظام</span>
+        <span>النظام وكلمات السر</span>
       </button>
     </nav>
 
-    <!-- ==================== القسم 1: الأجهزة واستخراج الأكواد ==================== -->
+    <!-- ==================== القسم 1: الأجهزة والفروع ==================== -->
     <div id="sec-devices">
       <div class="panel-card">
         <div class="panel-header">
@@ -228,7 +244,7 @@
 
       <div class="panel-card">
         <div class="panel-header">
-          <h2>📊 قائمة الأجهزة والعملاء</h2>
+          <h2>📊 قائمة الأجهزة والفروع المترابطة</h2>
           <select id="dev-sort-select" onchange="renderDevices()" style="width:auto; padding:7px 12px; font-size:12px;">
             <option value="tx_desc">الأكثر نشاطاً</option>
             <option value="recent">الأحدث ظهوراً</option>
@@ -240,12 +256,12 @@
           <button class="f-pill active" onclick="setDevFilter('all', this)">الكل <span id="cnt-all">0</span></button>
           <button class="f-pill" onclick="setDevFilter('active', this)">✅ مفعّل <span id="cnt-active">0</span></button>
           <button class="f-pill" onclick="setDevFilter('wait', this)">⏳ بانتظار التفعيل <span id="cnt-wait">0</span></button>
+          <button class="f-pill" onclick="setDevFilter('branches', this)">🔗 فروع مشتركة <span id="cnt-branches">0</span></button>
           <button class="f-pill" onclick="setDevFilter('blocked', this)">⛔ موقوف <span id="cnt-blocked">0</span></button>
           <button class="f-pill" onclick="setDevFilter('android', this)">📱 أندرويد <span id="cnt-android">0</span></button>
-          <button class="f-pill" onclick="setDevFilter('other', this)">🍏 آيفون/ويب <span id="cnt-other">0</span></button>
         </div>
 
-        <input type="text" id="dev-search" placeholder="🔍 ابحث بالاسم، صاحب المحل، الموزّع أو رقم الجهاز..." oninput="renderDevices()" style="margin-bottom:14px;" />
+        <input type="text" id="dev-search" placeholder="🔍 ابحث بالاسم، رمز الفرع، الموزّع أو رقم الجهاز..." oninput="renderDevices()" style="margin-bottom:14px;" />
 
         <div id="devices-list">
           <p style="text-align:center; color:var(--text-muted); padding:20px;">جاري الاتصال بقاعدة البيانات...</p>
@@ -253,12 +269,12 @@
       </div>
     </div>
 
-    <!-- ==================== القسم 2: الموزعين والأرباح ==================== -->
+    <!-- ==================== القسم 2: الموزعين والقسائم الترويجية ==================== -->
     <div id="sec-crm" class="hidden">
       <div class="panel-card">
         <div class="panel-header">
-          <h2>🤝 الموزّعين وجوالاتهم (<span id="reseller-count-badge">0</span> / 10)</h2>
-          <button class="btn btn-blue" onclick="copyResellerPortalLink()">🔗 نسخ رابط بوابة الموزعين</button>
+          <h2>🤝 الموزّعين والقسائم الترويجية (<span id="reseller-count-badge">0</span> / <span id="max-resellers-lbl">10</span>)</h2>
+          <button class="btn btn-blue" onclick="copyResellerPortalLink()">🔗 نسخ رابط البوابة</button>
         </div>
 
         <div class="grid-inputs-2">
@@ -300,12 +316,12 @@
     <div id="sec-comms" class="hidden">
       <div class="panel-card">
         <div class="panel-header">
-          <h2>📢 إرسال إشعار منبثق (Popup) داخل التطبيق</h2>
+          <h2>📢 إرسال إشعار أو عرض ترويجي للمحلات</h2>
         </div>
         <select id="msg-target-select" style="margin-bottom:10px;">
-          <option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>
+          <option value="ALL">🌍 إرسال للجميع (Broadcast لكل المحلات)</option>
         </select>
-        <textarea id="msg-content-input" placeholder="اكتب نص الرسالة التي ستظهر للمستخدمين..."></textarea>
+        <textarea id="msg-content-input" placeholder="اكتب نص الإشعار أو العرض الترويجي هنا..."></textarea>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" style="flex:1;" onclick="sendTargetedNotification()">🚀 إرسال الإشعار الآن</button>
           <button class="btn btn-danger" onclick="clearGlobalBroadcast()">🗑️ إيقاف الإعلان العام</button>
@@ -323,8 +339,25 @@
       </div>
     </div>
 
-    <!-- ==================== القسم 4: إعدادات النظام والصيانة ==================== -->
+    <!-- ==================== القسم 4: النظام وإعدادات الأمان الديناميكية ==================== -->
     <div id="sec-system" class="hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2>🔐 إعدادات الأمان وكلمات المرور (حفظ سحابي فوري)</h2>
+        </div>
+        <div class="grid-inputs-2">
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">كلمة مرور لوحة المدير:</label>
+            <input type="text" id="cfg-admin-pass" placeholder="مثلاً: 2026" />
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">الحد الأقصى لعدد الموزعين:</label>
+            <input type="number" id="cfg-max-resellers" value="10" min="1" max="100" />
+          </div>
+        </div>
+        <button class="btn btn-primary full-w" onclick="saveSecuritySettings()">💾 حفظ إعدادات الأمان في السحابة</button>
+      </div>
+
       <div class="panel-card">
         <div class="panel-header">
           <h2>🚨 وضع الصيانة العام (Maintenance Mode)</h2>
@@ -360,14 +393,14 @@
           </label>
         </div>
         <div class="grid-inputs-2" style="margin-bottom:0;">
-          <input type="text" id="cfg-latest-ver" value="v3.4" placeholder="رقم الإصدار الجديد (مثلاً: v3.4)" />
+          <input type="text" id="cfg-latest-ver" value="v3.5" placeholder="رقم الإصدار الجديد (مثلاً: v3.5)" />
           <button class="btn btn-primary" onclick="saveSystemConfig()">🚀 بث التحديث الآن</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- نافذة الإدارة التفصيلية (للجهاز أو جوالات الموزع) -->
+  <!-- نافذة الإدارة التفصيلية -->
   <div id="device-manage-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDeviceModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
@@ -379,8 +412,9 @@
   </div>
 
   <script>
-    const ADMIN_PASSWORD = "2026";
-    const MAX_RESELLERS = 10;
+    let currentAdminPassword = localStorage.getItem("daftari_cloud_admin_pass") || "2026";
+    let maxResellersLimit = parseInt(localStorage.getItem("daftari_max_resellers") || "10", 10);
+    let radarSoundEnabled = localStorage.getItem("daftari_radar_sound") !== "0";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -403,11 +437,73 @@
     let currentDevFilter = "all";
     let activeResellerModalName = "";
 
+    let initialDevicesLoaded = false;
+    let initialSalesLoaded = false;
+    const knownDeviceIds = new Set();
+    const knownSaleIds = new Set();
+    const deviceTxSnapshot = {};
+
+    /* ==================== نظام الصوت للرادار اللحظي ==================== */
+    function playAlertTone(type = "sale") {
+      if (!radarSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "sale") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.38);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    function toggleRadarSound() {
+      radarSoundEnabled = !radarSoundEnabled;
+      localStorage.setItem("daftari_radar_sound", radarSoundEnabled ? "1" : "0");
+      document.getElementById("sound-toggle-btn").textContent = radarSoundEnabled ? "🔔 الصوت: شغّال" : "🔕 الصوت: صامت";
+      if (radarSoundEnabled) playAlertTone("ping");
+    }
+
+    function testRadarPing() {
+      playAlertTone("sale");
+      pushRadarEvent("🔔 تجربة الرادار الحي: الصوت والتنبيهات اللحظية تعمل بنجاح", "sale");
+    }
+
+    function pushRadarEvent(text, kind = "info") {
+      const feed = document.getElementById("live-radar-feed");
+      if (!feed) return;
+      const timeNow = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const item = document.createElement("div");
+      item.className = `radar-item ${kind}`;
+      item.innerHTML = `<span>${text}</span><span style="color:var(--text-muted); font-size:10.5px; white-space:nowrap;">${timeNow}</span>`;
+      feed.prepend(item);
+      while (feed.children.length > 15) {
+        feed.removeChild(feed.lastChild);
+      }
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2800);
+      setTimeout(() => t.classList.remove("show"), 3000);
     }
 
     function toggleQuickGenBox() {
@@ -427,7 +523,7 @@
 
     function checkAdminLogin() {
       const pass = document.getElementById("admin-pass-input").value.trim();
-      if (pass === ADMIN_PASSWORD) {
+      if (pass === currentAdminPassword) {
         sessionStorage.setItem("daftari_admin_auth", "1");
         document.getElementById("admin-login").classList.add("hidden");
         initAdminDashboard();
@@ -442,6 +538,22 @@
     }
 
     window.addEventListener("load", () => {
+      document.getElementById("sound-toggle-btn").textContent = radarSoundEnabled ? "🔔 الصوت: شغّال" : "🔕 الصوت: صامت";
+      // تحميل كلمة مرور المدير من السحابة قبل تسجيل الدخول
+      db.collection("system").doc("config").get().then((doc) => {
+        if (doc.exists) {
+          const cfg = doc.data();
+          if (cfg.adminPassword) {
+            currentAdminPassword = String(cfg.adminPassword);
+            localStorage.setItem("daftari_cloud_admin_pass", currentAdminPassword);
+          }
+          if (cfg.maxResellers) {
+            maxResellersLimit = Number(cfg.maxResellers) || 10;
+            localStorage.setItem("daftari_max_resellers", String(maxResellersLimit));
+          }
+        }
+      }).catch(() => {});
+
       if (sessionStorage.getItem("daftari_admin_auth") === "1") {
         document.getElementById("admin-login").classList.add("hidden");
         initAdminDashboard();
@@ -451,7 +563,31 @@
     function initAdminDashboard() {
       db.collection("devices").onSnapshot((snap) => {
         allDevices = [];
-        snap.forEach(doc => allDevices.push({ id: doc.id, ...doc.data() }));
+        snap.forEach(doc => {
+          const data = { id: doc.id, ...doc.data() };
+          allDevices.push(data);
+
+          const devKey = String(data.deviceCode || doc.id);
+          const curTx = Number(data.txCount) || 0;
+
+          if (!initialDevicesLoaded) {
+            knownDeviceIds.add(devKey);
+            deviceTxSnapshot[devKey] = curTx;
+          } else {
+            if (!knownDeviceIds.has(devKey)) {
+              knownDeviceIds.add(devKey);
+              deviceTxSnapshot[devKey] = curTx;
+              playAlertTone("ping");
+              pushRadarEvent(`🆕 جهاز جديد فتح التطبيق: <b>${data.shopName || 'محل جديد'}</b> (#${devKey})`, "new-dev");
+              showToast(`🆕 جهاز جديد دخل التطبيق: #${devKey}`);
+            } else if (curTx > (deviceTxSnapshot[devKey] || 0)) {
+              const diff = curTx - (deviceTxSnapshot[devKey] || 0);
+              deviceTxSnapshot[devKey] = curTx;
+              pushRadarEvent(`✍️ <b>${data.ownerNote || data.shopName || '#' + devKey}</b> سجّل +${diff} حركة جديدة`, "info");
+            }
+          }
+        });
+        initialDevicesLoaded = true;
         updateTopStats();
         renderDevices();
         renderResellers();
@@ -465,7 +601,21 @@
 
       db.collection("sales").orderBy("timestamp", "desc").onSnapshot((snap) => {
         allSales = [];
-        snap.forEach(doc => allSales.push({ id: doc.id, ...doc.data() }));
+        snap.forEach(doc => {
+          const s = { id: doc.id, ...doc.data() };
+          allSales.push(s);
+
+          if (!initialSalesLoaded) {
+            knownSaleIds.add(doc.id);
+          } else if (!knownSaleIds.has(doc.id)) {
+            knownSaleIds.add(doc.id);
+            playAlertTone("sale");
+            const seller = s.resellerName || "الإدارة";
+            pushRadarEvent(`💰 عملية بيع جديدة بواسطة <b>${seller}</b> للجهاز <b>#${s.deviceCode}</b> (+${s.price || 0})`, "sale");
+            showToast(`💰 تفعيل جديد من ${seller} (#${s.deviceCode})`);
+          }
+        });
+        initialSalesLoaded = true;
         updateTopStats();
         renderSalesAndChart();
         renderResellers();
@@ -490,6 +640,17 @@
       db.collection("system").doc("config").onSnapshot((doc) => {
         if (!doc.exists) return;
         const cfg = doc.data();
+        if (cfg.adminPassword) {
+          currentAdminPassword = String(cfg.adminPassword);
+          document.getElementById("cfg-admin-pass").value = currentAdminPassword;
+        } else {
+          document.getElementById("cfg-admin-pass").value = currentAdminPassword;
+        }
+        if (cfg.maxResellers) {
+          maxResellersLimit = Number(cfg.maxResellers) || 10;
+          document.getElementById("cfg-max-resellers").value = maxResellersLimit;
+          document.getElementById("max-resellers-lbl").textContent = maxResellersLimit;
+        }
         document.getElementById("cfg-maint-toggle").checked = !!cfg.maintenanceMode;
         if (cfg.maintenanceMessage) document.getElementById("cfg-maint-msg").value = cfg.maintenanceMessage;
         document.getElementById("cfg-update-toggle").checked = !!cfg.forceUpdate;
@@ -507,7 +668,7 @@
       document.getElementById("st-logs-count").textContent = allSecurityLogs.length;
     }
 
-    /* ==================== إدارة الموزعين وجوالاتهم ==================== */
+    /* ==================== إدارة الموزعين والقسائم والهدايا الترويجية ==================== */
     function copyResellerPortalLink() {
       const base = location.href.replace(/admin\.html.*$/i, "");
       const link = base + "reseller.html";
@@ -515,8 +676,8 @@
     }
 
     function addNewReseller() {
-      if (allResellers.length >= MAX_RESELLERS) {
-        return showToast(`⚠️ الحد الأقصى المسموح هو ${MAX_RESELLERS} موزعين!`);
+      if (allResellers.length >= maxResellersLimit) {
+        return showToast(`⚠️ وصلت للحد الأقصى (${maxResellersLimit} موزعين)! يمكنك زيادته من تبويب النظام.`);
       }
       const name = document.getElementById("res-name").value.trim();
       const pin = document.getElementById("res-pin").value.trim();
@@ -546,39 +707,49 @@
     function getResellerDeviceCodes(resellerName) {
       const codes = new Set();
       allDevices.forEach(d => {
-        if (d.resellerName === resellerName && d.deleted !== true) {
-          codes.add(String(d.deviceCode || d.id));
-        }
+        if (d.resellerName === resellerName && d.deleted !== true) codes.add(String(d.deviceCode || d.id));
       });
       allSales.forEach(s => {
-        if (s.resellerName === resellerName && s.deviceCode && s.deleted !== true) {
-          codes.add(String(s.deviceCode));
-        }
+        if (s.resellerName === resellerName && s.deviceCode && s.deleted !== true) codes.add(String(s.deviceCode));
       });
       return Array.from(codes);
     }
 
     function renderResellers() {
       document.getElementById("reseller-count-badge").textContent = allResellers.length;
+      document.getElementById("max-resellers-lbl").textContent = maxResellersLimit;
       const box = document.getElementById("resellers-list");
       if (!allResellers.length) {
         box.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:14px;">لا يوجد موزعون مضافون حالياً</p>`;
         return;
       }
 
+      // تحديد أفضل موزع نشط حسب عدد الأكواد المباعة
+      let topResellerId = "";
+      let maxSold = 0;
+      allResellers.forEach(r => {
+        const soldCount = getResellerDeviceCodes(r.name).length;
+        if (soldCount > maxSold) {
+          maxSold = soldCount;
+          topResellerId = r.id;
+        }
+      });
+
       box.innerHTML = allResellers.map(r => {
         const devCodes = getResellerDeviceCodes(r.name);
+        const isTop = r.id === topResellerId && maxSold > 0;
         const activeCount = devCodes.filter(c => {
           const d = allDevices.find(x => String(x.deviceCode || x.id) === c);
           return !d || d.active !== false;
         }).length;
 
         return `
-          <div class="reseller-card ${r.active === false ? 'disabled' : ''}">
+          <div class="reseller-card ${r.active === false ? 'disabled' : ''} ${isTop ? 'top-star' : ''}">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
               <div>
                 <div style="font-weight:bold; font-size:15px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <span>🤝 ${r.name}</span>
+                  ${isTop ? '<span class="tag tag-vip">🏆 أفضل موزع نشط</span>' : ''}
                   ${r.active === false ? '<span class="tag tag-stop">⛔ موقوف</span>' : '<span class="tag tag-ok">✅ نشط</span>'}
                 </div>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:6px; line-height:1.7;">
@@ -592,13 +763,44 @@
 
             <div class="reseller-btn-grid">
               <button class="btn btn-blue" onclick="openResellerDevicesModal('${r.name}')">📱 جوالاته (${devCodes.length})</button>
-              <button class="btn btn-primary" onclick="topupResellerQuota('${r.id}', '${r.name}', ${r.remainingQuota || 0})">➕ شحن رصيد</button>
+              <button class="btn btn-gold" onclick="sendGiftQuotaToReseller('${r.id}', '${r.name}', ${r.remainingQuota || 0})">🎁 إهداء رصيد + تهنئة</button>
+              <button class="btn btn-primary" onclick="topupResellerQuota('${r.id}', '${r.name}', ${r.remainingQuota || 0})">➕ شحن عادي</button>
+              <button class="btn btn-ghost" onclick="changeResellerPin('${r.id}', '${r.name}', '${r.pin}')">🔑 تعديل الرمز</button>
               <button class="btn btn-ghost" onclick="toggleResellerActive('${r.id}', ${r.active === false})">${r.active === false ? '▶️ تشغيل حسابه' : '⏸️ إيقاف حسابه'}</button>
               <button class="btn btn-danger" onclick="toggleResellerAllDevices('${r.name}', false)">⛔ إيقاف جوالاته</button>
-              <button class="btn btn-success" onclick="toggleResellerAllDevices('${r.name}', true)">▶️ تشغيل جوالاته</button>
             </div>
           </div>`;
       }).join("");
+    }
+
+    function sendGiftQuotaToReseller(id, name, current) {
+      const giftStr = prompt(`🎁 كم كود هدية مجانية تريد إرساله للموزّع "${name}"؟\n(الرصيد الحالي: ${current})`, "2");
+      const giftNum = parseInt(giftStr, 10);
+      if (isNaN(giftNum) || giftNum <= 0) return;
+
+      const customMsg = prompt(`اكتب رسالة التهنئة التي ستظهر للموزّع "${name}" في بوابتة:`, `🎉 تهانينا يا ${name}! تقديراً لنشاطك المميز، أهدتك الإدارة +${giftNum} أكواد تفعيل مجانية في رصيدك.`);
+      if (customMsg === null) return;
+
+      db.collection("resellers").doc(id).update({
+        remainingQuota: current + giftNum,
+        giftMessage: customMsg,
+        giftId: "GIFT-" + Date.now()
+      }).then(() => {
+        showToast(`🎁 تم إرسال +${giftNum} هدية وتهنئة إلى ${name}!`);
+        pushRadarEvent(`🎁 تم إهداء +${giftNum} أكواد مجانية للموزّع <b>${name}</b>`, "sale");
+      }).catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
+    function changeResellerPin(id, name, oldPin) {
+      const newPin = prompt(`🔑 أدخل رمز الدخول الجديد للموزّع "${name}":\n(الرمز الحالي: ${oldPin})`, oldPin);
+      if (!newPin || !newPin.trim()) return;
+      const cleanPin = newPin.trim();
+      if (allResellers.some(r => r.id !== id && String(r.pin) === cleanPin)) {
+        return showToast("⚠️ هذا الرمز مستخدم لموزع آخر");
+      }
+      db.collection("resellers").doc(id).update({ pin: cleanPin })
+        .then(() => showToast(`✅ تم تحديث رمز دخول "${name}" إلى: ${cleanPin}`))
+        .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
     function toggleResellerAllDevices(resellerName, allowActive) {
@@ -693,7 +895,7 @@
       db.collection("resellers").doc(id).delete().then(() => showToast("تم حذف الموزع"));
     }
 
-    /* ==================== إدارة الأجهزة (بطاقات نظيفة قابلة للفتح) ==================== */
+    /* ==================== إدارة الأجهزة والفروع المشتركة ==================== */
     function setDevFilter(filter, btn) {
       currentDevFilter = filter;
       document.querySelectorAll("#dev-status-pills .f-pill").forEach(p => p.classList.remove("active"));
@@ -705,9 +907,9 @@
       document.getElementById("cnt-all").textContent = allDevices.length;
       document.getElementById("cnt-active").textContent = allDevices.filter(d => d.activated && d.active !== false).length;
       document.getElementById("cnt-wait").textContent = allDevices.filter(d => !d.activated && d.active !== false).length;
+      document.getElementById("cnt-branches").textContent = allDevices.filter(d => d.shopGroup && d.shopGroup.trim() !== "").length;
       document.getElementById("cnt-blocked").textContent = allDevices.filter(d => d.active === false).length;
       document.getElementById("cnt-android").textContent = allDevices.filter(d => (d.platform || "").toLowerCase() === "android").length;
-      document.getElementById("cnt-other").textContent = allDevices.filter(d => (d.platform || "").toLowerCase() !== "android").length;
 
       const q = document.getElementById("dev-search").value.trim().toLowerCase();
       const sortBy = document.getElementById("dev-sort-select").value;
@@ -715,13 +917,14 @@
       let list = allDevices.filter(d => {
         if (currentDevFilter === "active" && (!d.activated || d.active === false)) return false;
         if (currentDevFilter === "wait" && (d.activated || d.active === false)) return false;
+        if (currentDevFilter === "branches" && (!d.shopGroup || d.shopGroup.trim() === "")) return false;
         if (currentDevFilter === "blocked" && d.active !== false) return false;
         if (currentDevFilter === "android" && (d.platform || "").toLowerCase() !== "android") return false;
-        if (currentDevFilter === "other" && (d.platform || "").toLowerCase() === "android") return false;
 
         return (d.shopName || "").toLowerCase().includes(q) ||
                (d.ownerNote || "").toLowerCase().includes(q) ||
                (d.resellerName || "").toLowerCase().includes(q) ||
+               (d.shopGroup || "").toLowerCase().includes(q) ||
                (d.ownerPhone || "").includes(q) ||
                String(d.deviceCode || d.id || "").includes(q);
       });
@@ -756,6 +959,7 @@
                 <div class="dev-title-line">
                   <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayTitle}</span>
                   ${statusBadge}
+                  ${d.shopGroup ? `<span class="tag" style="background:rgba(59,130,246,0.2);color:#60A5FA;">🔗 فرع: ${d.shopGroup}</span>` : ''}
                   ${d.resellerName ? `<span class="tag tag-wait">🤝 ${d.resellerName}</span>` : ''}
                 </div>
                 <div class="dev-sub-line">
@@ -765,9 +969,7 @@
                 </div>
               </div>
             </div>
-            <div class="dev-right">
-              <span style="color:var(--primary-light); font-size:18px;">⚙️</span>
-            </div>
+            <span style="color:var(--primary-light); font-size:18px;">⚙️</span>
           </div>`;
       }).join("");
     }
@@ -783,16 +985,16 @@
       document.getElementById("modal-dev-title").textContent = `⚙️ إدارة الجهاز #${codeStr}`;
       document.getElementById("modal-dev-body").innerHTML = `
         <div style="background:var(--bg-input); padding:12px; border-radius:14px; margin-bottom:14px; font-size:12.5px; line-height:1.8;">
-          <div>اسم التطبيق بالمحل: <b>${d.shopName || '-'}</b> (${d.appVersion || 'v3.4'})</div>
+          <div>اسم المحل: <b>${d.shopName || '-'}</b> (${d.appVersion || 'v3.5'})</div>
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>كود التفعيل: <b style="color:#FBBF24; letter-spacing:2px; font-size:14px;">${actCode}</b></span>
-            <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">📋 نسخ الكود</button>
+            <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">📋 نسخ</button>
           </div>
-          <div>الموزّع: <b>${d.resellerName || 'الإدارة مباشرة'}</b> • الزبائن: <b>${d.customersCount || 0}</b> • الحركات: <b>${d.txCount || 0}</b></div>
+          <div>الموزّع: <b>${d.resellerName || 'الإدارة مباشرة'}</b> • الحركات: <b>${d.txCount || 0}</b></div>
         </div>
 
-        <label style="font-size:12px; color:var(--text-muted);">اسم صاحب المحل / ملاحظة إدارية:</label>
-        <input type="text" id="modal-note-${codeStr}" value="${d.ownerNote || ''}" placeholder="مثال: بقالة الأمل - أبو محمد" style="margin:5px 0 10px;" />
+        <label style="font-size:12px; color:var(--text-muted);">اسم الجهاز / الفرع (يظهر للشريك عند تسجيل الحركات):</label>
+        <input type="text" id="modal-note-${codeStr}" value="${d.ownerNote || ''}" placeholder="مثال: جوال الشريك / فرع خانيونس" style="margin:5px 0 10px;" />
 
         <div class="grid-inputs-2" style="margin-bottom:10px;">
           <div>
@@ -800,12 +1002,12 @@
             <input type="tel" id="modal-phone-${codeStr}" value="${d.ownerPhone || ''}" placeholder="0599..." style="margin-top:4px;" />
           </div>
           <div>
-            <label style="font-size:12px; color:var(--text-muted);">رمز ربط الشركاء:</label>
-            <input type="text" id="modal-group-${codeStr}" value="${d.shopGroup || ''}" placeholder="اختياري" style="margin-top:4px;" />
+            <label style="font-size:12px; color:var(--text-muted);">🔗 رمز ربط الفروع والشركاء:</label>
+            <input type="text" id="modal-group-${codeStr}" value="${d.shopGroup || ''}" placeholder="مثال: BRANCH1" style="margin-top:4px;" />
           </div>
         </div>
 
-        <button class="btn btn-primary full-w" style="padding:12px; margin-bottom:14px;" onclick="saveDeviceFromModal('${codeStr}')">💾 حفظ التعديلات</button>
+        <button class="btn btn-primary full-w" style="padding:12px; margin-bottom:14px;" onclick="saveDeviceFromModal('${codeStr}')">💾 حفظ التعديلات وربط الفروع</button>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; border-top:1px dashed var(--border); padding-top:14px;">
           ${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" class="btn btn-success">💬 واتساب الزبون</a>` : ''}
@@ -830,10 +1032,10 @@
     function saveDeviceFromModal(devCode) {
       const ownerNote = document.getElementById(`modal-note-${devCode}`).value.trim();
       const ownerPhone = document.getElementById(`modal-phone-${devCode}`).value.trim();
-      const shopGroup = document.getElementById(`modal-group-${devCode}`).value.trim();
-      db.collection("devices").doc(String(devCode)).set({ ownerNote, ownerPhone, shopGroup }, { merge: true })
+      const shopGroup = document.getElementById(`modal-group-${devCode}`).value.trim().toUpperCase();
+      db.collection("devices").doc(String(devCode)).set({ ownerNote, ownerPhone, shopGroup, branchLabel: ownerNote }, { merge: true })
         .then(() => {
-          showToast(`✅ تم حفظ بيانات #${devCode}`);
+          showToast(`✅ تم حفظ بيانات الجهاز #${devCode}`);
           closeDeviceModal();
         })
         .catch(err => showToast("❌ خطأ: " + err.message));
@@ -950,7 +1152,7 @@
     function populateTargetDropdown() {
       const sel = document.getElementById("msg-target-select");
       const currentVal = sel.value;
-      sel.innerHTML = `<option value="ALL">🌍 إرسال للجميع (Broadcast لكل العملاء)</option>` +
+      sel.innerHTML = `<option value="ALL">🌍 إرسال للجميع (Broadcast لكل المحلات)</option>` +
         allDevices.map(d => {
           const code = d.deviceCode || d.id;
           return `<option value="${code}">📱 ${d.ownerNote || d.shopName || 'محل'} (#${code})</option>`;
@@ -967,7 +1169,7 @@
       if (target === "ALL") {
         db.collection("system").doc("config").set({ broadcastMessage: msg, broadcastId: msgId }, { merge: true })
           .then(() => {
-            showToast("📢 تم بث الإشعار لجميع العملاء!");
+            showToast("📢 تم بث الإشعار لجميع المحلات!");
             document.getElementById("msg-content-input").value = "";
           }).catch(err => showToast("❌ خطأ: " + err.message));
       } else {
@@ -1040,11 +1242,30 @@
         .catch(err => showToast("❌ خطأ: " + err.message));
     }
 
+    function saveSecuritySettings() {
+      const newPass = document.getElementById("cfg-admin-pass").value.trim();
+      const newMax = parseInt(document.getElementById("cfg-max-resellers").value, 10) || 10;
+      if (!newPass || newPass.length < 4) return showToast("⚠️ أدخل كلمة مرور من 4 أرقام/حروف على الأقل");
+
+      db.collection("system").doc("config").set({
+        adminPassword: newPass,
+        maxResellers: newMax,
+        updatedAt: Date.now()
+      }, { merge: true }).then(() => {
+        currentAdminPassword = newPass;
+        maxResellersLimit = newMax;
+        localStorage.setItem("daftari_cloud_admin_pass", newPass);
+        localStorage.setItem("daftari_max_resellers", String(newMax));
+        renderResellers();
+        showToast("✅ تم حفظ كلمة مرور المدير والحد الأقصى في السحابة!");
+      }).catch(err => showToast("❌ خطأ: " + err.message));
+    }
+
     function saveSystemConfig() {
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.4";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.5";
 
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,

@@ -147,11 +147,13 @@
     .btn-pay { background: var(--pay-color); color: #fff; }
     .btn-return { background: #F59E0B; color: #fff; }
     .btn-whatsapp { background: #16A34A; color: #fff; }
+    .btn-telegram { background: #0284C7; color: #fff; }
+    .btn-drive { background: #2563EB; color: #fff; }
     .btn-outline { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color) !important; }
     .reminder-bar { background: var(--bg-card); border: 1px dashed var(--border-color); padding: 10px; border-radius: 13px; text-align: center; font-size: 12px; margin-bottom: 10px; cursor: pointer; }
 
     .note-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: -2px 0 10px; }
-    .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 5px 10px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+    .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 6px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; font-weight: bold; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; height: 68px; z-index: 30; }
     .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 3px; cursor: pointer; }
@@ -160,7 +162,7 @@
     .fab-add { width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, #0B876B, #14B896); color: #fff; border: none; font-size: 28px; font-weight: bold; margin-top: -24px; box-shadow: 0 6px 16px rgba(20, 184, 150, 0.45); cursor: pointer; }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(2px); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 14px; }
-    .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 440px; animation: popIn 0.2s ease; max-height: 92vh; overflow-y: auto; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px; width: 100%; max-width: 460px; animation: popIn 0.2s ease; max-height: 92vh; overflow-y: auto; }
     input, select { width: 100%; padding: 11px; margin: 6px 0 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-main); font-size: 14px; outline: none; }
     .currency-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 16px; }
     .curr-btn { padding: 11px; border-radius: 12px; border: 1px solid #263530; background: #202D29; color: #fff; cursor: pointer; font-size: 14px; }
@@ -190,7 +192,11 @@
     .late-item-btns { display: flex; gap: 6px; }
     .late-item-btns button { flex: 1; padding: 8px; border-radius: 9px; border: none; font-weight: bold; font-size: 12px; cursor: pointer; }
 
-    .statement-paper { background: #fff; color: #000; padding: 16px; border-radius: 10px; margin: 8px 0; max-height: 44vh; overflow-y: auto; font-size: 12.5px; }
+    .share-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .share-app-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px 10px; border-radius: 15px; border: none; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
+    .share-app-btn span.ico { font-size: 28px; }
+
+    .statement-paper { background: #fff; color: #000; padding: 16px; border-radius: 10px; margin: 8px 0; max-height: 46vh; overflow-y: auto; font-size: 12px; }
     .hide-nums .sensitive { filter: blur(6px); }
     .hint-text { font-size: 11px; color: var(--text-muted); }
 
@@ -226,7 +232,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.3</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.4</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -454,7 +460,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.3)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.4)</p>
       </div>
     </section>
 
@@ -524,13 +530,47 @@
     </button>
   </nav>
 
+  <!-- نافذة الرسائل الجماعية + زر الإرسال للجميع مرة واحدة -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:#14B896;">📣 رسائل التذكير للزبائن (حسب الجوال)</h3>
-      <p class="hint-text" style="margin-bottom:8px;">جميع الزبائن المسجل لهم رقم جوال وعليهم رصيد مستحق:</p>
+      <p class="hint-text" style="margin-bottom:8px;">أرسل لجميع الزبائن المدينين دفعة واحدة أو اختر زبوناً محدداً:</p>
+
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-primary" style="flex:1; font-size:12px; padding:10px;" onclick="sendBulkAllSMS()">✉️ SMS للجميع مرة واحدة</button>
+        <button type="button" class="btn-whatsapp" style="flex:1; font-size:12px; padding:10px; border:none; border-radius:12px; font-weight:bold; cursor:pointer;" onclick="sendBulkAllWhatsApp()">💬 واتساب للجميع</button>
+      </div>
+
       <input type="text" id="bulk-search-input" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="renderBulkMessageList()" style="margin-top:0;" />
-      <div id="bulk-msg-list" style="max-height:52vh; overflow-y:auto;"></div>
+      <div id="bulk-msg-list" style="max-height:48vh; overflow-y:auto;"></div>
       <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="closeModals()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة اختيار تطبيق المشاركة (واتساب / تيليجرام / Drive / تطبيقات أخرى) -->
+  <div id="modal-share-chooser" class="modal-backdrop hidden" style="z-index:110;">
+    <div class="modal-box" style="text-align:center;">
+      <h3 style="margin-bottom:4px; color:#14B896;">📤 اختر تطبيق المشاركة</h3>
+      <p class="hint-text" style="margin-bottom:10px;">اختر التطبيق الذي تريد إرسال أو حفظ ملف الـ PDF فيه:</p>
+      <div class="share-app-grid">
+        <button type="button" class="share-app-btn btn-whatsapp" onclick="executeShareChoice('whatsapp')">
+          <span class="ico">💬</span>
+          <span>واتساب (WhatsApp)</span>
+        </button>
+        <button type="button" class="share-app-btn btn-telegram" onclick="executeShareChoice('telegram')">
+          <span class="ico">✈️</span>
+          <span>تيليجرام (Telegram)</span>
+        </button>
+        <button type="button" class="share-app-btn btn-drive" onclick="executeShareChoice('drive')">
+          <span class="ico">☁️</span>
+          <span>Google Drive</span>
+        </button>
+        <button type="button" class="share-app-btn" style="background:#334155;" onclick="executeShareChoice('system')">
+          <span class="ico">📱</span>
+          <span>تطبيقات أخرى...</span>
+        </button>
+      </div>
+      <button type="button" class="btn-cancel full-w" onclick="document.getElementById('modal-share-chooser').classList.add('hidden')">إلغاء</button>
     </div>
   </div>
 
@@ -664,7 +704,7 @@
 
   <div id="modal-statement" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="margin-bottom:8px;">📄 كشف حساب تفصيلي شامل</h3>
+      <h3 style="margin-bottom:8px;">📄 كشف حساب تفصيلي</h3>
       <div class="filter-chips" id="st-filter-bar">
         <button class="chip active" id="st-chip-all" onclick="setStatementPreset('all', this)">الكل (شامل)</button>
         <button class="chip" id="st-chip-7" onclick="setStatementPreset('7', this)">آخر 7 أيام</button>
@@ -683,7 +723,7 @@
       <div id="printable-statement" class="statement-paper"></div>
       <div class="modal-btns">
         <button class="btn-primary" id="btn-export-pdf" onclick="printStatement('save')">📄 حفظ PDF</button>
-        <button class="btn-warn" id="btn-share-pdf" onclick="printStatement('share')">📤 مشاركة PDF</button>
+        <button class="btn-warn" id="btn-share-pdf" onclick="openSharePdfChooser()">📤 مشاركة PDF</button>
         <button class="btn-whatsapp" id="st-wa-btn" onclick="sendWhatsAppStatement()">💬 واتساب نصي</button>
         <button class="btn-cancel" onclick="closeModals()">إغلاق</button>
       </div>
@@ -705,7 +745,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.3";
+    const APP_CURRENT_VERSION = "v3.4";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -1026,8 +1066,16 @@
       people: [],
       transactions: [],
       archivedTransactions: [],
-      quickNotes: ["بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"]
+      quickNotes: ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"]
     };
+
+    // ضمان وجود كلمة "شحن" أول كلمة بجانب "بضاعة" دائماً
+    if (!db.quickNotes) db.quickNotes = ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"];
+    if (!db.quickNotes.includes("شحن")) {
+      db.quickNotes.unshift("شحن");
+    } else {
+      db.quickNotes = ["شحن", ...db.quickNotes.filter(n => n !== "شحن")];
+    }
 
     let currentPersonType = "customer";
     let currentSort = "recent";
@@ -1273,6 +1321,15 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
+    /* ==================== الرسائل الجماعية + إرسال للجميع مرة واحدة ==================== */
+    function getDebtorCustomersWithPhone() {
+      return db.people
+        .filter(p => p.type === "customer" && p.phone && p.phone.trim() !== "")
+        .map(p => ({ ...p, stats: getPersonStats(p.id) }))
+        .filter(p => p.stats.balance > 0)
+        .sort((a, b) => b.stats.balance - a.stats.balance);
+    }
+
     function openBulkMessageModal() {
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
@@ -1281,12 +1338,8 @@
 
     function renderBulkMessageList() {
       const q = document.getElementById("bulk-search-input").value.trim().toLowerCase();
-      const customersWithPhone = db.people
-        .filter(p => p.type === "customer" && p.phone && p.phone.trim() !== "")
-        .map(p => ({ ...p, stats: getPersonStats(p.id) }))
-        .filter(p => p.stats.balance > 0)
-        .filter(p => p.name.toLowerCase().includes(q) || p.phone.includes(q))
-        .sort((a, b) => b.stats.balance - a.stats.balance);
+      const customersWithPhone = getDebtorCustomersWithPhone()
+        .filter(p => p.name.toLowerCase().includes(q) || p.phone.includes(q));
 
       const box = document.getElementById("bulk-msg-list");
       if (!customersWithPhone.length) {
@@ -1302,11 +1355,36 @@
               <strong style="color:#E11D48; font-size:15px;">${p.stats.balance} ${db.currency}</strong>
             </div>
             <div class="late-item-btns">
-              <button class="btn-whatsapp" onclick="sendBulkCustomerWA('${p.id}')">💬 إرسال واتساب</button>
-              <button class="btn-outline" onclick="sendBulkCustomerSMS('${p.id}')">✉️ إرسال SMS</button>
+              <button class="btn-whatsapp" onclick="sendBulkCustomerWA('${p.id}')">💬 واتساب</button>
+              <button class="btn-outline" onclick="sendBulkCustomerSMS('${p.id}')">✉️ SMS</button>
             </div>
           </div>`).join("");
       }
+    }
+
+    function buildSmsUrl(phone, msg) {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const sep = isIOS ? "&" : "?";
+      return `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
+    }
+
+    function sendBulkAllSMS() {
+      const list = getDebtorCustomersWithPhone();
+      if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
+      const phones = list.map(p => p.phone.replace(/\s+/g, "")).join(",");
+      const msg = `تحية طيبة من ${db.shopName}، نود تذكيركم بوجود رصيد مستحق في حسابكم لدينا. يرجى المراجعة والسداد، وشكراً لتعاونكم.`;
+      window.location.href = buildSmsUrl(phones, msg);
+    }
+
+    function sendBulkAllWhatsApp() {
+      const list = getDebtorCustomersWithPhone();
+      if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
+      if (!confirm(`سيتم فتح محادثات واتساب لـ (${list.length}) زبائن تباعاً لإرسال التذكير لهم. هل تريد المتابعة؟`)) return;
+      list.forEach((p, idx) => {
+        setTimeout(() => {
+          sendBulkCustomerWA(p.id);
+        }, idx * 900);
+      });
     }
 
     function sendBulkCustomerWA(personId) {
@@ -1323,7 +1401,7 @@
       const st = getPersonStats(personId);
       if (!p || !p.phone) return showToast("⚠️ لا يوجد رقم جوال مسجل");
       const msg = `مرحباً ${p.name}، تحية طيبة من ${db.shopName}. الرصيد المستحق لديكم هو ${st.balance} ${db.currency}.`;
-      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+      window.location.href = buildSmsUrl(p.phone, msg);
     }
 
     function openCloseYearModal() {
@@ -1345,7 +1423,7 @@
           <div class="late-item-card" style="display:flex; justify-content:space-between; align-items:center;">
             <div>
               <strong>${p ? p.name : 'طرف محذوف'}</strong> (${t.amount} ${db.currency})
-              <span class="hint-text" style="display:block;">${t.date} ${t.note ? '• ' + t.note : ''}</span>
+              <span class="hint-text" style="display:block;">${t.date} ${t.time ? '• ' + t.time : ''} ${t.note ? '• ' + t.note : ''}</span>
             </div>
             <button type="button" class="copy-mini-btn" style="font-size:11px;" onclick="restoreArchivedTx('${t.id}')">↩️ استرجاع</button>
           </div>`;
@@ -1556,9 +1634,10 @@
       const txs = db.transactions.filter(t => t.personId === id).reverse();
       document.getElementById("person-tx-list").innerHTML = txs.length ? txs.map(t => {
         const label = t.type === "debt" ? (p.type === "customer" ? "دين" : "بضاعة") : (t.type === "return" ? "مرتجع" : "دفعة");
+        const timeTag = t.time ? ` • 🕒 ${t.time}` : "";
         return `
           <div class="person-row" onclick="openEditTxModal('${t.id}')">
-            <div class="person-meta"><h4>${label} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}</span></div>
+            <div class="person-meta"><h4>${label} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}${timeTag}</span></div>
             <div class="person-bal ${t.type === 'debt' ? 'bal-debt' : 'bal-zero'}">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</div>
           </div>`;
       }).join("") : `<p class="hint-text">لا توجد حركات مسجلة لهذا الطرف</p>`;
@@ -1566,9 +1645,11 @@
 
     function closePersonDetail() { switchTab("people", currentPersonType); }
 
+    /* ==================== الكلمات الجاهزة (شحن أول وحدة جنب البضاعة) ==================== */
     function renderNoteChips() {
-      const notes = db.quickNotes || ["بضاعة", "دفعة نقدية", "مواد تموينية"];
-      document.getElementById("note-chips-box").innerHTML = notes.map(n =>
+      const baseNotes = db.quickNotes || ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية"];
+      const ordered = ["شحن", ...baseNotes.filter(n => n !== "شحن")];
+      document.getElementById("note-chips-box").innerHTML = ordered.map(n =>
         `<button type="button" class="note-chip" onclick="document.getElementById('tx-note-input').value='${n}'">${n}</button>`
       ).join("");
     }
@@ -1603,26 +1684,32 @@
       document.getElementById("modal-tx").classList.remove("hidden");
     }
 
+    function getCurrentFormattedTime() {
+      return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", hour12: true });
+    }
+
     function saveTransaction() {
       const amount = parseFloat(document.getElementById("tx-amount-input").value);
       const note = document.getElementById("tx-note-input").value.trim();
       const date = document.getElementById("tx-date-input").value || new Date().toISOString().split("T")[0];
+      const nowTime = getCurrentFormattedTime();
       if (!amount || amount <= 0) return showToast("⚠️ يرجى إدخال مبلغ صحيح");
 
-      if (note) {
-        if (!db.quickNotes) db.quickNotes = [];
+      if (note && note !== "شحن") {
+        if (!db.quickNotes) db.quickNotes = ["شحن", "بضاعة"];
         if (!db.quickNotes.includes(note)) {
-          db.quickNotes.unshift(note);
-          if (db.quickNotes.length > 5) db.quickNotes.pop();
+          db.quickNotes.push(note);
+          if (db.quickNotes.length > 6) db.quickNotes.splice(2, 1);
         }
       }
 
       if (editingTxId) {
         const idx = db.transactions.findIndex(x => x.id === editingTxId);
-        db.transactions[idx] = { ...db.transactions[idx], amount, note, date };
+        const existingTime = db.transactions[idx].time || nowTime;
+        db.transactions[idx] = { ...db.transactions[idx], amount, note, date, time: existingTime };
         showToast("تم تعديل الحركة ✓");
       } else {
-        db.transactions.push({ id: "TX-" + Date.now(), personId: activePersonId, type: activeTxType, amount, note, date });
+        db.transactions.push({ id: "TX-" + Date.now(), personId: activePersonId, type: activeTxType, amount, note, date, time: nowTime });
         showToast("تم تسجيل الحركة ✓");
       }
       closeModals();
@@ -1661,6 +1748,7 @@
       showToast("تم إلغاء كلمة سر التطبيق");
     }
 
+    /* ==================== كشوف الحساب (PDF 3 صفحات منظمة بدون تاريخ ولا رصيد تراكمي) ==================== */
     function openStatementModal() {
       statementMode = "person";
       document.getElementById("st-filter-bar").classList.remove("hidden");
@@ -1676,107 +1764,172 @@
 
     function openGeneralReportStatement() {
       statementMode = "general";
-      document.getElementById("st-filter-bar").classList.remove("hidden");
-      document.getElementById("st-date-bar").classList.remove("hidden");
+      document.getElementById("st-filter-bar").classList.add("hidden");
+      document.getElementById("st-date-bar").classList.add("hidden");
       document.getElementById("st-wa-btn").classList.add("hidden");
-      document.getElementById("st-date-from").value = "";
-      document.getElementById("st-date-to").value = "";
-      document.querySelectorAll("#modal-statement .chip").forEach(c => c.classList.remove("active"));
-      document.getElementById("st-chip-all").classList.add("active");
       renderGeneralReportPaper();
       document.getElementById("modal-statement").classList.remove("hidden");
     }
 
     function renderGeneralReportPaper() {
-      const fromDate = document.getElementById("st-date-from").value;
-      const toDate = document.getElementById("st-date-to").value;
+      const todayStr = new Date().toISOString().split("T")[0];
 
-      let periodLabel = "كشف حساب بنكي شامل لجميع الحركات";
-      if (fromDate && toDate) periodLabel = `من تاريخ: ${fromDate} إلى تاريخ: ${toDate}`;
-      else if (fromDate) periodLabel = `من تاريخ: ${fromDate} حتى اليوم`;
-      else if (toDate) periodLabel = `حتى تاريخ: ${toDate}`;
+      // الصفحة الأولى: الزبائن المدينون (يمين) والتجار الدائنون (يسار)
+      const debtorCustomers = db.people
+        .filter(p => p.type === "customer")
+        .map(p => ({ name: p.name, balance: getPersonStats(p.id).balance }))
+        .filter(p => p.balance > 0)
+        .sort((a, b) => b.balance - a.balance);
 
-      let allTxs = [...db.transactions].sort((a, b) => {
-        if (a.date !== b.date) return a.date.localeCompare(b.date);
-        return a.id.localeCompare(b.id);
-      });
+      const creditorSuppliers = db.people
+        .filter(p => p.type === "supplier")
+        .map(p => ({ name: p.name, balance: getPersonStats(p.id).balance }))
+        .filter(p => p.balance > 0)
+        .sort((a, b) => b.balance - a.balance);
 
-      if (fromDate) allTxs = allTxs.filter(t => t.date >= fromDate);
-      if (toDate) allTxs = allTxs.filter(t => t.date <= toDate);
+      const totalCust = debtorCustomers.reduce((s, x) => s + x.balance, 0);
+      const totalSupp = creditorSuppliers.reduce((s, x) => s + x.balance, 0);
 
-      let runningBalance = 0;
+      const custRows = debtorCustomers.map((c, idx) => `
+        <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
+          <td style="padding:6px 5px; font-weight:bold;">${c.name}</td>
+          <td style="padding:6px 5px; font-weight:bold; color:#be123c; text-align:left;">${c.balance} ${db.currency}</td>
+        </tr>`).join("");
 
-      const txRows = allTxs.map((t, i) => {
+      const suppRows = creditorSuppliers.map((s, idx) => `
+        <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
+          <td style="padding:6px 5px; font-weight:bold;">${s.name}</td>
+          <td style="padding:6px 5px; font-weight:bold; color:#1d4ed8; text-align:left;">${s.balance} ${db.currency}</td>
+        </tr>`).join("");
+
+      // الصفحة الثانية: ديون اليوم فقط
+      const todayDebtsList = db.transactions.filter(t => t.date === todayStr && t.type === "debt");
+      const todayDebtsTotal = todayDebtsList.reduce((s, t) => s + Number(t.amount), 0);
+      const todayDebtsRows = todayDebtsList.map((t, idx) => {
         const p = db.people.find(x => x.id === t.personId);
-        const pName = p ? p.name : "طرف محذوف";
-        const isCust = !p || p.type === "customer";
-        const amt = Number(t.amount);
-
-        let delta = 0;
-        let typeLabel = "";
-        if (isCust) {
-          if (t.type === "debt") { delta = amt; typeLabel = "دين (لك)"; }
-          else { delta = -amt; typeLabel = t.type === "return" ? "مرتجع" : "دفعة سداد"; }
-        } else {
-          if (t.type === "debt") { delta = -amt; typeLabel = "بضاعة (عليك)"; }
-          else { delta = amt; typeLabel = t.type === "return" ? "مرتجع للتاجر" : "سداد لتاجر"; }
-        }
-        runningBalance += delta;
-        const isLast = i === allTxs.length - 1;
-
         return `
-          <tr style="border-bottom:1px solid #cbd5e1; background:${isLast ? '#ecfdf5' : (i % 2 === 0 ? '#ffffff' : '#f8fafc')};">
-            <td style="padding:6px 4px; font-weight:bold;">${pName}</td>
-            <td style="padding:6px 4px;">${typeLabel} ${t.note ? '<br><span style="color:#64748b;font-size:10px;">' + t.note + '</span>' : ''}</td>
-            <td style="padding:6px 4px; font-weight:bold; color:${delta >= 0 ? '#be123c' : '#047857'}; direction:ltr; text-align:right;">${delta >= 0 ? '+' : ''}${delta} ${db.currency}</td>
-            <td style="padding:6px 4px; white-space:nowrap; font-size:10.5px; color:#334155;">${t.date}</td>
-            <td style="padding:6px 4px; font-weight:800; background:#f1f5f9; color:#0f172a; direction:ltr; text-align:right;">${runningBalance} ${db.currency}</td>
+          <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
+            <td style="padding:7px 6px; font-weight:bold;">${p ? p.name : 'طرف محذوف'}</td>
+            <td style="padding:7px 6px;">${t.note || '-'}</td>
+            <td style="padding:7px 6px; font-weight:bold; color:#be123c; text-align:left;">${t.amount} ${db.currency}</td>
           </tr>`;
       }).join("");
 
-      let custTotal = 0, suppTotal = 0;
-      db.people.forEach(p => {
-        const st = getPersonStats(p.id);
-        if (p.type === "customer") custTotal += st.balance;
-        else suppTotal += st.balance;
-      });
+      // الصفحة الثالثة: دفعات اليوم فقط
+      const todayPaysList = db.transactions.filter(t => t.date === todayStr && t.type !== "debt");
+      const todayPaysTotal = todayPaysList.reduce((s, t) => s + Number(t.amount), 0);
+      const todayPaysRows = todayPaysList.map((t, idx) => {
+        const p = db.people.find(x => x.id === t.personId);
+        return `
+          <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
+            <td style="padding:7px 6px; font-weight:bold;">${p ? p.name : 'طرف محذوف'}</td>
+            <td style="padding:7px 6px;">${t.note || (t.type === 'return' ? 'مرتجع' : 'دفعة')}</td>
+            <td style="padding:7px 6px; font-weight:bold; color:#047857; text-align:left;">${t.amount} ${db.currency}</td>
+          </tr>`;
+      }).join("");
 
       document.getElementById("printable-statement").innerHTML = `
-        <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:8px; margin-bottom:10px;">
-          ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
-          <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
-          <div style="font-size:13px; font-weight:bold; margin-top:2px;">كشف حركات مالي تفصيلي (نظام الرصيد التراكمي)</div>
-          <div style="font-size:11px; color:#475569;">${periodLabel}</div>
+        <!-- الصفحة الأولى: الزبائن يمين والتجار شمال -->
+        <div>
+          <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:6px; margin-bottom:10px;">
+            ${db.logo ? `<img src="${db.logo}" style="max-height:45px; margin-bottom:4px;"/><br>` : ''}
+            <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
+            <div style="font-size:12.5px; font-weight:bold;">ملخص الأرصدة النشطة (الزبائن والتجار)</div>
+          </div>
+
+          <div style="display:flex; gap:10px; align-items:flex-start;">
+            <!-- النصف الأيمن: الزبائن عليهم دين -->
+            <div style="flex:1; border:1px solid #fecdd3; border-radius:8px; overflow:hidden;">
+              <div style="background:#be123c; color:#fff; padding:6px 8px; font-weight:bold; font-size:12px; text-align:center;">
+                الزبائن (عليهم دين)
+              </div>
+              <table style="width:100%; border-collapse:collapse; text-align:right; font-size:11.5px;">
+                <thead>
+                  <tr style="background:#fff1f2; color:#881337;">
+                    <th style="padding:5px;">الاسم</th>
+                    <th style="padding:5px; text-align:left;">المبلغ</th>
+                  </tr>
+                </thead>
+                <tbody>${custRows || '<tr><td colspan="2" style="padding:10px; text-align:center; color:#64748b;">لا يوجد</td></tr>'}</tbody>
+                <tfoot>
+                  <tr style="background:#ffe4e6; font-weight:bold;">
+                    <td style="padding:6px 5px;">المجموع:</td>
+                    <td style="padding:6px 5px; color:#be123c; text-align:left;">${totalCust} ${db.currency}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <!-- النصف الأيسر: التجار -->
+            <div style="flex:1; border:1px solid #bfdbfe; border-radius:8px; overflow:hidden;">
+              <div style="background:#1d4ed8; color:#fff; padding:6px 8px; font-weight:bold; font-size:12px; text-align:center;">
+                التجار (مستحقات)
+              </div>
+              <table style="width:100%; border-collapse:collapse; text-align:right; font-size:11.5px;">
+                <thead>
+                  <tr style="background:#eff6ff; color:#1e3a8a;">
+                    <th style="padding:5px;">اسم التاجر</th>
+                    <th style="padding:5px; text-align:left;">المبلغ</th>
+                  </tr>
+                </thead>
+                <tbody>${suppRows || '<tr><td colspan="2" style="padding:10px; text-align:center; color:#64748b;">لا يوجد</td></tr>'}</tbody>
+                <tfoot>
+                  <tr style="background:#dbeafe; font-weight:bold;">
+                    <td style="padding:6px 5px;">المجموع:</td>
+                    <td style="padding:6px 5px; color:#1d4ed8; text-align:left;">${totalSupp} ${db.currency}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
         </div>
-        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:11px;">
-          <thead>
-            <tr style="background:#0B876B; color:#fff;">
-              <th style="padding:6px 4px;">الاسم</th>
-              <th style="padding:6px 4px;">البيان</th>
-              <th style="padding:6px 4px;">المبلغ</th>
-              <th style="padding:6px 4px;">التاريخ</th>
-              <th style="padding:6px 4px; background:#065f46;">الرصيد</th>
-            </tr>
-          </thead>
-          <tbody>${txRows || '<tr><td colspan="5" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>'}</tbody>
-        </table>
-        <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
-          <div style="display:flex; justify-content:space-between;">
-            <span>إجمالي ديون الزبائن (لك):</span>
-            <strong style="color:#be123c;">${custTotal} ${db.currency}</strong>
+
+        <!-- فاصل الصفحة الثانية -->
+        <div class="html2pdf__page-break" style="page-break-before: always; margin-top:18px; border-top:2px dashed #cbd5e1; padding-top:14px;">
+          <div style="text-align:center; border-bottom:2px solid #be123c; padding-bottom:6px; margin-bottom:10px;">
+            <h3 style="margin:0; color:#be123c; font-size:16px;">${db.shopName} — ديون اليوم</h3>
           </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span>إجمالي مستحقات التجار (عليك):</span>
-            <strong style="color:#1d4ed8;">${suppTotal} ${db.currency}</strong>
-          </div>
-          <div style="display:flex; justify-content:space-between; border-top:1px dashed #94a3b8; margin-top:4px; padding-top:4px; font-size:13.5px;">
-            <strong>الرصيد الصافي النهائي:</strong>
-            <strong style="color:#0f172a;">${custTotal - suppTotal} ${db.currency}</strong>
-          </div>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+            <thead>
+              <tr style="background:#be123c; color:#fff;">
+                <th style="padding:7px 6px;">الاسم</th>
+                <th style="padding:7px 6px;">البيان</th>
+                <th style="padding:7px 6px; text-align:left;">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${todayDebtsRows || '<tr><td colspan="3" style="padding:14px; text-align:center; color:#64748b;">لا توجد ديون مسجلة اليوم</td></tr>'}</tbody>
+            <tfoot>
+              <tr style="background:#ffe4e6; font-weight:bold; font-size:13px;">
+                <td colspan="2" style="padding:8px 6px;">إجمالي ديون اليوم:</td>
+                <td style="padding:8px 6px; color:#be123c; text-align:left;">${todayDebtsTotal} ${db.currency}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
-        <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
-          تاريخ الإصدار: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
-        </div>`;
+
+        <!-- فاصل الصفحة الثالثة -->
+        <div class="html2pdf__page-break" style="page-break-before: always; margin-top:18px; border-top:2px dashed #cbd5e1; padding-top:14px;">
+          <div style="text-align:center; border-bottom:2px solid #047857; padding-bottom:6px; margin-bottom:10px;">
+            <h3 style="margin:0; color:#047857; font-size:16px;">${db.shopName} — دفعات اليوم</h3>
+          </div>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+            <thead>
+              <tr style="background:#047857; color:#fff;">
+                <th style="padding:7px 6px;">الاسم</th>
+                <th style="padding:7px 6px;">البيان</th>
+                <th style="padding:7px 6px; text-align:left;">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${todayPaysRows || '<tr><td colspan="3" style="padding:14px; text-align:center; color:#64748b;">لا توجد دفعات مسجلة اليوم</td></tr>'}</tbody>
+            <tfoot>
+              <tr style="background:#d1fae5; font-weight:bold; font-size:13px;">
+                <td colspan="2" style="padding:8px 6px;">إجمالي دفعات اليوم:</td>
+                <td style="padding:8px 6px; color:#047857; text-align:left;">${todayPaysTotal} ${db.currency}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      `;
     }
 
     function setStatementPreset(preset, el) {
@@ -1820,56 +1973,18 @@
       const p = db.people.find(x => x.id === activePersonId);
       if (!p) return;
       const st = getPersonStats(activePersonId);
-      const fromDate = document.getElementById("st-date-from").value;
-      const toDate = document.getElementById("st-date-to").value;
+      const filteredTxs = getFilteredStatementTxs();
 
-      const allPersonTxs = db.transactions
-        .filter(t => t.personId === activePersonId)
-        .sort((a, b) => {
-          if (a.date !== b.date) return a.date.localeCompare(b.date);
-          return a.id.localeCompare(b.id);
-        });
-
-      let openingBalance = 0;
-      const filteredTxs = [];
-
-      allPersonTxs.forEach(t => {
-        const delta = t.type === "debt" ? Number(t.amount) : -Number(t.amount);
-        if (fromDate && t.date < fromDate) {
-          openingBalance += delta;
-        } else if (!toDate || t.date <= toDate) {
-          filteredTxs.push(t);
-        }
-      });
-
-      let periodLabel = "كشف حساب بنكي شامل لجميع الحركات";
-      if (fromDate && toDate) periodLabel = `من تاريخ: ${fromDate} إلى تاريخ: ${toDate}`;
-      else if (fromDate) periodLabel = `من تاريخ: ${fromDate} حتى اليوم`;
-      else if (toDate) periodLabel = `حتى تاريخ: ${toDate}`;
-
-      let runningBal = openingBalance;
       let periodDebt = 0, periodPaid = 0;
-
-      const openingRow = fromDate ? `
-        <tr style="border-bottom:1px solid #cbd5e1; background:#f1f5f9; font-weight:bold;">
-          <td style="padding:6px 4px;">رصيد مدوّر سابق</td>
-          <td style="padding:6px 4px;">-</td>
-          <td style="padding:6px 4px; white-space:nowrap;">${fromDate}</td>
-          <td style="padding:6px 4px; direction:ltr; text-align:right;">${openingBalance} ${db.currency}</td>
-        </tr>` : "";
-
       const rows = filteredTxs.map((t, index) => {
         const amt = Number(t.amount);
-        if (t.type === "debt") { periodDebt += amt; runningBal += amt; }
-        else { periodPaid += amt; runningBal -= amt; }
-        const isLast = index === filteredTxs.length - 1;
+        if (t.type === "debt") periodDebt += amt;
+        else periodPaid += amt;
 
         return `
-          <tr style="border-bottom:1px solid #cbd5e1; background:${isLast ? '#ecfdf5' : (index % 2 === 0 ? '#ffffff' : '#f8fafc')};">
-            <td style="padding:6px 4px;">${t.type === 'debt' ? (p.type === 'customer' ? 'دين' : 'بضاعة') : (t.type === 'return' ? 'مرتجع' : 'دفعة')} ${t.note ? '(' + t.note + ')' : ''}</td>
-            <td style="padding:6px 4px; font-weight:bold; color:${t.type === 'debt' ? '#be123c' : '#047857'}; direction:ltr; text-align:right;">${t.type === 'debt' ? '+' : '-'}${amt} ${db.currency}</td>
-            <td style="padding:6px 4px; white-space:nowrap; font-size:10.5px; color:#334155;">${t.date}</td>
-            <td style="padding:6px 4px; font-weight:800; background:#f1f5f9; color:#0f172a; direction:ltr; text-align:right;">${runningBal} ${db.currency}</td>
+          <tr style="border-bottom:1px solid #cbd5e1; background:${index % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+            <td style="padding:7px 6px;">${t.type === 'debt' ? (p.type === 'customer' ? 'دين' : 'بضاعة') : (t.type === 'return' ? 'مرتجع' : 'دفعة')} ${t.note ? '(' + t.note + ')' : ''}</td>
+            <td style="padding:7px 6px; font-weight:bold; color:${t.type === 'debt' ? '#be123c' : '#047857'}; direction:ltr; text-align:left;">${t.type === 'debt' ? '+' : '-'}${amt} ${db.currency}</td>
           </tr>`;
       }).join("");
 
@@ -1877,44 +1992,48 @@
         <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:8px; margin-bottom:10px;">
           ${db.logo ? `<img src="${db.logo}" style="max-height:50px; margin-bottom:4px;"/><br>` : ''}
           <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
-          <div style="font-size:12px; font-weight:bold; margin-top:2px;">كشف حساب تفصيلي (رصيد تراكمي)</div>
-          <div style="font-size:11px; color:#475569; margin-top:2px;">${periodLabel}</div>
+          <div style="font-size:12px; font-weight:bold; margin-top:2px;">كشف حساب تفصيلي</div>
         </div>
         <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px; background:#f1f5f9; padding:7px 10px; border-radius:6px;">
           <span><strong>الطرف:</strong> ${p.name}</span>
           <span><strong>الجوال:</strong> ${p.phone || '-'}</span>
         </div>
-        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:11.5px;">
+        <table style="width:100%; border-collapse:collapse; margin:8px 0; text-align:right; font-size:12px;">
           <thead>
             <tr style="background:#0B876B; color:#fff;">
-              <th style="padding:6px 4px;">البيان</th>
-              <th style="padding:6px 4px;">المبلغ</th>
-              <th style="padding:6px 4px;">التاريخ</th>
-              <th style="padding:6px 4px; background:#065f46;">الرصيد</th>
+              <th style="padding:7px 6px;">البيان</th>
+              <th style="padding:7px 6px; text-align:left;">المبلغ</th>
             </tr>
           </thead>
-          <tbody>${openingRow}${rows || (!openingRow ? '<tr><td colspan="4" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة في هذه الفترة</td></tr>' : '')}</tbody>
+          <tbody>${rows || '<tr><td colspan="2" style="padding:12px; text-align:center; color:#64748b;">لا توجد حركات مسجلة</td></tr>'}</tbody>
         </table>
         <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px; border-radius:8px; margin-top:10px; font-size:12px; line-height:1.8;">
           <div style="display:flex; justify-content:space-between;">
-            <span>مجموع الديون خلال الفترة:</span>
+            <span>مجموع الديون:</span>
             <strong style="color:#be123c;">${periodDebt} ${db.currency}</strong>
           </div>
           <div style="display:flex; justify-content:space-between;">
-            <span>مجموع الدفعات خلال الفترة:</span>
+            <span>مجموع الدفعات:</span>
             <strong style="color:#047857;">${periodPaid} ${db.currency}</strong>
           </div>
           <div style="display:flex; justify-content:space-between; border-top:1px dashed #94a3b8; margin-top:4px; padding-top:4px; font-size:13.5px;">
             <strong>الرصيد الإجمالي النهائي:</strong>
             <strong style="color:#0f172a;">${st.balance} ${db.currency}</strong>
           </div>
-        </div>
-        <div style="text-align:center; font-size:10px; color:#94a3b8; margin-top:8px;">
-          تاريخ الإصدار: ${new Date().toLocaleDateString("ar-EG")} • تطبيق دفتري
         </div>`;
     }
 
-    async function printStatement(actionMode = "save") {
+    /* ==================== مشاركة PDF مع قائمة اختيار (واتساب / تيليجرام / Drive / أخرى) ==================== */
+    function openSharePdfChooser() {
+      document.getElementById("modal-share-chooser").classList.remove("hidden");
+    }
+
+    function executeShareChoice(targetApp) {
+      document.getElementById("modal-share-chooser").classList.add("hidden");
+      printStatement("share", targetApp);
+    }
+
+    async function printStatement(actionMode = "save", targetApp = "system") {
       const el = document.getElementById("printable-statement");
       const btnSave = document.getElementById("btn-export-pdf");
       const btnShare = document.getElementById("btn-share-pdf");
@@ -1928,7 +2047,7 @@
 
       if (btnSave) btnSave.textContent = "⏳ جاري التجهيز...";
       if (btnShare) btnShare.textContent = "⏳ جاري التجهيز...";
-      showToast("⏳ جاري إنشاء ملف PDF سليم...");
+      showToast("⏳ جاري إنشاء ملف PDF...");
 
       const origMaxH = el.style.maxHeight;
       const origOverflow = el.style.overflowY;
@@ -1941,34 +2060,56 @@
           filename: fileName,
           image: { type: "jpeg", quality: 0.98 },
           html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] }
         };
 
         const pdfDataUri = await html2pdf().set(opt).from(el).outputPdf("datauristring");
         const pureBase64 = pdfDataUri.split(",")[1];
 
         if (actionMode === "share") {
+          const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
+          const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+
+          // استخدام نافذة المشاركة الأصلية للجوال (Web Share API) ليختار المستخدم واتساب / تيليجرام / درايف بحرية
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: "كشف حساب - " + db.shopName,
+              text: "كشف حساب PDF من تطبيق دفتري"
+            });
+            return;
+          }
+
           if (window.AndroidApp && window.AndroidApp.shareBackupFile) {
             window.AndroidApp.shareBackupFile(pureBase64, fileName);
             return;
           }
-          const pdfBlob = await html2pdf().set(opt).from(el).outputPdf("blob");
-          const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            await navigator.share({ files: [pdfFile], title: fileName });
-            return;
+
+          // بديل للكمبيوتر إذا لم يدعم مشاركة الملفات مباشرة
+          await html2pdf().set(opt).from(el).save();
+          if (targetApp === "whatsapp") {
+            window.open(`https://wa.me/?text=${encodeURIComponent("تم حفظ كشف الحساب PDF، يمكنك إرفاقه الآن: " + fileName)}`, "_blank");
+          } else if (targetApp === "telegram") {
+            window.open(`https://t.me/share/url?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent("كشف حساب PDF: " + fileName)}`, "_blank");
+          } else if (targetApp === "drive") {
+            window.open("https://drive.google.com/drive/my-drive", "_blank");
           }
+          showToast("✅ تم حفظ الملف، اختر التطبيق لإرفاقه");
+          return;
         }
 
         if (window.AndroidApp && window.AndroidApp.saveFile) {
           window.AndroidApp.saveFile(pureBase64, fileName);
-          showToast("✅ تم حفظ ملف PDF السليم في التنزيلات!");
+          showToast("✅ تم حفظ ملف PDF في التنزيلات!");
         } else {
           await html2pdf().set(opt).from(el).save();
           showToast("✅ تم تنزيل ملف PDF بنجاح!");
         }
       } catch (err) {
-        showToast("⚠️ تعذر التوليد: " + err.message);
+        if (err && err.name !== "AbortError") {
+          showToast("⚠️ تعذر التوليد: " + err.message);
+        }
       } finally {
         el.style.maxHeight = origMaxH;
         el.style.overflowY = origOverflow;
@@ -2018,7 +2159,7 @@
         ctx.fillText(label, 565, y);
         ctx.fillStyle = "#94A3B8";
         ctx.textAlign = "left";
-        ctx.fillText(t.date, 35, y);
+        ctx.fillText(`${t.date}${t.time ? ' ' + t.time : ''}`, 35, y);
         ctx.textAlign = "right";
       });
 
@@ -2071,22 +2212,13 @@
       const p = db.people.find(x => x.id === activePersonId);
       const st = getPersonStats(activePersonId);
       const txs = getFilteredStatementTxs();
-      const fromDate = document.getElementById("st-date-from").value;
-      const toDate = document.getElementById("st-date-to").value;
       if (!p.phone) return showToast("⚠️ يرجى إضافة رقم جوال أولاً");
 
-      let periodTxt = "";
-      if (fromDate && toDate) periodTxt = `\nالفترة: من ${fromDate} إلى ${toDate}`;
-      else if (fromDate) periodTxt = `\nالفترة: من ${fromDate} حتى اليوم`;
-      else if (toDate) periodTxt = `\nالفترة: حتى ${toDate}`;
-
       const cleanPhone = p.phone.replace(/^0/, "970").replace(/\D/g, "");
-      let bal = 0;
       const lines = txs.map(t => {
-        bal += (t.type === 'debt' ? Number(t.amount) : -Number(t.amount));
-        return `• ${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency} (${t.note || '-'}) | ${t.date} | الرصيد: ${bal} ${db.currency}`;
+        return `• ${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency} (${t.note || '-'})`;
       }).join("\n");
-      const msg = `*كشف حساب - ${db.shopName}*\nالاسم: ${p.name}${periodTxt}\n\nالحركات:\n${lines || 'لا توجد حركات في هذه الفترة'}\n\n*الرصيد المتبقي: ${st.balance} ${db.currency}*`;
+      const msg = `*كشف حساب - ${db.shopName}*\nالاسم: ${p.name}\n\nالحركات:\n${lines || 'لا توجد حركات'}\n\n*الرصيد المتبقي: ${st.balance} ${db.currency}*`;
       window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
@@ -2095,16 +2227,17 @@
       const st = getPersonStats(activePersonId);
       if (!p.phone) return showToast("⚠️ يرجى إضافة رقم جوال أولاً");
       const msg = `مرحباً ${p.name}، الرصيد المستحق لديكم لدى ${db.shopName} هو ${st.balance} ${db.currency}.`;
-      window.open(`sms:${p.phone}?body=${encodeURIComponent(msg)}`, "_self");
+      window.location.href = buildSmsUrl(p.phone, msg);
     }
 
     function renderAllTransactions() {
       const recent = [...db.transactions].reverse().slice(0, 15);
       document.getElementById("all-transactions-list").innerHTML = recent.map(t => {
         const p = db.people.find(x => x.id === t.personId);
+        const timeTag = t.time ? ` • 🕒 ${t.time}` : "";
         return `
           <div class="person-row">
-            <div class="person-meta"><h4>${p ? p.name : 'طرف محذوف'} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}</span></div>
+            <div class="person-meta"><h4>${p ? p.name : 'طرف محذوف'} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}${timeTag}</span></div>
             <div class="person-bal ${t.type === 'debt' ? 'bal-debt' : 'bal-zero'}">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</div>
           </div>`;
       }).join("") || `<p class="hint-text">لا توجد حركات بعد</p>`;

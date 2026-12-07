@@ -783,6 +783,7 @@
     }
 
     let currentShopGroup = localStorage.getItem("daftari_shop_group") || "";
+    let myBranchLabel = localStorage.getItem("daftari_branch_label") || "";
     let isSyncingFromCloud = false;
 
     function logSecurityEvent(eventType, details) {
@@ -911,6 +912,11 @@
           docRef.set({ resetPinNow: firebase.firestore.FieldValue.delete() }, { merge: true });
           showToast("🔓 تم إلغاء قفل التطبيق من الإدارة بنجاح");
           renderAll();
+        }
+
+        if (data.branchLabel !== undefined) {
+          myBranchLabel = data.branchLabel;
+          localStorage.setItem("daftari_branch_label", myBranchLabel);
         }
 
         if ((data.shopGroup || "") !== currentShopGroup) {
@@ -1635,9 +1641,10 @@
       document.getElementById("person-tx-list").innerHTML = txs.length ? txs.map(t => {
         const label = t.type === "debt" ? (p.type === "customer" ? "دين" : "بضاعة") : (t.type === "return" ? "مرتجع" : "دفعة");
         const timeTag = t.time ? ` • 🕒 ${t.time}` : "";
+        const branchTag = (currentShopGroup && t.addedBy) ? ` • 📱 أُضيفت بواسطة: ${t.addedBy}` : "";
         return `
           <div class="person-row" onclick="openEditTxModal('${t.id}')">
-            <div class="person-meta"><h4>${label} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}${timeTag}</span></div>
+            <div class="person-meta"><h4>${label} ${t.note ? '• ' + t.note : ''}</h4><span>${t.date}${timeTag}${branchTag}</span></div>
             <div class="person-bal ${t.type === 'debt' ? 'bal-debt' : 'bal-zero'}">${t.type === 'debt' ? '+' : '-'}${t.amount} ${db.currency}</div>
           </div>`;
       }).join("") : `<p class="hint-text">لا توجد حركات مسجلة لهذا الطرف</p>`;
@@ -1703,13 +1710,14 @@
         }
       }
 
+      const byDevice = myBranchLabel || `جهاز #${myDeviceNum}`;
       if (editingTxId) {
         const idx = db.transactions.findIndex(x => x.id === editingTxId);
         const existingTime = db.transactions[idx].time || nowTime;
-        db.transactions[idx] = { ...db.transactions[idx], amount, note, date, time: existingTime };
+        db.transactions[idx] = { ...db.transactions[idx], amount, note, date, time: existingTime, addedBy: db.transactions[idx].addedBy || byDevice };
         showToast("تم تعديل الحركة ✓");
       } else {
-        db.transactions.push({ id: "TX-" + Date.now(), personId: activePersonId, type: activeTxType, amount, note, date, time: nowTime });
+        db.transactions.push({ id: "TX-" + Date.now(), personId: activePersonId, type: activeTxType, amount, note, date, time: nowTime, addedBy: byDevice });
         showToast("تم تسجيل الحركة ✓");
       }
       closeModals();

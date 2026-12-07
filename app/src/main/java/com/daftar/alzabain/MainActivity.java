@@ -34,11 +34,15 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
@@ -56,7 +60,8 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> voiceSpeechLauncher;
     private PermissionRequest pendingWebPermissionRequest;
 
-    private static final String LOCAL_APP_URL = "file:///android_asset/index.html";
+    private static final String LOCAL_ASSET_URL = "file:///android_asset/index.html";
+    private static final String REMOTE_HTML_URL = "https://abdalrhmanhjazy.github.io/Daftre/index.html";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -200,7 +205,7 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url.startsWith("https://wa.me/") || url.startsWith("sms:") || url.startsWith("tel:")) {
+                if (url.startsWith("https://wa.me/") || url.startsWith("sms:") || url.startsWith("tel:") || url.startsWith("https://t.me/") || url.startsWith("https://drive.google.com/")) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                     } catch (Exception e) {
@@ -212,8 +217,84 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl(LOCAL_APP_URL);
+        loadSmartOfflineOrUpdatedHtml(false);
         setContentView(webView);
+    }
+
+    /**
+     * نظام التحميل الهجين:
+     * 1. يفتح فوراً من النسخة المحفوظة محلياً أو من assets (يعمل بدون إنترنت 100%).
+     * 2. يفحص GitHub في الخلفية؛ وإذا وجد تحديثاً يحفظه محلياً ويحدّث الشاشة تلقائياً.
+     */
+    private void loadSmartOfflineOrUpdatedHtml(boolean forceNotify) {
+        File localUpdatedFile = new File(getFilesDir(), "cached_index.html");
+
+        if (localUpdatedFile.exists() && localUpdatedFile.length() > 2000) {
+            webView.loadUrl("file://" + localUpdatedFile.getAbsolutePath());
+        } else {
+            webView.loadUrl(LOCAL_ASSET_URL);
+        }
+
+        new Thread(() -> {
+            try {
+                URL url = new URL(REMOTE_HTML_URL + "?t=" + System.currentTimeMillis());
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(9000);
+                conn.setReadTimeout(9000);
+                conn.setRequestProperty("Cache-Control", "no-cache");
+
+                if (conn.getResponseCode() == 200) {
+                    InputStream in = conn.getInputStream();
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[4096];
+                    int len;
+                    while ((len = in.read(buf)) != -1) {
+                        out.write(buf, 0, len);
+                    }
+                    String newHtml = out.toString("UTF-8");
+                    in.close();
+
+                    if (newHtml.contains("</html>") && newHtml.contains("APP_CURRENT_VERSION")) {
+                        String oldHtml = "";
+                        if (localUpdatedFile.exists()) {
+                            oldHtml = readFileAsString(localUpdatedFile);
+                        }
+
+                        if (!newHtml.equals(oldHtml)) {
+                            FileOutputStream fos = new FileOutputStream(localUpdatedFile);
+                            fos.write(newHtml.getBytes("UTF-8"));
+                            fos.close();
+
+                            runOnUiThread(() -> {
+                                webView.loadUrl("file://" + localUpdatedFile.getAbsolutePath());
+                                Toast.makeText(MainActivity.this, "✨ تم تحديث التطبيق إلى أحدث إصدار تلقائياً", Toast.LENGTH_SHORT).show();
+                            });
+                        } else if (forceNotify) {
+                            runOnUiThread(() -> {
+                                webView.loadUrl("file://" + localUpdatedFile.getAbsolutePath());
+                                Toast.makeText(MainActivity.this, "✅ التطبيق محدّث بالفعل على آخر إصدار", Toast.LENGTH_SHORT).show();
+                            });
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // لا يوجد إنترنت حالياً؛ التطبيق يستمر بالعمل أوفلاين بشكل طبيعي
+            }
+        }).start();
+    }
+
+    private String readFileAsString(File file) {
+        try (FileInputStream fis = new FileInputStream(file);
+             ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int len;
+            while ((len = fis.read(buf)) != -1) {
+                bos.write(buf, 0, len);
+            }
+            return bos.toString("UTF-8");
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     private void launchContactPicker() {
@@ -343,7 +424,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     String cleanBase64 = base64Data.contains(",") ? base64Data.split(",")[1] : base64Data;
                     byte[] data = Base64.decode(cleanBase64, Base64.DEFAULT);
-                    String mime = fileName.endsWith(".png") ? "image/png" : "application/json";
+                    String mime = fileName.endsWith(".png") ? "image/png" : (fileName.endsWith(".pdf") ? "application/pdf" : "application/json");
                     Uri savedUri = saveToDownloadsAndGetUri(data, fileName, mime);
                     if (savedUri != null) {
                         Toast.makeText(MainActivity.this, "تم الحفظ في التنزيلات: " + fileName, Toast.LENGTH_LONG).show();
@@ -362,31 +443,22 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     String cleanBase64 = base64Data.contains(",") ? base64Data.split(",")[1] : base64Data;
                     byte[] data = Base64.decode(cleanBase64, Base64.DEFAULT);
+                    String mime = fileName.endsWith(".pdf") ? "application/pdf" : "application/json";
 
-                    Uri fileUri = saveToDownloadsAndGetUri(data, fileName, "application/json");
+                    Uri fileUri = saveToDownloadsAndGetUri(data, fileName, mime);
                     if (fileUri == null) {
-                        Toast.makeText(MainActivity.this, "تعذر تجهيز ملف النسخة الاحتياطية", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, "تعذر تجهيز الملف للمشاركة", Toast.LENGTH_SHORT).show();
                         return;
                     }
 
-                    Intent driveIntent = new Intent(Intent.ACTION_SEND);
-                    driveIntent.setType("application/json");
-                    driveIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
-                    driveIntent.putExtra(Intent.EXTRA_SUBJECT, fileName);
-                    driveIntent.setPackage("com.google.android.apps.docs");
-                    driveIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-                    try {
-                        startActivity(driveIntent);
-                    } catch (Exception ex) {
-                        Intent chooser = new Intent(Intent.ACTION_SEND);
-                        chooser.setType("application/json");
-                        chooser.putExtra(Intent.EXTRA_STREAM, fileUri);
-                        chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        startActivity(Intent.createChooser(chooser, "احفظ النسخة في Google Drive"));
-                    }
+                    Intent chooser = new Intent(Intent.ACTION_SEND);
+                    chooser.setType(mime);
+                    chooser.putExtra(Intent.EXTRA_STREAM, fileUri);
+                    chooser.putExtra(Intent.EXTRA_SUBJECT, fileName);
+                    chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(chooser, "مشاركة الملف عبر..."));
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "حدث خطأ أثناء مشاركة النسخة", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "حدث خطأ أثناء مشاركة الملف", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -424,7 +496,7 @@ public class MainActivity extends AppCompatActivity {
         public void forceReloadLatest(String version) {
             runOnUiThread(() -> {
                 webView.clearCache(true);
-                webView.loadUrl(LOCAL_APP_URL);
+                loadSmartOfflineOrUpdatedHtml(true);
             });
         }
     }

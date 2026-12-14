@@ -18,6 +18,7 @@ import android.print.PrintManager;
 import android.provider.ContactsContract;
 import android.provider.MediaStore;
 import android.speech.RecognizerIntent;
+import android.telephony.SmsManager;
 import android.util.Base64;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -32,6 +33,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -59,6 +61,9 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<String> micPermissionLauncher;
     private ActivityResultLauncher<Intent> voiceSpeechLauncher;
     private PermissionRequest pendingWebPermissionRequest;
+
+    private ActivityResultLauncher<String> smsPermissionLauncher;
+    private String pendingSmsJson = null;
 
     private static final String LOCAL_ASSET_URL = "file:///android_asset/index.html";
     private static final String REMOTE_HTML_URL = "https://abdalrhmanhjazy.github.io/Daftre/index.html";
@@ -154,6 +159,21 @@ public class MainActivity extends AppCompatActivity {
                         String js = "javascript:(function(){ var inp = document.getElementById('search-input'); if(inp){ inp.value = " + spokenText + "; renderPeopleList(); showToast('🔍 بحث عن: ' + " + spokenText + "); } })()";
                         webView.evaluateJavascript(js, null);
                     }
+                }
+            }
+        );
+
+        // 7. نتيجة نافذة السماح لإرسال الرسائل النصية (SMS)
+        smsPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            isGranted -> {
+                if (isGranted && pendingSmsJson != null) {
+                    String dataToSend = pendingSmsJson;
+                    pendingSmsJson = null;
+                    executeDirectSmsBatch(dataToSend);
+                } else if (!isGranted) {
+                    pendingSmsJson = null;
+                    Toast.makeText(this, "يرجى السماح بإرسال الرسائل النصية (SMS) للإرسال الجماعي", Toast.LENGTH_LONG).show();
                 }
             }
         );
@@ -297,6 +317,37 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private void executeDirectSmsBatch(String jsonList) {
+        new Thread(() -> {
+            try {
+                JSONArray arr = new JSONArray(jsonList);
+                SmsManager smsManager = SmsManager.getDefault();
+                int sentCount = 0;
+
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject obj = arr.getJSONObject(i);
+                    String phone = obj.optString("phone", "").trim();
+                    String msg = obj.optString("msg", "");
+                    if (!phone.isEmpty() && !msg.isEmpty()) {
+                        ArrayList<String> parts = smsManager.divideMessage(msg);
+                        smsManager.sendMultipartTextMessage(phone, null, parts, null, null);
+                        sentCount++;
+                        Thread.sleep(300); // فاصل بسيط لضمان استقرار الإرسال من الشريحة
+                    }
+                }
+
+                final int finalSent = sentCount;
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, "✅ تم إرسال " + finalSent + " رسالة SMS فردية بنجاح!", Toast.LENGTH_LONG).show();
+                    String js = "javascript:(function(){ if(typeof showToast === 'function') showToast('✅ تم إرسال " + finalSent + " رسالة SMS فردية بنجاح!'); })()";
+                    webView.evaluateJavascript(js, null);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "⚠️ تعذر الإرسال: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
     private void launchContactPicker() {
         try {
             Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
@@ -396,6 +447,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class AndroidBridge {
+        @JavascriptInterface
+        public void sendBulkDirectSMS(String jsonList) {
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
+                    executeDirectSmsBatch(jsonList);
+                } else {
+                    pendingSmsJson = jsonList;
+                    smsPermissionLauncher.launch(Manifest.permission.SEND_SMS);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void openContactsWithPermission() {
             runOnUiThread(() -> {

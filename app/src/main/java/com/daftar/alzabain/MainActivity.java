@@ -167,16 +167,23 @@ public class MainActivity extends AppCompatActivity {
         smsPermissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             isGranted -> {
-                if (isGranted && pendingSmsJson != null) {
-                    String dataToSend = pendingSmsJson;
+                if (isGranted) {
+                    if (pendingSmsJson != null) {
+                        String dataToSend = pendingSmsJson;
+                        pendingSmsJson = null;
+                        executeDirectSmsBatch(dataToSend);
+                    }
+                } else {
                     pendingSmsJson = null;
-                    executeDirectSmsBatch(dataToSend);
-                } else if (!isGranted) {
-                    pendingSmsJson = null;
-                    Toast.makeText(this, "يرجى السماح بإرسال الرسائل النصية (SMS) للإرسال الجماعي", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "⚠️ يرجى تفعيل إذن الرسائل (SMS) من إعدادات التطبيق لإرسال التذكيرات", Toast.LENGTH_LONG).show();
                 }
             }
         );
+
+        // طلب إذن إرسال الرسائل فور فتح التطبيق إذا لم يكن ممنوحاً بعد
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+            smsPermissionLauncher.launch(Manifest.permission.SEND_SMS);
+        }
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -241,11 +248,6 @@ public class MainActivity extends AppCompatActivity {
         setContentView(webView);
     }
 
-    /**
-     * نظام التحميل الهجين:
-     * 1. يفتح فوراً من النسخة المحفوظة محلياً أو من assets (يعمل بدون إنترنت 100%).
-     * 2. يفحص GitHub في الخلفية؛ وإذا وجد تحديثاً يحفظه محلياً ويحدّث الشاشة تلقائياً.
-     */
     private void loadSmartOfflineOrUpdatedHtml(boolean forceNotify) {
         File localUpdatedFile = new File(getFilesDir(), "cached_index.html");
 
@@ -298,7 +300,6 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
             } catch (Exception ignored) {
-                // لا يوجد إنترنت حالياً؛ التطبيق يستمر بالعمل أوفلاين بشكل طبيعي
             }
         }).start();
     }
@@ -321,9 +322,19 @@ public class MainActivity extends AppCompatActivity {
         new Thread(() -> {
             try {
                 JSONArray arr = new JSONArray(jsonList);
-                SmsManager smsManager = SmsManager.getDefault();
-                int sentCount = 0;
+                SmsManager smsManager;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    smsManager = getSystemService(SmsManager.class);
+                } else {
+                    smsManager = SmsManager.getDefault();
+                }
 
+                if (smsManager == null) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "⚠️ تعذر الوصول إلى شريحة الاتصال", Toast.LENGTH_LONG).show());
+                    return;
+                }
+
+                int sentCount = 0;
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject obj = arr.getJSONObject(i);
                     String phone = obj.optString("phone", "").trim();
@@ -332,7 +343,7 @@ public class MainActivity extends AppCompatActivity {
                         ArrayList<String> parts = smsManager.divideMessage(msg);
                         smsManager.sendMultipartTextMessage(phone, null, parts, null, null);
                         sentCount++;
-                        Thread.sleep(300); // فاصل بسيط لضمان استقرار الإرسال من الشريحة
+                        Thread.sleep(400);
                     }
                 }
 
@@ -342,6 +353,8 @@ public class MainActivity extends AppCompatActivity {
                     String js = "javascript:(function(){ if(typeof showToast === 'function') showToast('✅ تم إرسال " + finalSent + " رسالة SMS فردية بنجاح!'); })()";
                     webView.evaluateJavascript(js, null);
                 });
+            } catch (SecurityException se) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "⚠️ فعّل إذن الرسائل من إعدادات التطبيق في الهاتف", Toast.LENGTH_LONG).show());
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(MainActivity.this, "⚠️ تعذر الإرسال: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
@@ -545,9 +558,9 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 try {
                     PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-                    PrintDocumentAdapter printAdapter = webView.createPrintDocumentAdapter("Daftari_Statement");
+                    PrintDocumentAdapter printAdapter = webView.createPrintDocumentAdapter("Doyouni_Statement");
                     if (printManager != null) {
-                        printManager.print("كشف_حساب_دفتري", printAdapter, new PrintAttributes.Builder().build());
+                        printManager.print("كشف_حساب_ديوني", printAdapter, new PrintAttributes.Builder().build());
                     }
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "تعذر فتح شاشة الطباعة", Toast.LENGTH_SHORT).show();
@@ -572,7 +585,7 @@ public class MainActivity extends AppCompatActivity {
             if (backPressedTime + 2000 > System.currentTimeMillis()) {
                 super.onBackPressed();
             } else {
-                Toast.makeText(this, "اضغط مرة أخرى للخروج من دفتري", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "اضغط مرة أخرى للخروج من ديوني", Toast.LENGTH_SHORT).show();
                 backPressedTime = System.currentTimeMillis();
             }
         }

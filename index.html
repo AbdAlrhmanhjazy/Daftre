@@ -329,7 +329,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.5</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.6</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -605,7 +605,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.5)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.6)</p>
       </div>
     </section>
 
@@ -675,7 +675,6 @@
     </button>
   </nav>
 
-  <!-- نافذة الرسائل الفردية للزبائن (إرسال مباشر بدون أزرار إضافية) -->
   <div id="modal-bulk-msg" class="modal-backdrop hidden">
     <div class="modal-box">
       <h3 style="margin-bottom:4px; color:var(--primary-light);">📣 رسائل التذكير الفردية للزبائن</h3>
@@ -886,7 +885,7 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.5";
+    const APP_CURRENT_VERSION = "v3.6";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -1547,7 +1546,6 @@
       } catch (e) { showToast("⚠️ عملية حسابية غير مكتملة"); }
     }
 
-    /* ==================== صياغة الرسائل الفخمة + الإرسال المباشر للجميع ==================== */
     function formatExactCustomerDebtMsg(name, balance) {
       const jp = (db.jawwalPay || "").trim();
       const walletPart = jp ? ` للتحويل عبر محفظة جوال باي (Jawwal Pay): ${jp}.` : "";
@@ -1639,6 +1637,7 @@
       const list = getDebtorCustomersWithPhone();
       if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
 
+      // 1. الأندرويد: يعمل كما هو بدون أي تغيير (إرسال مباشر لكل زبون باسمه ومبلغه)
       if (window.AndroidApp && window.AndroidApp.sendBulkDirectSMS) {
         const payload = list.map(p => ({
           phone: p.phone.replace(/\s+/g, ""),
@@ -1649,7 +1648,21 @@
         return;
       }
 
-      showToast("⚠️ الإرسال المباشر للجميع يعمل في تطبيق الأندرويد المحدّث (APK)");
+      // 2. الآيفون (iOS): فتح تطبيق الرسائل الرسمي وبداخله جميع أرقام الزبائن المدينين ونص التذكير
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        const addresses = list
+          .map(p => p.phone.replace(/[^0-9+]/g, ""))
+          .filter(num => num.length > 0)
+          .join(",");
+        const jp = (db.jawwalPay || "").trim();
+        const walletPart = jp ? ` للتحويل عبر محفظة جوال باي (Jawwal Pay): ${jp}.` : "";
+        const iosUnifiedMsg = `تحية طيبة من ${db.shopName}، نشكر لكم ثقتكم الدائمة بنا، ونود تذكيركم بلطف بتسديد الرصيد المستحق في حسابكم لدينا.${walletPart} دمتم بخير.`;
+        window.location.href = `sms:/open?addresses=${encodeURIComponent(addresses)}&body=${encodeURIComponent(iosUnifiedMsg)}`;
+        return;
+      }
+
+      showToast("⚠️ الإرسال المباشر للجميع يعمل في تطبيق الأندرويد (APK) أو الآيفون");
     }
 
     function sendBulkCustomerWA(personId) {

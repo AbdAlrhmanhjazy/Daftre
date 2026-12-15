@@ -249,7 +249,10 @@
     .reminder-bar { background: var(--bg-card); border: 1px dashed var(--border-color); padding: 10px; border-radius: 13px; text-align: center; font-size: 12px; margin-bottom: 10px; cursor: pointer; }
 
     .note-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: -2px 0 10px; }
-    .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 6px 12px; border-radius: 10px; font-size: 12px; cursor: pointer; font-weight: bold; }
+    .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; cursor: pointer; font-weight: bold; transition: transform 0.1s; }
+    .note-chip:active { transform: scale(0.94); }
+
+    .ios-queue-banner { background: var(--bg-input); border: 1px solid var(--primary-light); border-radius: 13px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; height: 68px; z-index: 30; transition: background 0.25s ease; }
     .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 3px; cursor: pointer; }
@@ -329,7 +332,7 @@
     <div class="auth-card">
       <div style="font-size:48px; margin-bottom:10px;">🚀</div>
       <h2 style="color:#2DD4A8; margin-bottom:8px;">يتوفر تحديث جديد مهم!</h2>
-      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.6</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
+      <p style="color:#96ACA4; font-size:13px; line-height:1.6; margin-bottom:14px;">تم إصدار النسخة الجديدة <b id="new-version-badge" style="color:#fff;">v3.8</b> بمزايا وتحسينات جديدة.<br>اضغط أدناه لتحديث نسختك فوراً دون فقدان أي بيانات.</p>
       <button type="button" class="btn-primary full-w" onclick="applyForcedUpdate()">تحديث التطبيق الآن ✨</button>
     </div>
   </div>
@@ -605,7 +608,7 @@
           <span>استيراد</span>
         </button>
         <input type="file" id="web-backup-input" accept=".json,application/json" onchange="importBackupJSON(event)" hidden />
-        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.6)</p>
+        <p class="hint-text" style="margin-top:8px;">رقم جهازك: <b id="settings-dev-id"></b> • المجموعة: <b id="settings-group-id">فردي</b> (v3.8)</p>
       </div>
     </section>
 
@@ -682,9 +685,17 @@
 
       <button type="button" id="btn-bulk-sms-now" class="btn-primary full-w" style="margin-bottom:10px; font-size:14px; padding:13px;" onclick="sendBulkAllSMS()">✉️ إرسال SMS للجميع مرة واحدة</button>
 
+      <div id="ios-sms-queue-bar" class="ios-queue-banner hidden">
+        <span id="ios-queue-status">⏳ جاري التتابع...</span>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="copy-mini-btn" style="padding:5px 10px; font-size:11px;" onclick="sendNextIosSmsInQueue()">التالي ⏭️</button>
+          <button type="button" class="btn-danger" style="padding:5px 10px; font-size:11px;" onclick="stopIosSmsQueue()">إيقاف</button>
+        </div>
+      </div>
+
       <input type="text" id="bulk-search-input" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="renderBulkMessageList()" style="margin-top:0;" />
       <div id="bulk-msg-list" style="max-height:50vh; overflow-y:auto;"></div>
-      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="closeModals()">إغلاق</button>
+      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="stopIosSmsQueue(); closeModals();">إغلاق</button>
     </div>
   </div>
 
@@ -885,7 +896,14 @@
   <canvas id="card-canvas" class="hidden"></canvas>
 
   <script>
-    const APP_CURRENT_VERSION = "v3.6";
+    const APP_CURRENT_VERSION = "v3.8";
+
+    function getLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyC4I2G7FQBD6UAhqCLtFR2asjO3GNpwa5g",
@@ -1214,12 +1232,12 @@
       people: [],
       transactions: [],
       archivedTransactions: [],
-      quickNotes: ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"]
+      quickNotes: ["شحن", "بضاعة", "مواد تموينية", "حساب سابق"]
     };
 
     if (db.jawwalPay === undefined) db.jawwalPay = "";
     if (!db.dpPalette) db.dpPalette = "classic";
-    if (!db.quickNotes) db.quickNotes = ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية", "حساب سابق"];
+    if (!db.quickNotes) db.quickNotes = ["شحن", "بضاعة", "مواد تموينية", "حساب سابق"];
     if (!db.quickNotes.includes("شحن")) {
       db.quickNotes.unshift("شحن");
     } else {
@@ -1412,7 +1430,7 @@
         btnRemoveLogo.classList.add("hidden");
       }
 
-      const todayStr = new Date().toISOString().split("T")[0];
+      const todayStr = getLocalDateStr();
       let custTotal = 0, suppTotal = 0, custWithDebt = 0, lateCount = 0;
       let todayDebts = 0, todayPayments = 0, lateSuppliers = 0;
 
@@ -1430,9 +1448,10 @@
       });
 
       db.transactions.forEach(t => {
-        if (t.date === todayStr) {
-          if (t.type === "debt") todayDebts += Number(t.amount);
-          else todayPayments += Number(t.amount);
+        const txDateClean = (t.date || "").trim();
+        if (txDateClean === todayStr) {
+          if (t.type === "debt") todayDebts += Number(t.amount) || 0;
+          else todayPayments += Number(t.amount) || 0;
         }
       });
 
@@ -1451,10 +1470,10 @@
         document.getElementById("suppliers-alert-text").textContent = `${lateSuppliers} تجار عليك سدادهم اليوم أو تأخرت عنهم`;
       } else alertBanner.classList.add("hidden");
 
-      document.getElementById("rep-cust-total").textContent = `${custTotal} ${db.currency}`;
-      document.getElementById("rep-supp-total").textContent = `${suppTotal} ${db.currency}`;
-      document.getElementById("rep-net").textContent = `${net} ${db.currency}`;
-      document.getElementById("rep-today-debt").textContent = `${todayDebts} ${db.currency}`;
+      document.getElementById("rep-cust-total").textContent = `${custTotal.toLocaleString()} ${db.currency}`;
+      document.getElementById("rep-supp-total").textContent = `${suppTotal.toLocaleString()} ${db.currency}`;
+      document.getElementById("rep-net").textContent = `${net.toLocaleString()} ${db.currency}`;
+      document.getElementById("rep-today-debt").textContent = `${todayDebts.toLocaleString()} ${db.currency}`;
 
       renderQuickPeople();
       renderTopDebts();
@@ -1591,6 +1610,7 @@
     }
 
     function openBulkMessageModal() {
+      stopIosSmsQueue();
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
       document.getElementById("modal-bulk-msg").classList.remove("hidden");
@@ -1628,16 +1648,69 @@
     }
 
     function buildSmsUrl(phone, msg) {
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const sep = isIOS ? "&" : "?";
       return `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
     }
+
+    // طابور الإرسال المتتابع للآيفون (واحد وراء واحد برسالة مخصصة لكل زبون)
+    let iosSmsQueue = [];
+    let iosSmsIdx = 0;
+    let iosSmsRunning = false;
+
+    function updateIosQueueBanner() {
+      const bar = document.getElementById("ios-sms-queue-bar");
+      const status = document.getElementById("ios-queue-status");
+      if (!bar || !status) return;
+      if (!iosSmsRunning || iosSmsIdx >= iosSmsQueue.length) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      const currentPerson = iosSmsQueue[iosSmsIdx];
+      status.textContent = `📨 (${iosSmsIdx + 1} من ${iosSmsQueue.length}): ${currentPerson.name}`;
+    }
+
+    function sendNextIosSmsInQueue() {
+      if (!iosSmsRunning) return;
+      if (iosSmsIdx >= iosSmsQueue.length) {
+        stopIosSmsQueue();
+        showToast("✅ تم الانتهاء من جميع رسائل الزبائن!");
+        return;
+      }
+      const p = iosSmsQueue[iosSmsIdx];
+      updateIosQueueBanner();
+      iosSmsIdx++;
+      const msg = formatExactCustomerDebtMsg(p.name, p.stats.balance);
+      window.location.href = buildSmsUrl(p.phone.replace(/\s+/g, ""), msg);
+    }
+
+    function stopIosSmsQueue() {
+      iosSmsRunning = false;
+      iosSmsQueue = [];
+      iosSmsIdx = 0;
+      const bar = document.getElementById("ios-sms-queue-bar");
+      if (bar) bar.classList.add("hidden");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && iosSmsRunning) {
+        if (iosSmsIdx < iosSmsQueue.length) {
+          setTimeout(() => {
+            if (iosSmsRunning) sendNextIosSmsInQueue();
+          }, 650);
+        } else {
+          stopIosSmsQueue();
+          showToast("✅ تم الانتهاء من جميع رسائل الزبائن!");
+        }
+      }
+    });
 
     function sendBulkAllSMS() {
       const list = getDebtorCustomersWithPhone();
       if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
 
-      // 1. الأندرويد: يعمل كما هو بدون أي تغيير (إرسال مباشر لكل زبون باسمه ومبلغه)
+      // 1. الأندرويد: يعمل كما هو بدون أي تغيير
       if (window.AndroidApp && window.AndroidApp.sendBulkDirectSMS) {
         const payload = list.map(p => ({
           phone: p.phone.replace(/\s+/g, ""),
@@ -1648,17 +1721,13 @@
         return;
       }
 
-      // 2. الآيفون (iOS): فتح تطبيق الرسائل الرسمي وبداخله جميع أرقام الزبائن المدينين ونص التذكير
+      // 2. الآيفون (iOS): يرسل تلقائياً واحداً وراء واحد برسالة مخصصة باسم كل زبون ومبلغ دينه
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
-        const addresses = list
-          .map(p => p.phone.replace(/[^0-9+]/g, ""))
-          .filter(num => num.length > 0)
-          .join(",");
-        const jp = (db.jawwalPay || "").trim();
-        const walletPart = jp ? ` للتحويل عبر محفظة جوال باي (Jawwal Pay): ${jp}.` : "";
-        const iosUnifiedMsg = `تحية طيبة من ${db.shopName}، نشكر لكم ثقتكم الدائمة بنا، ونود تذكيركم بلطف بتسديد الرصيد المستحق في حسابكم لدينا.${walletPart} دمتم بخير.`;
-        window.location.href = `sms:/open?addresses=${encodeURIComponent(addresses)}&body=${encodeURIComponent(iosUnifiedMsg)}`;
+        iosSmsQueue = list;
+        iosSmsIdx = 0;
+        iosSmsRunning = true;
+        sendNextIosSmsInQueue();
         return;
       }
 
@@ -1780,7 +1849,7 @@
 
     function renderPeopleList() {
       const query = document.getElementById("search-input").value.trim().toLowerCase();
-      const todayStr = new Date().toISOString().split("T")[0];
+      const todayStr = getLocalDateStr();
       let filtered = db.people
         .filter(p => p.type === currentPersonType)
         .filter(p => p.name.toLowerCase().includes(query) || (p.phone && p.phone.includes(query)))
@@ -1945,10 +2014,18 @@
 
     function closePersonDetail() { switchTab("people", currentPersonType); }
 
+    const PAYMENT_QUICK_CHIPS = ["نقدي", "جوال باي", "بال باي", "بنك فلسطين"];
+
     function renderNoteChips() {
-      const baseNotes = db.quickNotes || ["شحن", "بضاعة", "دفعة نقدية", "مواد تموينية"];
-      const ordered = ["شحن", ...baseNotes.filter(n => n !== "شحن")];
-      document.getElementById("note-chips-box").innerHTML = ordered.map(n =>
+      let chipsList = [];
+      if (activeTxType === "payment") {
+        chipsList = PAYMENT_QUICK_CHIPS;
+      } else {
+        const baseNotes = db.quickNotes || ["شحن", "بضاعة", "مواد تموينية", "حساب سابق"];
+        const filteredDebtNotes = baseNotes.filter(n => n !== "شحن" && !PAYMENT_QUICK_CHIPS.includes(n) && n !== "دفعة نقدية");
+        chipsList = ["شحن", ...filteredDebtNotes];
+      }
+      document.getElementById("note-chips-box").innerHTML = chipsList.map(n =>
         `<button type="button" class="note-chip" onclick="document.getElementById('tx-note-input').value='${n}'">${n}</button>`
       ).join("");
     }
@@ -1961,7 +2038,7 @@
       document.getElementById("modal-tx-title").textContent = type === "debt" ? "تسجيل دين / بضاعة" : (type === "return" ? "تسجيل مرتجع" : "تسجيل دفعة سداد");
       document.getElementById("tx-amount-input").value = "";
       document.getElementById("tx-note-input").value = "";
-      document.getElementById("tx-date-input").value = new Date().toISOString().split("T")[0];
+      document.getElementById("tx-date-input").value = getLocalDateStr();
       document.getElementById("btn-delete-tx").classList.add("hidden");
       renderNoteChips();
       document.getElementById("modal-tx").classList.remove("hidden");
@@ -1977,7 +2054,7 @@
       document.getElementById("modal-tx-title").textContent = "تعديل الحركة";
       document.getElementById("tx-amount-input").value = tx.amount;
       document.getElementById("tx-note-input").value = tx.note || "";
-      document.getElementById("tx-date-input").value = tx.date;
+      document.getElementById("tx-date-input").value = tx.date || getLocalDateStr();
       document.getElementById("btn-delete-tx").classList.remove("hidden");
       renderNoteChips();
       document.getElementById("modal-tx").classList.remove("hidden");
@@ -1990,11 +2067,11 @@
     function saveTransaction() {
       const amount = parseFloat(document.getElementById("tx-amount-input").value);
       const note = document.getElementById("tx-note-input").value.trim();
-      const date = document.getElementById("tx-date-input").value || new Date().toISOString().split("T")[0];
+      const date = (document.getElementById("tx-date-input").value || getLocalDateStr()).trim();
       const nowTime = getCurrentFormattedTime();
       if (!amount || amount <= 0) return showToast("⚠️ يرجى إدخال مبلغ صحيح");
 
-      if (note && note !== "شحن") {
+      if (activeTxType !== "payment" && note && note !== "شحن" && !PAYMENT_QUICK_CHIPS.includes(note)) {
         if (!db.quickNotes) db.quickNotes = ["شحن", "بضاعة"];
         if (!db.quickNotes.includes(note)) {
           db.quickNotes.push(note);
@@ -2071,7 +2148,7 @@
     }
 
     function renderGeneralReportPaper() {
-      const todayStr = new Date().toISOString().split("T")[0];
+      const todayStr = getLocalDateStr();
 
       const debtorCustomers = db.people
         .filter(p => p.type === "customer")
@@ -2100,7 +2177,7 @@
           <td style="padding:6px 5px; font-weight:bold; color:#1d4ed8; text-align:left;">${s.balance} ${db.currency}</td>
         </tr>`).join("");
 
-      const todayDebtsList = db.transactions.filter(t => t.date === todayStr && t.type === "debt");
+      const todayDebtsList = db.transactions.filter(t => (t.date || "").trim() === todayStr && t.type === "debt");
       const todayDebtsTotal = todayDebtsList.reduce((s, t) => s + Number(t.amount), 0);
       const todayDebtsRows = todayDebtsList.map((t, idx) => {
         const p = db.people.find(x => x.id === t.personId);
@@ -2112,7 +2189,7 @@
           </tr>`;
       }).join("");
 
-      const todayPaysList = db.transactions.filter(t => t.date === todayStr && t.type !== "debt");
+      const todayPaysList = db.transactions.filter(t => (t.date || "").trim() === todayStr && t.type !== "debt");
       const todayPaysTotal = todayPaysList.reduce((s, t) => s + Number(t.amount), 0);
       const todayPaysRows = todayPaysList.map((t, idx) => {
         const p = db.people.find(x => x.id === t.personId);
@@ -2234,8 +2311,8 @@
         const today = new Date();
         const past = new Date();
         past.setDate(today.getDate() - Number(preset));
-        document.getElementById("st-date-from").value = past.toISOString().split("T")[0];
-        document.getElementById("st-date-to").value = today.toISOString().split("T")[0];
+        document.getElementById("st-date-from").value = getLocalDateStr(past);
+        document.getElementById("st-date-to").value = getLocalDateStr(today);
       }
       if (statementMode === "general") renderGeneralReportPaper();
       else renderStatementPaper();
@@ -2570,7 +2647,7 @@
 
     async function backupToGoogleDrive() {
       const jsonStr = JSON.stringify(db, null, 2);
-      const fileName = `Doyouni_Drive_Backup_${new Date().toISOString().split("T")[0]}.json`;
+      const fileName = `Doyouni_Drive_Backup_${getLocalDateStr()}.json`;
 
       if (window.AndroidApp && window.AndroidApp.shareBackupFile) {
         const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
@@ -2596,7 +2673,7 @@
 
     function exportBackupJSON() {
       const jsonStr = JSON.stringify(db, null, 2);
-      const fileName = `Doyouni_Backup_${new Date().toISOString().split("T")[0]}.json`;
+      const fileName = `Doyouni_Backup_${getLocalDateStr()}.json`;
       if (window.AndroidApp && window.AndroidApp.saveFile) {
         const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
         window.AndroidApp.saveFile(b64, fileName);

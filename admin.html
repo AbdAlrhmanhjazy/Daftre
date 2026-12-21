@@ -345,7 +345,7 @@
         <div class="panel-header">
           <h2>🔐 إعدادات الأمان وكلمات المرور (حفظ سحابي فوري)</h2>
         </div>
-        <div class="grid-inputs-2">
+        <div class="grid-inputs">
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">كلمة مرور لوحة المدير:</label>
             <input type="text" id="cfg-admin-pass" placeholder="مثلاً: 2026" />
@@ -353,6 +353,10 @@
           <div>
             <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">الحد الأقصى لعدد الموزعين:</label>
             <input type="number" id="cfg-max-resellers" value="10" min="1" max="100" />
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">🚨 كود الطوارئ السري (للتطبيق):</label>
+            <input type="text" id="cfg-emergency-code" value="998877" placeholder="مثلاً: 998877" />
           </div>
         </div>
         <button class="btn btn-primary full-w" onclick="saveSecuritySettings()">💾 حفظ إعدادات الأمان في السحابة</button>
@@ -393,7 +397,7 @@
           </label>
         </div>
         <div class="grid-inputs-2" style="margin-bottom:0;">
-          <input type="text" id="cfg-latest-ver" value="v3.5" placeholder="رقم الإصدار الجديد (مثلاً: v3.5)" />
+          <input type="text" id="cfg-latest-ver" value="v3.8" placeholder="رقم الإصدار الجديد (مثلاً: v3.8)" />
           <button class="btn btn-primary" onclick="saveSystemConfig()">🚀 بث التحديث الآن</button>
         </div>
       </div>
@@ -539,7 +543,6 @@
 
     window.addEventListener("load", () => {
       document.getElementById("sound-toggle-btn").textContent = radarSoundEnabled ? "🔔 الصوت: شغّال" : "🔕 الصوت: صامت";
-      // تحميل كلمة مرور المدير من السحابة قبل تسجيل الدخول
       db.collection("system").doc("config").get().then((doc) => {
         if (doc.exists) {
           const cfg = doc.data();
@@ -651,6 +654,9 @@
           document.getElementById("cfg-max-resellers").value = maxResellersLimit;
           document.getElementById("max-resellers-lbl").textContent = maxResellersLimit;
         }
+        if (cfg.emergencyCode) {
+          document.getElementById("cfg-emergency-code").value = String(cfg.emergencyCode);
+        }
         document.getElementById("cfg-maint-toggle").checked = !!cfg.maintenanceMode;
         if (cfg.maintenanceMessage) document.getElementById("cfg-maint-msg").value = cfg.maintenanceMessage;
         document.getElementById("cfg-update-toggle").checked = !!cfg.forceUpdate;
@@ -724,7 +730,6 @@
         return;
       }
 
-      // تحديد أفضل موزع نشط حسب عدد الأكواد المباعة
       let topResellerId = "";
       let maxSold = 0;
       allResellers.forEach(r => {
@@ -985,7 +990,7 @@
       document.getElementById("modal-dev-title").textContent = `⚙️ إدارة الجهاز #${codeStr}`;
       document.getElementById("modal-dev-body").innerHTML = `
         <div style="background:var(--bg-input); padding:12px; border-radius:14px; margin-bottom:14px; font-size:12.5px; line-height:1.8;">
-          <div>اسم المحل: <b>${d.shopName || '-'}</b> (${d.appVersion || 'v3.5'})</div>
+          <div>اسم المحل: <b>${d.shopName || '-'}</b> (${d.appVersion || 'v3.8'})</div>
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>كود التفعيل: <b style="color:#FBBF24; letter-spacing:2px; font-size:14px;">${actCode}</b></span>
             <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px;" onclick="copyText('${actCode}', 'تم نسخ الكود: ${actCode}')">📋 نسخ</button>
@@ -1245,11 +1250,13 @@
     function saveSecuritySettings() {
       const newPass = document.getElementById("cfg-admin-pass").value.trim();
       const newMax = parseInt(document.getElementById("cfg-max-resellers").value, 10) || 10;
+      const newEmergency = document.getElementById("cfg-emergency-code").value.trim() || "998877";
       if (!newPass || newPass.length < 4) return showToast("⚠️ أدخل كلمة مرور من 4 أرقام/حروف على الأقل");
 
       db.collection("system").doc("config").set({
         adminPassword: newPass,
         maxResellers: newMax,
+        emergencyCode: newEmergency,
         updatedAt: Date.now()
       }, { merge: true }).then(() => {
         currentAdminPassword = newPass;
@@ -1257,7 +1264,7 @@
         localStorage.setItem("daftari_cloud_admin_pass", newPass);
         localStorage.setItem("daftari_max_resellers", String(newMax));
         renderResellers();
-        showToast("✅ تم حفظ كلمة مرور المدير والحد الأقصى في السحابة!");
+        showToast("✅ تم حفظ الإعدادات وكود الطوارئ في السحابة!");
       }).catch(err => showToast("❌ خطأ: " + err.message));
     }
 
@@ -1265,7 +1272,7 @@
       const maintMode = document.getElementById("cfg-maint-toggle").checked;
       const maintMsg = document.getElementById("cfg-maint-msg").value.trim() || "جاري ترقية الخوادم، سنعود خلال دقائق.";
       const forceUpd = document.getElementById("cfg-update-toggle").checked;
-      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.5";
+      const latestVer = document.getElementById("cfg-latest-ver").value.trim() || "v3.8";
 
       db.collection("system").doc("config").set({
         maintenanceMode: maintMode,

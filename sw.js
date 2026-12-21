@@ -1,4 +1,4 @@
-const CACHE_NAME = "daftari-offline-v2";
+const CACHE_NAME = "daftari-offline-v3.8";
 const ASSETS = [
   "./",
   "./index.html",

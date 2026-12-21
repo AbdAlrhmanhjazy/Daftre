@@ -131,6 +131,14 @@
     .dev-id-num { font-size: 30px; font-weight: bold; color: #2DD4A8; letter-spacing: 5px; margin: 6px 0; }
     .copy-mini-btn { background: #202D29; color: #A7F3D0; border: 1px solid #2D403A; padding: 8px 16px; border-radius: 10px; font-size: 13px; cursor: pointer; }
 
+    .admin-contact-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid #2A3D37; }
+    .admin-contact-title { font-size: 12.5px; color: #96ACA4; margin-bottom: 10px; font-weight: bold; }
+    .admin-contact-btns { display: flex; gap: 8px; }
+    .admin-contact-btns a { flex: 1; padding: 11px 8px; border-radius: 12px; text-decoration: none; color: #fff; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .admin-btn-wa { background: #16A34A; }
+    .admin-btn-call { background: #0284C7; }
+    .admin-phone-label { margin-top: 8px; font-size: 13px; color: #A7F3D0; direction: ltr; font-weight: bold; letter-spacing: 1px; }
+
     .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 20; transition: background 0.25s ease; }
     .top-actions { display: flex; gap: 8px; }
     .icon-btn { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); padding: 8px 11px; border-radius: 11px; cursor: pointer; font-size: 15px; transition: transform 0.12s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
@@ -252,8 +260,6 @@
     .note-chip { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--primary-light); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; cursor: pointer; font-weight: bold; transition: transform 0.1s; }
     .note-chip:active { transform: scale(0.94); }
 
-    .ios-queue-banner { background: var(--bg-input); border: 1px solid var(--primary-light); border-radius: 13px; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
-
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; height: 68px; z-index: 30; transition: background 0.25s ease; }
     .nav-item { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 3px; cursor: pointer; }
     .nav-item.active { color: var(--primary-light); font-weight: bold; }
@@ -361,6 +367,20 @@
       </div>
       <input type="number" id="act-code-input" placeholder="أدخل كود التفعيل (6 أرقام)" style="text-align:center;font-size:20px;letter-spacing:4px;background:#0F1614;color:#fff;border-color:#263530;" />
       <button type="button" class="btn-primary full-w" onclick="verifyActivationCode()">تفعيل التطبيق الآن</button>
+
+      <!-- قسم التواصل مع الإدارة -->
+      <div class="admin-contact-box">
+        <div class="admin-contact-title">تواصل مع الإدارة للحصول على كود التفعيل:</div>
+        <div class="admin-contact-btns">
+          <a class="admin-btn-wa" href="https://wa.me/972598772126?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D9%83%D9%88%D8%AF%20%D8%AA%D9%81%D8%B9%D9%8A%D9%84%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AF%D9%8A%D9%88%D9%86%D9%8A" target="_blank">
+            💬 واتساب
+          </a>
+          <a class="admin-btn-call" href="tel:0598772126">
+            📞 اتصال
+          </a>
+        </div>
+        <div class="admin-phone-label">0598772126</div>
+      </div>
     </div>
   </div>
 
@@ -421,7 +441,7 @@
           </div>
         </div>
         <div class="hero-stats-row">
-          <div class="mini-stat">ديون اليوم: <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
+          <div class="mini-stat">ديون اليوم (زبائن): <b id="today-debts" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat">دفعات اليوم: <b id="today-payments" class="sensitive">0</b> <span class="curr-sym">₪</span></div>
           <div class="mini-stat warn" onclick="goToLateFilter()">متأخرون: <b id="late-count">0</b></div>
         </div>
@@ -491,7 +511,7 @@
           <strong id="rep-net">0</strong>
         </div>
         <div class="rep-box debt-card">
-          <span>ديون اليوم</span>
+          <span>ديون اليوم (الزبائن فقط)</span>
           <strong id="rep-today-debt">0</strong>
         </div>
       </div>
@@ -685,17 +705,9 @@
 
       <button type="button" id="btn-bulk-sms-now" class="btn-primary full-w" style="margin-bottom:10px; font-size:14px; padding:13px;" onclick="sendBulkAllSMS()">✉️ إرسال SMS للجميع مرة واحدة</button>
 
-      <div id="ios-sms-queue-bar" class="ios-queue-banner hidden">
-        <span id="ios-queue-status">⏳ جاري التتابع...</span>
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="copy-mini-btn" style="padding:5px 10px; font-size:11px;" onclick="sendNextIosSmsInQueue()">التالي ⏭️</button>
-          <button type="button" class="btn-danger" style="padding:5px 10px; font-size:11px;" onclick="stopIosSmsQueue()">إيقاف</button>
-        </div>
-      </div>
-
       <input type="text" id="bulk-search-input" placeholder="🔍 ابحث بالاسم أو رقم الجوال..." oninput="renderBulkMessageList()" style="margin-top:0;" />
       <div id="bulk-msg-list" style="max-height:50vh; overflow-y:auto;"></div>
-      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="stopIosSmsQueue(); closeModals();">إغلاق</button>
+      <button type="button" class="btn-cancel full-w" style="margin-top:8px;" onclick="closeModals()">إغلاق</button>
     </div>
   </div>
 
@@ -897,6 +909,8 @@
 
   <script>
     const APP_CURRENT_VERSION = "v3.8";
+    // كود الطوارئ السري لفتح التطبيق فوراً عند أول تنزيل (يمكنك تغييره لأي رقم من 6 خانات)
+    const EMERGENCY_CODE = "998877";
 
     function getLocalDateStr(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -1028,10 +1042,15 @@
       });
     }
 
+    function isDeviceActivatedLocal() {
+      const savedCode = localStorage.getItem("daftari_activated_code");
+      return savedCode === calculateExpectedCode(myDeviceNum).toString() || savedCode === EMERGENCY_CODE;
+    }
+
     function syncAndWatchDevice() {
       if (!firestoreDB) return;
       const docRef = firestoreDB.collection("devices").doc(myDeviceNum);
-      const isAct = localStorage.getItem("daftari_activated_code") === calculateExpectedCode(myDeviceNum).toString();
+      const isAct = isDeviceActivatedLocal();
       const platform = /Android/i.test(navigator.userAgent) ? "Android" : (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone" : "Web/PC");
 
       const customersCount = db.people.filter(p => p.type === "customer").length;
@@ -1157,9 +1176,7 @@
         document.getElementById("suspended-screen").classList.remove("hidden");
         return;
       }
-      const savedCode = localStorage.getItem("daftari_activated_code");
-      const expected = calculateExpectedCode(myDeviceNum).toString();
-      if (savedCode === expected) {
+      if (isDeviceActivatedLocal()) {
         document.getElementById("activation-screen").classList.add("hidden");
         if (db.appPin) {
           document.getElementById("pin-lock-screen").classList.remove("hidden");
@@ -1175,6 +1192,14 @@
     function verifyActivationCode() {
       const inputVal = document.getElementById("act-code-input").value.trim();
       const expected = calculateExpectedCode(myDeviceNum).toString();
+
+      // التفعيل المباشر باستخدام كود الطوارئ
+      if (inputVal === EMERGENCY_CODE) {
+        completeLocalActivation(EMERGENCY_CODE);
+        logSecurityEvent("تفعيل بكود الطوارئ 🚨", `تم تفعيل الجهاز #${myDeviceNum} عبر كود الطوارئ`);
+        return;
+      }
+
       if (inputVal === expected) {
         if (firestoreDB) {
           firestoreDB.collection("devices").doc(myDeviceNum).get().then((snap) => {
@@ -1194,8 +1219,8 @@
       }
     }
 
-    function completeLocalActivation(expected) {
-      localStorage.setItem("daftari_activated_code", expected);
+    function completeLocalActivation(codeToSave) {
+      localStorage.setItem("daftari_activated_code", codeToSave);
       document.getElementById("activation-screen").classList.add("hidden");
       if (!db.onboarded) document.getElementById("onboarding-screen").classList.remove("hidden");
       syncAndWatchDevice();
@@ -1432,7 +1457,7 @@
 
       const todayStr = getLocalDateStr();
       let custTotal = 0, suppTotal = 0, custWithDebt = 0, lateCount = 0;
-      let todayDebts = 0, todayPayments = 0, lateSuppliers = 0;
+      let todayCustomerDebts = 0, todayPayments = 0, lateSuppliers = 0;
 
       db.people.forEach(p => {
         const st = getPersonStats(p.id);
@@ -1447,11 +1472,18 @@
         }
       });
 
+      // تعديل تقرير ديون اليوم: احتساب ديون الزبائن فقط واستبعاد التجار
       db.transactions.forEach(t => {
         const txDateClean = (t.date || "").trim();
         if (txDateClean === todayStr) {
-          if (t.type === "debt") todayDebts += Number(t.amount) || 0;
-          else todayPayments += Number(t.amount) || 0;
+          const person = db.people.find(x => x.id === t.personId);
+          if (t.type === "debt") {
+            if (person && person.type === "customer") {
+              todayCustomerDebts += Number(t.amount) || 0;
+            }
+          } else {
+            todayPayments += Number(t.amount) || 0;
+          }
         }
       });
 
@@ -1460,7 +1492,7 @@
       document.getElementById("customers-count-badge").textContent = `${custWithDebt} زبوناً عليهم ديون`;
       document.getElementById("total-suppliers-debt").textContent = suppTotal.toLocaleString();
       document.getElementById("net-balance").textContent = net.toLocaleString();
-      document.getElementById("today-debts").textContent = todayDebts.toLocaleString();
+      document.getElementById("today-debts").textContent = todayCustomerDebts.toLocaleString();
       document.getElementById("today-payments").textContent = todayPayments.toLocaleString();
       document.getElementById("late-count").textContent = lateCount;
 
@@ -1473,7 +1505,7 @@
       document.getElementById("rep-cust-total").textContent = `${custTotal.toLocaleString()} ${db.currency}`;
       document.getElementById("rep-supp-total").textContent = `${suppTotal.toLocaleString()} ${db.currency}`;
       document.getElementById("rep-net").textContent = `${net.toLocaleString()} ${db.currency}`;
-      document.getElementById("rep-today-debt").textContent = `${todayDebts.toLocaleString()} ${db.currency}`;
+      document.getElementById("rep-today-debt").textContent = `${todayCustomerDebts.toLocaleString()} ${db.currency}`;
 
       renderQuickPeople();
       renderTopDebts();
@@ -1610,7 +1642,6 @@
     }
 
     function openBulkMessageModal() {
-      stopIosSmsQueue();
       document.getElementById("bulk-search-input").value = "";
       renderBulkMessageList();
       document.getElementById("modal-bulk-msg").classList.remove("hidden");
@@ -1648,69 +1679,16 @@
     }
 
     function buildSmsUrl(phone, msg) {
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const sep = isIOS ? "&" : "?";
       return `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
     }
-
-    // طابور الإرسال المتتابع للآيفون (واحد وراء واحد برسالة مخصصة لكل زبون)
-    let iosSmsQueue = [];
-    let iosSmsIdx = 0;
-    let iosSmsRunning = false;
-
-    function updateIosQueueBanner() {
-      const bar = document.getElementById("ios-sms-queue-bar");
-      const status = document.getElementById("ios-queue-status");
-      if (!bar || !status) return;
-      if (!iosSmsRunning || iosSmsIdx >= iosSmsQueue.length) {
-        bar.classList.add("hidden");
-        return;
-      }
-      bar.classList.remove("hidden");
-      const currentPerson = iosSmsQueue[iosSmsIdx];
-      status.textContent = `📨 (${iosSmsIdx + 1} من ${iosSmsQueue.length}): ${currentPerson.name}`;
-    }
-
-    function sendNextIosSmsInQueue() {
-      if (!iosSmsRunning) return;
-      if (iosSmsIdx >= iosSmsQueue.length) {
-        stopIosSmsQueue();
-        showToast("✅ تم الانتهاء من جميع رسائل الزبائن!");
-        return;
-      }
-      const p = iosSmsQueue[iosSmsIdx];
-      updateIosQueueBanner();
-      iosSmsIdx++;
-      const msg = formatExactCustomerDebtMsg(p.name, p.stats.balance);
-      window.location.href = buildSmsUrl(p.phone.replace(/\s+/g, ""), msg);
-    }
-
-    function stopIosSmsQueue() {
-      iosSmsRunning = false;
-      iosSmsQueue = [];
-      iosSmsIdx = 0;
-      const bar = document.getElementById("ios-sms-queue-bar");
-      if (bar) bar.classList.add("hidden");
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && iosSmsRunning) {
-        if (iosSmsIdx < iosSmsQueue.length) {
-          setTimeout(() => {
-            if (iosSmsRunning) sendNextIosSmsInQueue();
-          }, 650);
-        } else {
-          stopIosSmsQueue();
-          showToast("✅ تم الانتهاء من جميع رسائل الزبائن!");
-        }
-      }
-    });
 
     function sendBulkAllSMS() {
       const list = getDebtorCustomersWithPhone();
       if (!list.length) return showToast("⚠️ لا يوجد زبائن مدينون مسجل لهم جوال");
 
-      // 1. الأندرويد: يعمل كما هو بدون أي تغيير
+      // 1. الأندرويد: إرسال مباشر لكل زبون باسمه ومبلغه
       if (window.AndroidApp && window.AndroidApp.sendBulkDirectSMS) {
         const payload = list.map(p => ({
           phone: p.phone.replace(/\s+/g, ""),
@@ -1721,13 +1699,17 @@
         return;
       }
 
-      // 2. الآيفون (iOS): يرسل تلقائياً واحداً وراء واحد برسالة مخصصة باسم كل زبون ومبلغ دينه
+      // 2. الآيفون (iOS): فتح تطبيق الرسائل الرسمي وبداخله جميع أرقام الزبائن المدينين ونص التذكير
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (isIOS) {
-        iosSmsQueue = list;
-        iosSmsIdx = 0;
-        iosSmsRunning = true;
-        sendNextIosSmsInQueue();
+        const addresses = list
+          .map(p => p.phone.replace(/[^0-9+]/g, ""))
+          .filter(num => num.length > 0)
+          .join(",");
+        const jp = (db.jawwalPay || "").trim();
+        const walletPart = jp ? ` للتحويل عبر محفظة جوال باي (Jawwal Pay): ${jp}.` : "";
+        const iosUnifiedMsg = `تحية طيبة من ${db.shopName}، نشكر لكم ثقتكم الدائمة بنا، ونود تذكيركم بلطف بتسديد الرصيد المستحق في حسابكم لدينا.${walletPart} دمتم بخير.`;
+        window.location.href = `sms:/open?addresses=${encodeURIComponent(addresses)}&body=${encodeURIComponent(iosUnifiedMsg)}`;
         return;
       }
 
@@ -2177,36 +2159,46 @@
           <td style="padding:6px 5px; font-weight:bold; color:#1d4ed8; text-align:left;">${s.balance} ${db.currency}</td>
         </tr>`).join("");
 
-      const todayDebtsList = db.transactions.filter(t => (t.date || "").trim() === todayStr && t.type === "debt");
-      const todayDebtsTotal = todayDebtsList.reduce((s, t) => s + Number(t.amount), 0);
-      const todayDebtsRows = todayDebtsList.map((t, idx) => {
-        const p = db.people.find(x => x.id === t.personId);
-        return `
-          <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
-            <td style="padding:7px 6px; font-weight:bold;">${p ? p.name : 'طرف محذوف'}</td>
-            <td style="padding:7px 6px;">${t.note || '-'}</td>
-            <td style="padding:7px 6px; font-weight:bold; color:#be123c; text-align:left;">${t.amount} ${db.currency}</td>
-          </tr>`;
-      }).join("");
+      // فصل حركات اليوم إلى 4 قوائم منفصلة: (ديون الزبائن / ديون التجار / دفعات الزبائن / دفعات التجار)
+      const todayTxs = db.transactions.filter(t => (t.date || "").trim() === todayStr);
 
-      const todayPaysList = db.transactions.filter(t => (t.date || "").trim() === todayStr && t.type !== "debt");
-      const todayPaysTotal = todayPaysList.reduce((s, t) => s + Number(t.amount), 0);
-      const todayPaysRows = todayPaysList.map((t, idx) => {
+      const todayCustDebts = [];
+      const todaySuppDebts = [];
+      const todayCustPays = [];
+      const todaySuppPays = [];
+
+      todayTxs.forEach(t => {
         const p = db.people.find(x => x.id === t.personId);
-        return `
-          <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
-            <td style="padding:7px 6px; font-weight:bold;">${p ? p.name : 'طرف محذوف'}</td>
-            <td style="padding:7px 6px;">${t.note || (t.type === 'return' ? 'مرتجع' : 'دفعة')}</td>
-            <td style="padding:7px 6px; font-weight:bold; color:#047857; text-align:left;">${t.amount} ${db.currency}</td>
-          </tr>`;
-      }).join("");
+        const isSupplier = p && p.type === "supplier";
+        if (t.type === "debt") {
+          if (isSupplier) todaySuppDebts.push({ t, p });
+          else todayCustDebts.push({ t, p });
+        } else {
+          if (isSupplier) todaySuppPays.push({ t, p });
+          else todayCustPays.push({ t, p });
+        }
+      });
+
+      const buildRows = (arr, color, defaultNote) => arr.map(({ t, p }, idx) => `
+        <tr style="border-bottom:1px solid #cbd5e1; background:${idx % 2 === 0 ? '#fff' : '#f8fafc'};">
+          <td style="padding:7px 6px; font-weight:bold;">${p ? p.name : 'طرف محذوف'}</td>
+          <td style="padding:7px 6px;">${t.note || defaultNote}</td>
+          <td style="padding:7px 6px; font-weight:bold; color:${color}; text-align:left;">${t.amount} ${db.currency}</td>
+        </tr>`).join("");
+
+      const sumArr = arr => arr.reduce((s, item) => s + (Number(item.t.amount) || 0), 0);
+
+      const totalCustDebtsToday = sumArr(todayCustDebts);
+      const totalSuppDebtsToday = sumArr(todaySuppDebts);
+      const totalCustPaysToday = sumArr(todayCustPays);
+      const totalSuppPaysToday = sumArr(todaySuppPays);
 
       document.getElementById("printable-statement").innerHTML = `
         <div>
           <div style="text-align:center; border-bottom:2px solid #0B876B; padding-bottom:6px; margin-bottom:10px;">
             ${db.logo ? `<img src="${db.logo}" style="max-height:45px; margin-bottom:4px;"/><br>` : ''}
             <h3 style="margin:0; color:#0B876B; font-size:17px;">${db.shopName}</h3>
-            <div style="font-size:12.5px; font-weight:bold;">ملخص الأرصدة النشطة (الزبائن والتجار)</div>
+            <div style="font-size:12.5px; font-weight:bold;">ملخص الأرصدة النشطة (الزبائن والتجار) • ${todayStr}</div>
           </div>
 
           <div style="display:flex; gap:10px; align-items:flex-start;">
@@ -2254,45 +2246,87 @@
           </div>
         </div>
 
+        <!-- صفحة ديون اليوم: الزبائن لحال والتجار لحال -->
         <div class="html2pdf__page-break" style="page-break-before: always; margin-top:18px; border-top:2px dashed #cbd5e1; padding-top:14px;">
-          <div style="text-align:center; border-bottom:2px solid #be123c; padding-bottom:6px; margin-bottom:10px;">
-            <h3 style="margin:0; color:#be123c; font-size:16px;">${db.shopName} — ديون اليوم</h3>
+          <div style="text-align:center; border-bottom:2px solid #be123c; padding-bottom:6px; margin-bottom:12px;">
+            <h3 style="margin:0; color:#be123c; font-size:16px;">${db.shopName} — ديون اليوم (${todayStr})</h3>
           </div>
-          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+
+          <h4 style="margin:0 0 6px; color:#be123c; font-size:13px;">1. ديون اليوم — الزبائن</h4>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px; margin-bottom:14px;">
             <thead>
               <tr style="background:#be123c; color:#fff;">
-                <th style="padding:7px 6px;">الاسم</th>
+                <th style="padding:7px 6px;">اسم الزبون</th>
                 <th style="padding:7px 6px;">البيان</th>
                 <th style="padding:7px 6px; text-align:left;">المبلغ</th>
               </tr>
             </thead>
-            <tbody>${todayDebtsRows || '<tr><td colspan="3" style="padding:14px; text-align:center; color:#64748b;">لا توجد ديون مسجلة اليوم</td></tr>'}</tbody>
+            <tbody>${buildRows(todayCustDebts, "#be123c", "-") || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد ديون زبائن مسجلة اليوم</td></tr>'}</tbody>
             <tfoot>
-              <tr style="background:#ffe4e6; font-weight:bold; font-size:13px;">
-                <td colspan="2" style="padding:8px 6px;">إجمالي ديون اليوم:</td>
-                <td style="padding:8px 6px; color:#be123c; text-align:left;">${todayDebtsTotal} ${db.currency}</td>
+              <tr style="background:#ffe4e6; font-weight:bold; font-size:12.5px;">
+                <td colspan="2" style="padding:7px 6px;">إجمالي ديون الزبائن اليوم:</td>
+                <td style="padding:7px 6px; color:#be123c; text-align:left;">${totalCustDebtsToday} ${db.currency}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <h4 style="margin:0 0 6px; color:#1d4ed8; font-size:13px;">2. ديون / فواتير اليوم — التجار</h4>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+            <thead>
+              <tr style="background:#1d4ed8; color:#fff;">
+                <th style="padding:7px 6px;">اسم التاجر</th>
+                <th style="padding:7px 6px;">البيان</th>
+                <th style="padding:7px 6px; text-align:left;">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${buildRows(todaySuppDebts, "#1d4ed8", "بضاعة") || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد فواتير تجار مسجلة اليوم</td></tr>'}</tbody>
+            <tfoot>
+              <tr style="background:#dbeafe; font-weight:bold; font-size:12.5px;">
+                <td colspan="2" style="padding:7px 6px;">إجمالي ديون التجار اليوم:</td>
+                <td style="padding:7px 6px; color:#1d4ed8; text-align:left;">${totalSuppDebtsToday} ${db.currency}</td>
               </tr>
             </tfoot>
           </table>
         </div>
 
+        <!-- صفحة دفعات اليوم: الزبائن لحال والتجار لحال -->
         <div class="html2pdf__page-break" style="page-break-before: always; margin-top:18px; border-top:2px dashed #cbd5e1; padding-top:14px;">
-          <div style="text-align:center; border-bottom:2px solid #047857; padding-bottom:6px; margin-bottom:10px;">
-            <h3 style="margin:0; color:#047857; font-size:16px;">${db.shopName} — دفعات اليوم</h3>
+          <div style="text-align:center; border-bottom:2px solid #047857; padding-bottom:6px; margin-bottom:12px;">
+            <h3 style="margin:0; color:#047857; font-size:16px;">${db.shopName} — دفعات اليوم (${todayStr})</h3>
           </div>
-          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+
+          <h4 style="margin:0 0 6px; color:#047857; font-size:13px;">1. دفعات اليوم — الزبائن</h4>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px; margin-bottom:14px;">
             <thead>
               <tr style="background:#047857; color:#fff;">
-                <th style="padding:7px 6px;">الاسم</th>
+                <th style="padding:7px 6px;">اسم الزبون</th>
                 <th style="padding:7px 6px;">البيان</th>
                 <th style="padding:7px 6px; text-align:left;">المبلغ</th>
               </tr>
             </thead>
-            <tbody>${todayPaysRows || '<tr><td colspan="3" style="padding:14px; text-align:center; color:#64748b;">لا توجد دفعات مسجلة اليوم</td></tr>'}</tbody>
+            <tbody>${buildRows(todayCustPays, "#047857", "دفعة") || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد دفعات زبائن مسجلة اليوم</td></tr>'}</tbody>
             <tfoot>
-              <tr style="background:#d1fae5; font-weight:bold; font-size:13px;">
-                <td colspan="2" style="padding:8px 6px;">إجمالي دفعات اليوم:</td>
-                <td style="padding:8px 6px; color:#047857; text-align:left;">${todayPaysTotal} ${db.currency}</td>
+              <tr style="background:#d1fae5; font-weight:bold; font-size:12.5px;">
+                <td colspan="2" style="padding:7px 6px;">إجمالي دفعات الزبائن اليوم:</td>
+                <td style="padding:7px 6px; color:#047857; text-align:left;">${totalCustPaysToday} ${db.currency}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <h4 style="margin:0 0 6px; color:#0f766e; font-size:13px;">2. دفعات اليوم — التجار</h4>
+          <table style="width:100%; border-collapse:collapse; text-align:right; font-size:12px;">
+            <thead>
+              <tr style="background:#0f766e; color:#fff;">
+                <th style="padding:7px 6px;">اسم التاجر</th>
+                <th style="padding:7px 6px;">البيان</th>
+                <th style="padding:7px 6px; text-align:left;">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${buildRows(todaySuppPays, "#0f766e", "دفعة/مرتجع") || '<tr><td colspan="3" style="padding:12px; text-align:center; color:#64748b;">لا توجد دفعات تجار مسجلة اليوم</td></tr>'}</tbody>
+            <tfoot>
+              <tr style="background:#ccfbf1; font-weight:bold; font-size:12.5px;">
+                <td colspan="2" style="padding:7px 6px;">إجمالي دفعات التجار اليوم:</td>
+                <td style="padding:7px 6px; color:#0f766e; text-align:left;">${totalSuppPaysToday} ${db.currency}</td>
               </tr>
             </tfoot>
           </table>
